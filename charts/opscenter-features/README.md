@@ -173,7 +173,8 @@ The following table lists the configurable parameters of the `opscenter-features
 | helm.releases.license-proxyserver-manager.version                       |                                 | <code>"v2026.9.18"</code>                  |
 | helm.releases.config-syncer-manager.version                             |                                 | <code>"v1.0.0"</code>                      |
 | helm.releases.inbox-server.version                                      |                                 | <code>"v2025.12.25"</code>                 |
-| helm.releases.inbox-agent.version                                       |                                 | <code>"v2026.6.2"</code>                   |
+| helm.releases.autodba.version                                           |                                 | <code>"0.5.0"</code>                       |
+| helm.releases.autodba-knowledge.version                                 |                                 | <code>"0.1.0"</code>                       |
 | helm.releases.inbox-ui.version                                          |                                 | <code>"v2026.11.15"</code>                 |
 | licenseServer.baseURL                                                   |                                 | <code>""</code>                            |
 | licenseServer.token                                                     |                                 | <code>""</code>                            |
