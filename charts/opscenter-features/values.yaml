@@ -261,8 +261,10 @@ helm:
       version: "v1.0.0"
     inbox-server:
       version: "v2025.12.25"
-    inbox-agent:
-      version: "v2026.6.2"
+    autodba:
+      version: "0.5.0"
+    autodba-knowledge:
+      version: "0.1.0"
     inbox-ui:
       version: "v2026.11.15"
 licenseServer:
