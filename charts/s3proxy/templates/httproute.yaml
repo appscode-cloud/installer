@@ -108,7 +108,7 @@ spec:
       (or (eq .Values.global.infra.tls.issuer "letsencrypt") (eq .Values.global.infra.tls.issuer "letsencrypt-staging"))
       (index .Values "gateway" "enabled") }}
     - group: ""
-      kind: Secret
+      kind: ConfigMap
       name: {{ include "ace.fullname" . }}-acme-ca-cert
     {{- else }}
     - group: ""

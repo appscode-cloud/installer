@@ -1,20 +1,20 @@
 module go.bytebuilders.dev/installer
 
-go 1.25.6
+go 1.26.0
 
 require (
 	go.bytebuilders.dev/catalog v0.1.2-0.20261006105413-f96363d5bf8d
 	go.bytebuilders.dev/resource-model v0.4.1-0.20261104051707-a20a8ea03ba7
-	go.bytebuilders.dev/ui-wizards v0.40.1
+	go.bytebuilders.dev/ui-wizards v0.40.2-0.20261129102820-8471a320d65c
 	go.openviz.dev/installer v0.0.0-20260619044110-702becd1dd97
 	gomodules.xyz/go-sh v0.2.0
 	k8s.io/api v0.34.8
 	k8s.io/apimachinery v0.34.8
 	k8s.io/autoscaler/vertical-pod-autoscaler v1.0.0
-	kmodules.xyz/client-go v0.34.7-0.20260916091548-45e2a0e7782d
+	kmodules.xyz/client-go v0.34.8-0.20261129093445-cee63c3baa7c
 	kmodules.xyz/image-packer v0.0.0-20261110190620-702e4ab75469
 	kmodules.xyz/objectstore-api v0.34.0
-	kmodules.xyz/resource-metadata v0.52.0
+	kmodules.xyz/resource-metadata v0.52.2-0.20261129093516-ea616d6730a5
 	kmodules.xyz/schema-checker v0.4.3
 	kubeops.dev/external-dns-operator v0.4.1-0.20260711084336-46e45f490d84
 	kubeops.dev/installer v0.0.0-20261118231202-ac6e83dddbb7
@@ -46,7 +46,7 @@ require (
 	github.com/fsnotify/fsnotify v1.9.0 // indirect
 	github.com/fxamacker/cbor/v2 v2.9.0 // indirect
 	github.com/go-errors/errors v1.5.1 // indirect
-	github.com/go-logr/logr v1.4.3 // indirect
+	github.com/go-logr/logr v1.4.4 // indirect
 	github.com/go-openapi/jsonpointer v0.22.1 // indirect
 	github.com/go-openapi/jsonreference v0.21.2 // indirect
 	github.com/go-openapi/swag v0.25.1 // indirect
@@ -105,13 +105,13 @@ require (
 	go.appscode.dev/alerts v0.2.1-0.20260811095631-791e5af59674 // indirect
 	go.yaml.in/yaml/v2 v2.4.3 // indirect
 	go.yaml.in/yaml/v3 v3.0.4 // indirect
-	golang.org/x/crypto v0.55.0 // indirect
-	golang.org/x/net v0.57.0 // indirect
+	golang.org/x/crypto v0.58.1-0.20261009181718-2f1f834330b2 // indirect
+	golang.org/x/net v0.62.0 // indirect
 	golang.org/x/oauth2 v0.36.0 // indirect
-	golang.org/x/sync v0.22.0 // indirect
-	golang.org/x/sys v0.47.0 // indirect
-	golang.org/x/term v0.45.0 // indirect
-	golang.org/x/text v0.41.0 // indirect
+	golang.org/x/sync v0.24.0 // indirect
+	golang.org/x/sys v0.49.0 // indirect
+	golang.org/x/term v0.47.0 // indirect
+	golang.org/x/text v0.43.0 // indirect
 	golang.org/x/time v0.14.0 // indirect
 	gomodules.xyz/encoding v0.0.8 // indirect
 	gomodules.xyz/jsonpatch/v2 v2.5.0 // indirect
