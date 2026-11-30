@@ -54,7 +54,7 @@ PATCH_REPO=${PATCH_REPO:-git@github.com:appscode-cloud/patch-console.git}
 B3_IMAGE=${B3_IMAGE:-ghcr.io/appscode/b3}
 PATCH_IMAGE=${PATCH_IMAGE:-ghcr.io/appscode/patch-console}
 PATCH_UI_IMAGE=${PATCH_UI_IMAGE:-ghcr.io/appscode/patch-console-ui}
-PUBLIC_IMAGES=${PUBLIC_IMAGES:-"ghcr.io/appscode/casdoor:v4.29.0-3391e5fe ghcr.io/appscode-images/postgres:18.3-bookworm ghcr.io/appscode-images/nats:2.12.6-alpine natsio/nats-box:0.19.2"}
+PUBLIC_IMAGES=${PUBLIC_IMAGES:-"ghcr.io/appscode/casdoor:v4.29.0-fe518dca ghcr.io/appscode-images/postgres:18.3-bookworm ghcr.io/appscode-images/nats:2.12.6-alpine natsio/nats-box:0.19.2"}
 BUILD_IMAGE=${BUILD_IMAGE:-ghcr.io/appscode/golang-dev:1.27}
 
 b3_tag() { echo "kubepatch-$(git -C "$WORK/b3" rev-parse --short=10 HEAD)"; }

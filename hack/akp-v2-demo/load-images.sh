@@ -48,7 +48,7 @@ CLUSTER_UI_IMAGE=${CLUSTER_UI_IMAGE:-ghcr.io/appscode/cluster-ui}
 OUT=${OUT:-$WORK/images}
 B3_REPO=${B3_REPO:-git@github.com:appscode-cloud/b3.git}
 B3_IMAGE=${B3_IMAGE:-ghcr.io/appscode/b3}
-PUBLIC_IMAGES=${PUBLIC_IMAGES:-"ghcr.io/appscode/casdoor:v4.29.0-3391e5fe ghcr.io/appscode-images/postgres:18.3-bookworm ghcr.io/appscode-images/nats:2.12.6-alpine natsio/nats-box:0.19.2"}
+PUBLIC_IMAGES=${PUBLIC_IMAGES:-"ghcr.io/appscode/casdoor:v4.29.0-fe518dca ghcr.io/appscode-images/postgres:18.3-bookworm ghcr.io/appscode-images/nats:2.12.6-alpine natsio/nats-box:0.19.2"}
 BUILD_IMAGE=${BUILD_IMAGE:-ghcr.io/appscode/golang-dev:1.27}
 
 B3_TAG_SUFFIX=${B3_TAG_SUFFIX--csrf}

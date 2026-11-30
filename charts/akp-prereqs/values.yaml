@@ -42,7 +42,7 @@ postgres:
 casdoor:
   image:
     repository: ghcr.io/appscode/casdoor
-    tag: v4.29.0-3391e5fe
+    tag: v4.29.0-fe518dca
     digest: ""
     pullPolicy: IfNotPresent
   # Host the browser reaches Casdoor at. Empty: `casdoor.<global.platform.host>`.

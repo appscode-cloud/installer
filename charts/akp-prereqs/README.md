@@ -68,7 +68,7 @@ The following table lists the configurable parameters of the `akp-prereqs` chart
 | postgres.resources.requests.cpu    |                                                                                                       | <code>250m</code>                             |
 | postgres.resources.requests.memory |                                                                                                       | <code>512Mi</code>                            |
 | casdoor.image.repository           |                                                                                                       | <code>ghcr.io/appscode/casdoor</code>         |
-| casdoor.image.tag                  |                                                                                                       | <code>v4.29.0-3391e5fe</code>                 |
+| casdoor.image.tag                  |                                                                                                       | <code>v4.29.0-fe518dca</code>                 |
 | casdoor.image.digest               |                                                                                                       | <code>""</code>                               |
 | casdoor.image.pullPolicy           |                                                                                                       | <code>IfNotPresent</code>                     |
 | casdoor.host                       | Host the browser reaches Casdoor at. Empty: `casdoor.<global.platform.host>`.                         | <code>""</code>                               |
