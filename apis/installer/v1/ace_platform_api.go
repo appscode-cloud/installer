@@ -129,9 +129,6 @@ type AceAPISettings struct {
 type AceAPISettingsSecretName struct {
 	AceSettingsSecretName         `json:",inline,omitempty"`
 	GcpMarketplaceReportingSecret string `json:"gcpMarketplaceReportingSecret"`
-	// v2_only: the Secret with `config.yaml` of `b3 dev --setup-config` (ace: <release>-setup-config). Empty: no setup step.
-	// +optional
-	SetupConfig string `json:"setupConfig"`
 }
 
 // PlatformApiIam is read when global.akp.mode is v2_only.

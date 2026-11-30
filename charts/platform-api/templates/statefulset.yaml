@@ -160,7 +160,7 @@ spec:
             - name: maxmind-mmdb
               mountPath: /data/b3/maxmind-geoip
 {{- if eq (dig "akp" "mode" "" (default dict .Values.global)) "v2_only" }}
-        {{- /* b3 order in v2_only (b3 docs/iam-modes.md): tables, NATS accounts, first site administrator. Each is safe to retry. */}}
+        {{- /* b3 order in v2_only (b3 docs/iam-modes.md): tables, first site administrator. Each is safe to retry. `b3 dev` (NATS accounts, self-import) is ace's setup Job: its import runs only once `b3 api` serves. */}}
         {{- $mounts := list (dict "name" "tmp" "mountPath" "/tmp") (dict "name" "data" "mountPath" "/data") (dict "name" "config" "mountPath" "/data/b3/conf") }}
         {{- if include "settings.objstoreSecretName" . }}{{ $mounts = append $mounts (dict "name" "objstore-cred" "mountPath" $infra.objstore.mountPath) }}{{ end }}
         {{- if include "settings.caProviderClass" . }}{{ $mounts = append $mounts (dict "name" "cacerts" "mountPath" "/etc/ssl/certs") }}{{ end }}
@@ -168,9 +168,6 @@ spec:
         {{- if include "settings.natsSecretName" . }}{{ $mounts = append $mounts (dict "name" "nats-cred" "mountPath" (dig "nats" "mountPath" "/nats/creds" .Values.settings)) }}{{ end }}
         {{- range .Values.volumeMounts }}{{ $mounts = append $mounts . }}{{ end }}
         {{- $steps := list (dict "name" "migrate" "args" (list "migrate")) }}
-        {{- if .Values.settings.secretName.setupConfig }}
-        {{- $steps = append $steps (dict "name" "setup" "args" (list "dev" "--setup-config=/setup/config.yaml" "--timeout=10m") "setup" true) }}
-        {{- end }}
         {{- if .Values.iam.bootstrapAdmin.enabled }}
         {{- $steps = append $steps (dict "name" "bootstrap-admin" "args" (list "admin" "iam-bootstrap-admin" "--name" .Values.iam.bootstrapAdmin.name "--email" .Values.iam.bootstrapAdmin.email "--full-name" .Values.iam.bootstrapAdmin.fullName)) }}
         {{- end }}
@@ -188,11 +185,6 @@ spec:
           {{- end }}
           volumeMounts:
             {{- toYaml $mounts | nindent 12 }}
-            {{- if .setup }}
-            - name: setup-config
-              mountPath: /setup
-              readOnly: true
-            {{- end }}
         {{- end }}
 {{- end }}
       volumes:
@@ -244,11 +236,6 @@ spec:
           secret:
             defaultMode: 420
             secretName: {{ include "platform-api.fullname" . }}-license
-        {{- end }}
-        {{- if and (eq (dig "akp" "mode" "" (default dict .Values.global)) "v2_only") .Values.settings.secretName.setupConfig }}
-        - name: setup-config
-          secret:
-            secretName: {{ .Values.settings.secretName.setupConfig }}
         {{- end }}
         {{- if eq (dig "akp" "mode" "" (default dict .Values.global)) "v2_only" }}
         {{- with $secretName := (include "settings.natsSecretName" .) }}

@@ -735,6 +735,7 @@ setupJob:
     hookDeletePolicy: "before-hook-creation"
   annotations: {}
   ttlSecondsAfterFinished: -1
+  extraInitContainers: []
   config:
     admin:
       username: admin
