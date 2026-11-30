@@ -25,7 +25,7 @@
 - ghcr.io/appscode/akp-crd-manager:v0.0.1
 - ghcr.io/appscode/b3:v2026.11.15
 - ghcr.io/appscode/billing-ui:3.1.0
-- ghcr.io/appscode/casdoor:v4.29.0-3391e5fe
+- ghcr.io/appscode/casdoor:v4.29.0-fe518dca
 - ghcr.io/appscode/catalog-manager:v0.15.0
 - ghcr.io/appscode/cert-manager-webhook-ace:v0.0.2
 - ghcr.io/appscode/cloudflare-dns-proxy:v0.0.5
