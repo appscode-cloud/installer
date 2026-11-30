@@ -521,6 +521,31 @@ properties:
     items:
       type: string
     type: array
+  initContainer:
+    properties:
+      enabled:
+        type: boolean
+      image:
+        properties:
+          digest:
+            type: string
+          pullPolicy:
+            type: string
+          registry:
+            type: string
+          repository:
+            type: string
+          tag:
+            type: string
+        required:
+        - pullPolicy
+        - registry
+        - repository
+        type: object
+    required:
+    - enabled
+    - image
+    type: object
   jwt:
     properties:
       certificate:

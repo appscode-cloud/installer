@@ -38,6 +38,16 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end -}}
 {{- end }}
 
+{{- define "casdoor.initImage" -}}
+{{- $img := .Values.initContainer.image -}}
+{{- $repo := printf "%s/%s" (list .Values.registryFQDN $img.registry | compact | join "/") $img.repository -}}
+{{- if $img.digest -}}
+{{ $repo }}@{{ $img.digest }}
+{{- else -}}
+{{ $repo }}:{{ $img.tag }}
+{{- end -}}
+{{- end }}
+
 {{- define "casdoor.imagePullSecrets" -}}
 {{- with .Values.imagePullSecrets }}
 imagePullSecrets:

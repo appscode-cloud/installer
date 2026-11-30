@@ -112,7 +112,7 @@ helm:
     gateway-api:
       version: "v2026.9.18"
     grafana-operator:
-      version: "v2026.6.12"
+      version: "v2026.11.15"
     keda:
       version: "2.19.0"
     keda-add-ons-http:
@@ -154,7 +154,7 @@ helm:
     storage-metrics-server:
       version: "v0.1.0"
     monitoring-operator:
-      version: "v2026.6.12"
+      version: "v2026.11.15"
     operator-shard-manager:
       version: "v2026.6.22"
     opencost:
