@@ -50,6 +50,8 @@ type CasdoorSpec struct {
 	RegistryFQDN string       `json:"registryFQDN"`
 	Image        ConsoleImage `json:"image"`
 	// +optional
+	InitContainer CasdoorInitContainer `json:"initContainer"`
+	// +optional
 	ImagePullSecrets []string `json:"imagePullSecrets"`
 	// +optional
 	NameOverride string `json:"nameOverride"`
@@ -82,6 +84,11 @@ type CasdoorSpec struct {
 	Applications []CasdoorApplication `json:"applications"`
 	// +optional
 	Users []CasdoorUser `json:"users"`
+}
+
+type CasdoorInitContainer struct {
+	Enabled bool         `json:"enabled"`
+	Image   ConsoleImage `json:"image"`
 }
 
 type CasdoorDatabase struct {

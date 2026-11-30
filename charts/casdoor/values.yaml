@@ -17,6 +17,17 @@ image:
   digest: ""
   pullPolicy: IfNotPresent
 
+# Waits until the database server accepts connections, then creates `database.name` if it is missing:
+# only a brand-new ace Postgres gets it from its init script.
+initContainer:
+  enabled: true
+  image:
+    registry: appscode-images
+    repository: postgres
+    tag: 18.3-bookworm
+    digest: ""
+    pullPolicy: IfNotPresent
+
 imagePullSecrets: []
 nameOverride: ""
 fullnameOverride: ""
@@ -45,7 +56,7 @@ affinity: {}
 # `:<global.platform.httpsPort>` when that is not 443. Casdoor cannot be served under a path.
 publicUrl: ""
 
-# Postgres. The database must exist.
+# Postgres. The database must exist unless initContainer is enabled.
 database:
   host: ""
   port: 5432
