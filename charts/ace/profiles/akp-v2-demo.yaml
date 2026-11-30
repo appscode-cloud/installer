@@ -103,7 +103,6 @@ platform-api:
       platformUserConfig: ace-user-config
       platformSystemConfig: ace-system-config
       nats: ace-nats-cred
-      setupConfig: ace-setup-config
   # The NATS identities b3 reads ([nats] OPERATOR_CREDS ... under settings.nats.mountPath).
   volumes:
   - name: nats-cred
@@ -120,7 +119,7 @@ platform-api:
       fullName: Administrator
   # The first administrator is written to Grafana and Perses only if their tables exist (b3 does not sync them later in
   # v2_only): wait for both before `b3 admin iam-bootstrap-admin`. They make the tables in the database of b3 when they start.
-  extraInitContainers:
+  extraInitContainers: &waitForDashboards
   - name: wait-for-dashboards
     image: ghcr.io/appscode-images/postgres@sha256:8d320c6facbcd077b88a697de873a6bb15f3b3aff0f341ff86033def5fe545a3
     imagePullPolicy: IfNotPresent
@@ -185,6 +184,7 @@ settings:
 # The first site administrator is made by `b3 admin iam-bootstrap-admin` (platform-api.iam above); the Casdoor user
 # of the same name signs in with the password in akp-prereqs-credentials (`admin-password`).
 setupJob:
+  extraInitContainers: *waitForDashboards
   config:
     admin:
       username: admin

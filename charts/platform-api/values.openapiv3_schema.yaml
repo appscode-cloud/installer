@@ -1686,8 +1686,6 @@ properties:
             type: string
           platformUserConfig:
             type: string
-          setupConfig:
-            type: string
         required:
         - gcpMarketplaceReportingSecret
         - grafanaConfig

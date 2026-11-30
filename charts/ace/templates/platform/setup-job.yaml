@@ -1,4 +1,4 @@
-{{- if and (include "ace.feature" (dict "root" . "name" "setupJob")) (ne (include "ace.akpMode" .) "v2_only") -}}
+{{- if include "ace.feature" (dict "root" . "name" "setupJob") -}}
 {{- $infra := .Values.global.infra -}}
 
 {{- $mountCACerts := or
@@ -50,6 +50,10 @@ spec:
       {{- else }}
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      {{- end }}
+      {{- with .Values.setupJob.extraInitContainers }}
+      initContainers:
+        {{- toYaml . | nindent 8 }}
       {{- end }}
       containers:
         - name: {{ .Chart.Name }}

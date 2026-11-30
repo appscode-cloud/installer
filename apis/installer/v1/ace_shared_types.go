@@ -19,6 +19,7 @@ package v1
 import (
 	configapi "go.bytebuilders.dev/resource-model/apis/config/v1alpha1"
 
+	core "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/resource"
 )
 
@@ -134,6 +135,8 @@ type AceSetupJob struct {
 	Hook                    AceHook                        `json:"hook"`
 	TTLSecondsAfterFinished int                            `json:"ttlSecondsAfterFinished"`
 	Config                  configapi.AceSetupInlineConfig `json:"config"`
+	// +optional
+	ExtraInitContainers []core.Container `json:"extraInitContainers"`
 }
 
 type AceHook struct {
