@@ -82,6 +82,8 @@ spec:
         volumeMounts:
         - { name: conf, mountPath: /conf/app.conf, subPath: app.conf, readOnly: true }
         - { name: conf, mountPath: /conf/init_data.json, subPath: init_data.json, readOnly: true }
+        {{- /* Casdoor keeps sign-in sessions as files under ./tmp when redisEndpoint is unset. */}}
+        - { name: sessions, mountPath: /tmp }
         readinessProbe:
           httpGet: { path: /api/health, port: http }
           initialDelaySeconds: 5
@@ -94,6 +96,8 @@ spec:
         resources:
           {{- toYaml .Values.resources | nindent 10 }}
       volumes:
+      - name: sessions
+        emptyDir: {}
       - name: conf
         secret:
           secretName: {{ include "casdoor.fullname" . }}-conf

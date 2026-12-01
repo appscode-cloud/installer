@@ -463,6 +463,20 @@ properties:
       - redirectUris
       type: object
     type: array
+  branding:
+    properties:
+      company:
+        type: string
+      faviconUrl:
+        type: string
+      logoUrl:
+        type: string
+      title:
+        type: string
+    required:
+    - company
+    - title
+    type: object
   database:
     properties:
       host:
@@ -773,6 +787,13 @@ properties:
     required:
     - port
     type: object
+  session:
+    properties:
+      rememberHours:
+        type: integer
+    required:
+    - rememberHours
+    type: object
   tolerations:
     items:
       properties:
@@ -810,10 +831,12 @@ properties:
       type: object
     type: array
 required:
+- branding
 - database
 - global
 - image
 - organization
 - replicaCount
 - service
+- session
 type: object

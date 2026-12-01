@@ -409,6 +409,11 @@ settings:
       clientId: akp
       clientSecret: ""
       adoptByName: true
+    session:
+      # How long an unused session lasts.
+      idleTimeout: 6h
+      # How long a session lasts after sign-in, used or not.
+      absoluteTimeout: 24h
   db:
     # Host:port of a Postgres that is not the KubeDB one of this chart (with `disableFeatures: [db]`). Empty: the
     # KubeDB Postgres (or its Pgpool) of this chart.

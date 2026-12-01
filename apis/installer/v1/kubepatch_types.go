@@ -165,6 +165,9 @@ type KubepatchCasdoor struct {
 	PatchApplication KubepatchCasdoorApp   `json:"patchApplication"`
 	MFA              KubepatchCasdoorMFA   `json:"mfa"`
 	Admin            KubepatchCasdoorAdmin `json:"admin"`
+	// How long "Auto sign in" keeps a person signed in to Casdoor.
+	RememberHours int                      `json:"rememberHours"`
+	Branding      KubepatchCasdoorBranding `json:"branding"`
 	// +optional
 	Resources core.ResourceRequirements `json:"resources"`
 	// +optional
@@ -392,4 +395,11 @@ type KubepatchList struct {
 	metav1.ListMeta `json:"metadata,omitempty"`
 	// Items is a list of Kubepatch CRD objects
 	Items []Kubepatch `json:"items,omitempty"`
+}
+
+type KubepatchCasdoorBranding struct {
+	Title      string `json:"title"`
+	Company    string `json:"company"`
+	LogoURL    string `json:"logoUrl"`
+	FaviconURL string `json:"faviconUrl"`
 }

@@ -125,6 +125,8 @@ stringData:
     PUBLIC_PATH = {{ $.Values.settings.iam.publicPath }}
     FEDERATION_ENABLED = {{ $.Values.settings.iam.federation.enabled }}
     SCIM_ENABLED = {{ $.Values.settings.iam.scim.enabled }}
+    SESSION_IDLE_TIMEOUT = {{ $.Values.settings.iam.session.idleTimeout }}
+    SESSION_ABSOLUTE_TIMEOUT = {{ $.Values.settings.iam.session.absoluteTimeout }}
 {{- with $.Values.settings.iam.casdoor }}
     CASDOOR_ENDPOINT = {{ .endpoint }}
 {{- if .publicUrl }}
