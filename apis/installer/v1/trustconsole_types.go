@@ -169,7 +169,8 @@ type TrustconsoleCasdoor struct {
 	MFA              TrustconsoleCasdoorMFA   `json:"mfa"`
 	Admin            TrustconsoleCasdoorAdmin `json:"admin"`
 	// How long "Auto sign in" keeps a person signed in to Casdoor.
-	RememberHours int `json:"rememberHours"`
+	RememberHours int                         `json:"rememberHours"`
+	Branding      TrustconsoleCasdoorBranding `json:"branding"`
 	// +optional
 	Resources core.ResourceRequirements `json:"resources"`
 	// +optional
@@ -414,4 +415,11 @@ type TrustconsoleList struct {
 	metav1.ListMeta `json:"metadata,omitempty"`
 	// Items is a list of Trustconsole CRD objects
 	Items []Trustconsole `json:"items,omitempty"`
+}
+
+type TrustconsoleCasdoorBranding struct {
+	Title      string `json:"title"`
+	Company    string `json:"company"`
+	LogoURL    string `json:"logoUrl"`
+	FaviconURL string `json:"faviconUrl"`
 }

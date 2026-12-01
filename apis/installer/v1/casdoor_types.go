@@ -83,8 +83,18 @@ type CasdoorSpec struct {
 	// +optional
 	Applications []CasdoorApplication `json:"applications"`
 	// +optional
-	Users   []CasdoorUser  `json:"users"`
-	Session CasdoorSession `json:"session"`
+	Users    []CasdoorUser   `json:"users"`
+	Session  CasdoorSession  `json:"session"`
+	Branding CasdoorBranding `json:"branding"`
+}
+
+type CasdoorBranding struct {
+	Title   string `json:"title"`
+	Company string `json:"company"`
+	// +optional
+	LogoURL string `json:"logoUrl"`
+	// +optional
+	FaviconURL string `json:"faviconUrl"`
 }
 
 type CasdoorSession struct {

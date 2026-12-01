@@ -58,6 +58,12 @@ casdoor:
   mfaRule: Optional
   # How long "Auto sign in" keeps a person signed in to Casdoor. Seeded into an empty database only.
   rememberHours: 360
+  # What Casdoor's sign-in pages show instead of Casdoor's own name and logo. Seeded into an empty database only.
+  branding:
+    title: AppsCode KubeDB Platform
+    company: AppsCode Inc.
+    logoUrl: https://cdn.appscode.com/images/products/appscode/appscode.svg
+    faviconUrl: https://cdn.appscode.com/images/products/appscode/icons/favicon-32x32.png
   # The first person: a Casdoor user (password generated into the credentials Secret, key `admin-password`).
   admin:
     username: admin

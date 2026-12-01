@@ -57,6 +57,13 @@ imagePullSecrets:
 {{- end }}
 {{- end }}
 
+{{/* https://<global.platform.host>[:<global.platform.httpsPort>]: where platform-ui serves the branding assets. */}}
+{{- define "casdoor.platformUrl" -}}
+{{- $g := (default dict .Values.global).platform | default dict -}}
+{{- $port := int (default 443 $g.httpsPort) -}}
+{{- printf "https://%s%s" (required "global.platform.host is required" $g.host) (ternary "" (printf ":%d" $port) (eq $port 443)) -}}
+{{- end }}
+
 {{/* https://casdoor.<global.platform.host>[:<global.platform.httpsPort>] */}}
 {{- define "casdoor.publicUrl" -}}
 {{- if .Values.publicUrl -}}

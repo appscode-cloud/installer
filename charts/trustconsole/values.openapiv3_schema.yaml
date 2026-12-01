@@ -293,6 +293,22 @@ properties:
         - clientId
         - name
         type: object
+      branding:
+        properties:
+          company:
+            type: string
+          faviconUrl:
+            type: string
+          logoUrl:
+            type: string
+          title:
+            type: string
+        required:
+        - company
+        - faviconUrl
+        - logoUrl
+        - title
+        type: object
       enabled:
         type: boolean
       endpoint:
@@ -394,6 +410,7 @@ properties:
     required:
     - admin
     - akpApplication
+    - branding
     - enabled
     - image
     - mfa
