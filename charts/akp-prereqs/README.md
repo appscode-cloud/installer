@@ -77,6 +77,7 @@ The following table lists the configurable parameters of the `akp-prereqs` chart
 | casdoor.application.clientId       |                                                                                                       | <code>akp</code>                              |
 | casdoor.iamPublicPath              | Redirect URI of the application: <public URL><iam publicPath>/casdoor/callback (b3's hosted sign-in). | <code>/iam</code>                             |
 | casdoor.mfaRule                    | Second factors: Optional, Prompt or Required (an organization setting).                               | <code>Optional</code>                         |
+| casdoor.rememberHours              | How long "Auto sign in" keeps a person signed in to Casdoor. Seeded into an empty database only.      | <code>360</code>                              |
 | casdoor.admin.username             |                                                                                                       | <code>admin</code>                            |
 | casdoor.admin.email                |                                                                                                       | <code>admin@akp.local</code>                  |
 | casdoor.admin.displayName          |                                                                                                       | <code>Administrator</code>                    |

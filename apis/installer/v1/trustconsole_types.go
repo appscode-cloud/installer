@@ -168,6 +168,8 @@ type TrustconsoleCasdoor struct {
 	TrustApplication TrustconsoleCasdoorApp   `json:"trustApplication"`
 	MFA              TrustconsoleCasdoorMFA   `json:"mfa"`
 	Admin            TrustconsoleCasdoorAdmin `json:"admin"`
+	// How long "Auto sign in" keeps a person signed in to Casdoor.
+	RememberHours int `json:"rememberHours"`
 	// +optional
 	Resources core.ResourceRequirements `json:"resources"`
 	// +optional

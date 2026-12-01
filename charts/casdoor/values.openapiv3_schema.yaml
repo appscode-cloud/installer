@@ -773,6 +773,13 @@ properties:
     required:
     - port
     type: object
+  session:
+    properties:
+      rememberHours:
+        type: integer
+    required:
+    - rememberHours
+    type: object
   tolerations:
     items:
       properties:
@@ -816,4 +823,5 @@ required:
 - organization
 - replicaCount
 - service
+- session
 type: object

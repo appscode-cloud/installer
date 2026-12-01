@@ -87,6 +87,10 @@ applications: []
 # The first people of the organization: name, displayName, email, password, tag.
 users: []
 
+session:
+  # How long "Auto sign in" keeps a person signed in to Casdoor. Seeded into an empty database only, like applications.
+  rememberHours: 360
+
 # Read from the parent chart's `global`.
 global:
   platform:

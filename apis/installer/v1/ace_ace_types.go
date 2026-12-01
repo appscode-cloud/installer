@@ -465,6 +465,14 @@ type IamSettings struct {
 	Federation AceEnabledSpec     `json:"federation"`
 	SCIM       AceEnabledSpec     `json:"scim"`
 	Casdoor    IamCasdoorSettings `json:"casdoor"`
+	Session    IamSessionSettings `json:"session"`
+}
+
+type IamSessionSettings struct {
+	// How long an unused session lasts.
+	IdleTimeout metav1.Duration `json:"idleTimeout"`
+	// How long a session lasts after sign-in, used or not.
+	AbsoluteTimeout metav1.Duration `json:"absoluteTimeout"`
 }
 
 type AceEnabledSpec struct {

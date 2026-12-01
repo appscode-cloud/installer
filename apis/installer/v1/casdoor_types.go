@@ -83,7 +83,13 @@ type CasdoorSpec struct {
 	// +optional
 	Applications []CasdoorApplication `json:"applications"`
 	// +optional
-	Users []CasdoorUser `json:"users"`
+	Users   []CasdoorUser  `json:"users"`
+	Session CasdoorSession `json:"session"`
+}
+
+type CasdoorSession struct {
+	// How long "Auto sign in" keeps a person signed in to Casdoor.
+	RememberHours int `json:"rememberHours"`
 }
 
 type CasdoorInitContainer struct {

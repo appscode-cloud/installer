@@ -340,6 +340,8 @@ properties:
         additionalProperties:
           type: string
         type: object
+      rememberHours:
+        type: integer
       resources:
         properties:
           claims:
@@ -397,6 +399,7 @@ properties:
     - mfa
     - organization
     - patchApplication
+    - rememberHours
     type: object
   cluster-ui:
     properties:

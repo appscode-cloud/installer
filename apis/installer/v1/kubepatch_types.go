@@ -165,6 +165,8 @@ type KubepatchCasdoor struct {
 	PatchApplication KubepatchCasdoorApp   `json:"patchApplication"`
 	MFA              KubepatchCasdoorMFA   `json:"mfa"`
 	Admin            KubepatchCasdoorAdmin `json:"admin"`
+	// How long "Auto sign in" keeps a person signed in to Casdoor.
+	RememberHours int `json:"rememberHours"`
 	// +optional
 	Resources core.ResourceRequirements `json:"resources"`
 	// +optional

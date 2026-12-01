@@ -1545,6 +1545,13 @@ properties:
         required:
         - port
         type: object
+      session:
+        properties:
+          rememberHours:
+            type: integer
+        required:
+        - rememberHours
+        type: object
       tolerations:
         items:
           properties:
@@ -1589,6 +1596,7 @@ properties:
     - organization
     - replicaCount
     - service
+    - session
     type: object
   cloudProviderOptions:
     properties:
@@ -28302,11 +28310,22 @@ properties:
             required:
             - enabled
             type: object
+          session:
+            properties:
+              absoluteTimeout:
+                type: string
+              idleTimeout:
+                type: string
+            required:
+            - absoluteTimeout
+            - idleTimeout
+            type: object
         required:
         - casdoor
         - federation
         - publicPath
         - scim
+        - session
         type: object
       inboxServer:
         properties:
