@@ -9,6 +9,8 @@ postgres-alerts:
   enabled: false
 redis-alerts:
   enabled: false
+platform-opscenter:
+  enabled: false
 gateway:
   enabled: true
 # Casdoor runs on this chart's Postgres; the installer sets its passwords and applications.

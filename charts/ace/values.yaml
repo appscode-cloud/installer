@@ -221,6 +221,9 @@ redis-alerts:
         stash:
           enabled: ""
 
+platform-opscenter:
+  enabled: true
+
 # -------------
 
 global:
