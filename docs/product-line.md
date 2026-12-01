@@ -74,15 +74,17 @@ The console hubs are run from the `patch-console` and `trust-console` images tod
 
 What each mode changes on the AKP line:
 
-| `global.akp.mode` | b3 `[iam]` section | Needs Casdoor | platform-ui / cluster-ui tag |
+| `global.akp.mode` | b3 `[iam]` section | Needs Casdoor | accounts-ui tag |
 |---|---|---|---|
 | empty (default) | not written: b3's own default | no | chart `appVersion` |
-| `v1_only` | `MODE = v1_only` only | no | `v1OnlyImageTag` (the last UI release that speaks only AKP's v1 API) |
+| `v1_only` | `MODE = v1_only` only | no | `v1OnlyImageTag` (the last accounts-ui release that speaks only AKP's v1 API) |
 | `dual` | `MODE` and the `CASDOOR_*` settings | yes | chart `appVersion` |
 | `v2_only` | `MODE` and the `CASDOOR_*` settings | yes | chart `appVersion` |
 
-Sources: `charts/ace/templates/platform/config.yaml:119-141`, `charts/cluster-ui/templates/_helpers.tpl:90-98` (the
-same helper is in platform-ui, kubedb-ui, accounts-ui, billing-ui). `image.tag` overrides the tag in every mode.
+Sources: `charts/ace/templates/platform/config.yaml:119-141`, `charts/accounts-ui/templates/_helpers.tpl:138-149`.
+`image.tag` overrides the tag in every mode. platform-ui, cluster-ui, kubedb-ui and billing-ui run their chart
+`appVersion` in every mode: the first three read the mode from AKP (`GetBranding`'s `akpMode`) and sign in and out by
+it; billing-ui speaks only AKP's v1 API.
 
 In `dual` and `v2_only`, ace requires `settings.iam.casdoor.endpoint`, `.organization` and `.clientSecret`
 (`charts/ace/templates/validate.yaml:23-27`). `endpoint` has no default (`charts/ace/values.yaml:401`): with ace's own
