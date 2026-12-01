@@ -57,31 +57,32 @@ type AceSpec struct {
 	// Features of ace's own templates to leave out in any product line (db, cache, clusterBackup, cleaner,
 	// consoleImporter, grafanaConfig, cadence, setupJob), for a cluster without the operators behind them.
 	// +optional
-	DisableFeatures []string           `json:"disableFeatures"`
-	PlatformUi      AcePlatformUi      `json:"platform-ui"`
-	ClusterUi       AceClusterUi       `json:"cluster-ui"`
-	Grafana         AceGrafana         `json:"grafana"`
-	Perses          AcePerses          `json:"perses"`
-	KubedbUi        AceKubedbUi        `json:"kubedb-ui"`
-	PlatformApi     AcePlatformApi     `json:"platform-api"`
-	PatchConsoleApi AcePatchConsoleApi `json:"patch-console-api"`
-	PatchConsoleUi  AcePatchConsoleUi  `json:"patch-console-ui"`
-	TrustConsoleApi AceTrustConsoleApi `json:"trust-console-api"`
-	TrustConsoleUi  AceTrustConsoleUi  `json:"trust-console-ui"`
-	Casdoor         AceCasdoor         `json:"casdoor"`
-	IngressNginx    AceIngressNginx    `json:"ingress-nginx"`
-	Gateway         AceGateway         `json:"gateway"`
-	IngressDns      AceIngressDns      `json:"ingress-dns"`
-	Nats            AceNats            `json:"nats"`
-	NatsDns         AceNatsDns         `json:"nats-dns"`
-	Trickster       AceTrickster       `json:"trickster"`
-	Openfga         AceOpenfga         `json:"openfga"`
-	Cadence         AceCadence         `json:"cadence"`
-	S3proxy         AceS3proxy         `json:"s3proxy"`
-	PgOutbox        AcePgOutbox        `json:"pgoutbox"`
-	OutboxSyncer    AceOutboxSyncer    `json:"outbox-syncer"`
-	PostgresAlerts  AcePostgresAlerts  `json:"postgres-alerts"`
-	RedisAlerts     AceRedisAlerts     `json:"redis-alerts"`
+	DisableFeatures   []string             `json:"disableFeatures"`
+	PlatformUi        AcePlatformUi        `json:"platform-ui"`
+	ClusterUi         AceClusterUi         `json:"cluster-ui"`
+	Grafana           AceGrafana           `json:"grafana"`
+	Perses            AcePerses            `json:"perses"`
+	KubedbUi          AceKubedbUi          `json:"kubedb-ui"`
+	PlatformApi       AcePlatformApi       `json:"platform-api"`
+	PatchConsoleApi   AcePatchConsoleApi   `json:"patch-console-api"`
+	PatchConsoleUi    AcePatchConsoleUi    `json:"patch-console-ui"`
+	TrustConsoleApi   AceTrustConsoleApi   `json:"trust-console-api"`
+	TrustConsoleUi    AceTrustConsoleUi    `json:"trust-console-ui"`
+	Casdoor           AceCasdoor           `json:"casdoor"`
+	IngressNginx      AceIngressNginx      `json:"ingress-nginx"`
+	Gateway           AceGateway           `json:"gateway"`
+	IngressDns        AceIngressDns        `json:"ingress-dns"`
+	Nats              AceNats              `json:"nats"`
+	NatsDns           AceNatsDns           `json:"nats-dns"`
+	Trickster         AceTrickster         `json:"trickster"`
+	Openfga           AceOpenfga           `json:"openfga"`
+	Cadence           AceCadence           `json:"cadence"`
+	S3proxy           AceS3proxy           `json:"s3proxy"`
+	PgOutbox          AcePgOutbox          `json:"pgoutbox"`
+	OutboxSyncer      AceOutboxSyncer      `json:"outbox-syncer"`
+	PostgresAlerts    AcePostgresAlerts    `json:"postgres-alerts"`
+	RedisAlerts       AceRedisAlerts       `json:"redis-alerts"`
+	PlatformOpscenter AcePlatformOpscenter `json:"platform-opscenter"`
 	// KubeBindServer AceKubeBindServer `json:"kube-bind-server"`
 	Global             AceGlobalValues           `json:"global"`
 	Settings           Settings                  `json:"settings"`
@@ -252,6 +253,11 @@ type AcePostgresAlerts struct {
 type AceRedisAlerts struct {
 	Enabled bool         `json:"enabled"`
 	Form    AceAlertForm `json:"form,omitempty"`
+}
+
+type AcePlatformOpscenter struct {
+	Enabled                 bool `json:"enabled"`
+	*PlatformOpscentersSpec `json:",inline,omitempty"`
 }
 
 // AceGlobalAkp is how ace runs AKP.

@@ -26129,6 +26129,38 @@ properties:
     - volumes
     - worker
     type: object
+  platform-opscenter:
+    properties:
+      enabled:
+        type: boolean
+      fullnameOverride:
+        type: string
+      nameOverride:
+        type: string
+      nats-alerts:
+        properties:
+          enabled:
+            type: boolean
+        required:
+        - enabled
+        type: object
+      openfga-alerts:
+        properties:
+          enabled:
+            type: boolean
+        required:
+        - enabled
+        type: object
+      platform-grafana-dashboards:
+        properties:
+          enabled:
+            type: boolean
+        required:
+        - enabled
+        type: object
+    required:
+    - enabled
+    type: object
   platform-ui:
     properties:
       affinity:
@@ -33719,6 +33751,7 @@ required:
 - perses
 - pgoutbox
 - platform-api
+- platform-opscenter
 - platform-ui
 - podAnnotations
 - podSecurityContext
