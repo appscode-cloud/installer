@@ -2335,8 +2335,6 @@ properties:
               type: string
           type: object
         type: array
-      v1OnlyImageTag:
-        type: string
     required:
     - autoscaling
     - enabled
@@ -6068,8 +6066,6 @@ properties:
               type: string
           type: object
         type: array
-      v1OnlyImageTag:
-        type: string
     required:
     - autoscaling
     - enabled
@@ -26913,8 +26909,6 @@ properties:
               type: string
           type: object
         type: array
-      v1OnlyImageTag:
-        type: string
     required:
     - autoscaling
     - enabled
