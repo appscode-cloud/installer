@@ -104,5 +104,6 @@ session:
 global:
   platform:
     host: appscode.ninja
+    consoleHost: ""
     # The public HTTPS port when it is not 443.
     httpsPort: 443

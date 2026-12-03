@@ -543,6 +543,8 @@ properties:
         additionalProperties:
           type: string
         type: object
+      consoleHost:
+        type: string
       enabled:
         type: boolean
       exposeVia:

@@ -2398,6 +2398,8 @@ properties:
         type: string
       platform:
         properties:
+          consoleHost:
+            type: string
           deploymentType:
             enum:
             - Hosted

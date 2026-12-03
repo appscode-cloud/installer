@@ -123,6 +123,13 @@ func (a *AceOptionsSpec) Host() string {
 	return a.Context.HostedDomain
 }
 
+func (a *AceOptionsSpec) ConsoleHost() string {
+	if a.Gateway.ConsoleHost != "" {
+		return a.Gateway.ConsoleHost
+	}
+	return a.Host()
+}
+
 func (a *AceOptionsSpec) HostType() catgwapi.HostType {
 	if a.Infra.DNS.Provider == catgwapi.DNSProviderNone {
 		return catgwapi.HostTypeIP
@@ -231,6 +238,8 @@ type AceOptionsGateway struct {
 	ExposeVia   ServiceType       `json:"exposeVia"`
 	// +optional
 	ExternalIPs []string `json:"externalIPs"`
+	// +optional
+	ConsoleHost string `json:"consoleHost,omitempty"`
 }
 
 // +kubebuilder:validation:Enum=Ingress;HostPort

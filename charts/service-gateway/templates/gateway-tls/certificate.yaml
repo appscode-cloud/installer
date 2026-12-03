@@ -29,6 +29,9 @@ spec:
     - {{ include "tenant.name" . }}-s3proxy
     - {{ include "tenant.name" . }}-s3proxy.{{ .Release.Namespace }}.svc
     - {{ include "tenant.name" . }}-s3proxy.{{ .Release.Namespace }}.svc.cluster.local
+    {{- range (.Values.infra.extraDNSNames | default list) }}
+    - {{ . | quote }}
+    {{- end }}
   {{- end }}
 
   {{- if eq .Values.infra.hostType "domain" }}
@@ -41,6 +44,9 @@ spec:
     - "nats.{{ .Values.infra.host }}"
     - "api.{{ .Values.infra.host }}"
     - "api.byte.builders"
+    {{- end }}
+    {{- range (.Values.infra.extraDNSNames | default list) }}
+    - {{ . | quote }}
     {{- end }}
   {{- end }}
   {{- if eq .Values.infra.tls.issuer "ca" }}

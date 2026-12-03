@@ -55,7 +55,7 @@ imagePullSecrets:
 {{- define "patch-console-api.baseUrl" -}}
 {{- $g := (default dict .Values.global).platform | default dict -}}
 {{- $port := int (default 443 $g.httpsPort) -}}
-{{- printf "https://%s%s" (required "global.platform.host (or publicUrl) is required" $g.host) (ternary "" (printf ":%d" $port) (eq $port 443)) -}}
+{{- printf "https://%s%s" (default (required "global.platform.host (or publicUrl) is required" $g.host) $g.consoleHost) (ternary "" (printf ":%d" $port) (eq $port 443)) -}}
 {{- end }}
 
 {{/* The Secret the umbrella chart makes for the credentials: global.credentials.secretName or <release>-credentials. */}}

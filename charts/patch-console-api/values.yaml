@@ -117,6 +117,7 @@ extraEnv: []
 global:
   platform:
     host: appscode.ninja
+    consoleHost: ""
     # The public HTTPS port when it is not 443.
     httpsPort: 443
   # The Secret with the console's credentials. Empty: `<release>-credentials`.
