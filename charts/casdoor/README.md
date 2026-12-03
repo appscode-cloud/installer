@@ -93,6 +93,7 @@ The following table lists the configurable parameters of the `casdoor` chart and
 | branding.faviconUrl            | Empty: <platform URL>/id/favicon.ico, served by platform-ui.                                                                                                                              | <code>""</code>                       |
 | session.rememberHours          | How long "Auto sign in" keeps a person signed in to Casdoor. Seeded into an empty database only, like applications.                                                                       | <code>360</code>                      |
 | global.platform.host           |                                                                                                                                                                                           | <code>appscode.ninja</code>           |
+| global.platform.consoleHost    |                                                                                                                                                                                           | <code>""</code>                       |
 | global.platform.httpsPort      | The public HTTPS port when it is not 443.                                                                                                                                                 | <code>443</code>                      |
 
 

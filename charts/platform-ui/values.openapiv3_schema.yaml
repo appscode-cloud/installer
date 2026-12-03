@@ -501,6 +501,8 @@ properties:
     type: object
   platform:
     properties:
+      consoleHost:
+        type: string
       deploymentType:
         enum:
         - Hosted

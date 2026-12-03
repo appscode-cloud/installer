@@ -24,6 +24,7 @@ fullnameOverride: ""
 
 platform:
   host: ""
+  consoleHost: ""
   hostType: domain
   deploymentType: CloudDemo
 

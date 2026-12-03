@@ -16,6 +16,9 @@ spec:
     sectionName: https
   hostnames:
   - {{ .Values.global.platform.host }}
+  {{- if ne (include "ace.consoleHost" .) .Values.global.platform.host }}
+  - {{ include "ace.consoleHost" . }}
+  {{- end }}
   rules:
   {{- if not (include "ace.hasProduct" (dict "root" . "product" "AKP")) }}
   - matches:

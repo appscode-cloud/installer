@@ -84,6 +84,7 @@ type PlatformUiSpec struct {
 
 type AcePlatformUISettings struct {
 	HostInfo       `json:",inline"`
+	ConsoleHost    string         `json:"consoleHost,omitempty"`
 	DeploymentType DeploymentType `json:"deploymentType"`
 }
 

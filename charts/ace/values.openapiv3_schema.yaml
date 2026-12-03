@@ -1275,6 +1275,8 @@ properties:
         properties:
           platform:
             properties:
+              consoleHost:
+                type: string
               host:
                 type: string
               httpsPort:
@@ -2925,6 +2927,8 @@ properties:
         type: string
       platform:
         properties:
+          consoleHost:
+            type: string
           deploymentType:
             enum:
             - Hosted
@@ -20481,6 +20485,8 @@ properties:
             type: object
           platform:
             properties:
+              consoleHost:
+                type: string
               host:
                 type: string
               httpsPort:
@@ -21235,6 +21241,8 @@ properties:
         properties:
           platform:
             properties:
+              consoleHost:
+                type: string
               host:
                 type: string
               httpsPort:
@@ -26686,6 +26694,8 @@ properties:
         type: object
       platform:
         properties:
+          consoleHost:
+            type: string
           deploymentType:
             enum:
             - Hosted
@@ -32763,6 +32773,8 @@ properties:
             type: object
           platform:
             properties:
+              consoleHost:
+                type: string
               host:
                 type: string
               httpsPort:

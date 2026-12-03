@@ -373,6 +373,10 @@ v2_only
 {{- printf "trust.%s" .Values.global.platform.host -}}
 {{- end }}
 
+{{- define "ace.consoleHost" -}}
+{{- default .Values.global.platform.host .Values.global.platform.consoleHost -}}
+{{- end }}
+
 {{- define "ace.casdoorHost" -}}
 {{- printf "casdoor.%s" .Values.global.platform.host -}}
 {{- end }}

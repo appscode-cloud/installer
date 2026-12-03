@@ -67,6 +67,7 @@ type GatewayParameter struct {
 
 type ServiceProviderInfra struct {
 	HostInfo           `json:",inline"`
+	ExtraDNSNames      []string           `json:"extraDNSNames,omitempty"`
 	TLS                InfraTLS           `json:"tls"`
 	DNS                GatewayDns         `json:"dns"`
 	TenantSpreadPolicy TenantSpreadPolicy `json:"tenantSpreadPolicy"`

@@ -286,6 +286,7 @@ type AceGlobalValues struct {
 
 type AcePlatformSettings struct {
 	HostInfo           `json:",inline"`
+	ConsoleHost        string         `json:"consoleHost,omitempty"`
 	DeploymentType     DeploymentType `json:"deploymentType"`
 	ProxyServiceDomain string         `json:"proxyServiceDomain,omitempty"`
 	Token              string         `json:"token,omitempty"`

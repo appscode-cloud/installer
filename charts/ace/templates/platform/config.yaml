@@ -14,8 +14,8 @@ stringData:
 
     [server]
     PROTOCOL      = http
-    DOMAIN        = {{ .Values.global.platform.host }}
-    BASE_URL      = https://{{ .Values.global.platform.host }}/
+    DOMAIN        = {{ include "ace.consoleHost" . }}
+    BASE_URL      = https://{{ include "ace.consoleHost" . }}/
     LOGIN_URL     = {{ .Values.settings.platform.loginURL }}
     LOGOUT_URL    = {{ .Values.settings.platform.logoutURL }}
     LANDING_PAGE  = {{ .Values.settings.platform.serverLandingPage }}
@@ -121,7 +121,7 @@ stringData:
     [iam]
     MODE = {{ . }}
 {{- if ne . "v1_only" }}
-    PUBLIC_URL = https://{{ $.Values.global.platform.host }}
+    PUBLIC_URL = https://{{ include "ace.consoleHost" $ }}
     PUBLIC_PATH = {{ $.Values.settings.iam.publicPath }}
     FEDERATION_ENABLED = {{ $.Values.settings.iam.federation.enabled }}
     SCIM_ENABLED = {{ $.Values.settings.iam.scim.enabled }}
@@ -136,7 +136,7 @@ stringData:
     CASDOOR_CLIENT_SECRET = {{ .clientSecret }}
     CASDOOR_ORGANIZATION = {{ .organization }}
     CASDOOR_APPLICATION = {{ .application }}
-    CASDOOR_REDIRECT_URI = https://{{ $.Values.global.platform.host }}{{ $.Values.settings.iam.publicPath }}/casdoor/callback
+    CASDOOR_REDIRECT_URI = https://{{ include "ace.consoleHost" $ }}{{ $.Values.settings.iam.publicPath }}/casdoor/callback
     CASDOOR_ADOPT_BY_NAME = {{ .adoptByName }}
 {{- end }}
 {{- end }}
@@ -154,7 +154,7 @@ stringData:
     INCLUSTER_ADDR = nats://{{ include "ace.fullname" . }}-nats.{{ .Release.Namespace }}.svc:4222
     {{- if (and (or (index .Values "ingress-nginx" "enabled") .Values.gateway.enabled) (and .Values.nats.enabled (not .Values.nats.nats.externalAccess))) }}
     EXTERNAL_ADDR = nats://{{ .Values.global.platform.host }}:4222
-    WEBSOCKET_ADDR = wss://{{ .Values.global.platform.host }}/nats
+    WEBSOCKET_ADDR = wss://{{ include "ace.consoleHost" . }}/nats
     {{- else }}
     EXTERNAL_ADDR = nats://nats.{{ .Values.global.platform.host }}:4222
     WEBSOCKET_ADDR = wss://nats.{{ .Values.global.platform.host }}

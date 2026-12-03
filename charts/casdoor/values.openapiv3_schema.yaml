@@ -503,6 +503,8 @@ properties:
     properties:
       platform:
         properties:
+          consoleHost:
+            type: string
           host:
             type: string
           httpsPort:

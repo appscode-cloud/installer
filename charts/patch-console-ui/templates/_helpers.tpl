@@ -55,5 +55,5 @@ imagePullSecrets:
 {{- define "patch-console-ui.baseUrl" -}}
 {{- $g := (default dict .Values.global).platform | default dict -}}
 {{- $port := int (default 443 $g.httpsPort) -}}
-{{- printf "https://%s%s" (required "global.platform.host (or clusterUi.baseUrl) is required" $g.host) (ternary "" (printf ":%d" $port) (eq $port 443)) -}}
+{{- printf "https://%s%s" (default (required "global.platform.host (or clusterUi.baseUrl) is required" $g.host) $g.consoleHost) (ternary "" (printf ":%d" $port) (eq $port 443)) -}}
 {{- end }}

@@ -583,6 +583,8 @@ properties:
         type: object
       platform:
         properties:
+          consoleHost:
+            type: string
           host:
             type: string
           httpsPort:

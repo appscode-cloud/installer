@@ -74,6 +74,7 @@ The following table lists the configurable parameters of the `patch-console-ui` 
 | clusterUi.baseUrl                      | Where cluster-ui is served. Empty: `https://<global.platform.host>/console`. | <code>""</code>                                                                                               |
 | clusterUi.cveReportPath                |                                                                              | <code>/clusters/{cluster}/security/cve-report</code>                                                          |
 | global.platform.host                   |                                                                              | <code>appscode.ninja</code>                                                                                   |
+| global.platform.consoleHost            |                                                                              | <code>""</code>                                                                                               |
 | global.platform.httpsPort              | The public HTTPS port when it is not 443.                                    | <code>443</code>                                                                                              |
 
 
