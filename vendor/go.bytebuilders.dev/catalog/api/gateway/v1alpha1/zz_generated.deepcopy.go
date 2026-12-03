@@ -657,6 +657,11 @@ func (in *ServiceProviderCluster) DeepCopy() *ServiceProviderCluster {
 func (in *ServiceProviderInfra) DeepCopyInto(out *ServiceProviderInfra) {
 	*out = *in
 	out.HostInfo = in.HostInfo
+	if in.ExtraDNSNames != nil {
+		in, out := &in.ExtraDNSNames, &out.ExtraDNSNames
+		*out = make([]string, len(*in))
+		copy(*out, *in)
+	}
 	in.TLS.DeepCopyInto(&out.TLS)
 	in.DNS.DeepCopyInto(&out.DNS)
 }

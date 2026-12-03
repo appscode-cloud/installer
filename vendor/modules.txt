@@ -318,7 +318,7 @@ github.com/zeebo/xxh3
 ## explicit; go 1.25
 go.appscode.dev/alerts/apis/alerts
 go.appscode.dev/alerts/apis/alerts/v1alpha1
-# go.bytebuilders.dev/catalog v0.1.2-0.20261006105413-f96363d5bf8d
+# go.bytebuilders.dev/catalog v0.1.2-0.20261203092835-98003b24ff86
 ## explicit; go 1.25.6
 go.bytebuilders.dev/catalog/api/gateway/v1alpha1
 # go.bytebuilders.dev/resource-model v0.4.1-0.20261104051707-a20a8ea03ba7
