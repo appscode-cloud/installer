@@ -60,6 +60,17 @@ spec:
     timeouts:
       backendRequest: 55s
       request: 55s
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /cdn
+    backendRefs:
+    - group: ""
+      kind: Service
+      name: {{ include "ace.fullname" . }}-platform-api
+      namespace: {{ .Release.Namespace }}
+      port: 80
+      weight: 1
   {{- if has (include "ace.akpMode" .) (list "dual" "v2_only") }}
   # iam's hosted Casdoor sign-in (<settings.iam.publicPath>/casdoor/login and /callback) and its public mount
   - matches:

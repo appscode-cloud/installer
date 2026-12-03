@@ -31,6 +31,13 @@ spec:
               number: 80
         path: /api
         pathType: Prefix
+      - backend:
+          service:
+            name: {{ include "ace.fullname" . }}-platform-api
+            port:
+              number: 80
+        path: /cdn
+        pathType: Prefix
       {{- end }}
       {{- if (index .Values "cluster-ui" "enabled") }}
       - backend:
