@@ -14,7 +14,7 @@ require (
 	kmodules.xyz/client-go v0.34.8-0.20261129093445-cee63c3baa7c
 	kmodules.xyz/image-packer v0.0.0-20261110190620-702e4ab75469
 	kmodules.xyz/objectstore-api v0.34.0
-	kmodules.xyz/resource-metadata v0.52.2-0.20261129093516-ea616d6730a5
+	kmodules.xyz/resource-metadata v0.52.2-0.20261203121906-5c8d78466032
 	kmodules.xyz/schema-checker v0.4.3
 	kubeops.dev/external-dns-operator v0.4.1-0.20260711084336-46e45f490d84
 	kubeops.dev/installer v0.0.0-20261118231202-ac6e83dddbb7
