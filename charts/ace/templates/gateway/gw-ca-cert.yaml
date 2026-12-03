@@ -1,0 +1,13 @@
+{{- if and (include "ace.gwCAFromValues" .) (index .Values "gateway" "enabled") }}
+{{- /* BackendTLSPolicy has Core support for ConfigMap CA references only; OpenShift's gateway controller rejects a Secret. */}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "ace.fullname" . }}-gw-ca-cert
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "ace.labels" . | nindent 4 }}
+data:
+  ca.crt: |-
+    {{- .Values.global.infra.tls.ca.cert | nindent 4 }}
+{{- end }}

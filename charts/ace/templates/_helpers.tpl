@@ -307,6 +307,15 @@ Returns the first of .versions the cluster serves for .kind, or "" when the kind
 {{- end -}}
 
 {{/*
+"true" when global.infra.tls.ca.cert is the trust anchor of the Gateway certificate. A CA issuer given a cert without its
+key falls back to selfSigned (service-gateway issuer.yaml), so that cert does not sign the Gateway certificate.
+*/}}
+{{- define "ace.gwCAFromValues" -}}
+{{- $tls := .Values.global.infra.tls -}}
+{{- if or (and (eq $tls.issuer "ca") $tls.ca.cert $tls.ca.key) (and (eq $tls.issuer "external") $tls.ca.cert) }}true{{ end -}}
+{{- end -}}
+
+{{/*
 The products this install runs: AKP (the default), TrustConsole, KubePatch or AKP_Plus (all three).
 */}}
 {{- define "ace.productLine" -}}

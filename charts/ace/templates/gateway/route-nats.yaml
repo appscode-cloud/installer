@@ -99,6 +99,10 @@ spec:
     - group: ""
       kind: ConfigMap
       name: {{ include "ace.fullname" . }}-acme-ca-cert
+    {{- else if and (include "ace.gwCAFromValues" .) (index .Values "gateway" "enabled") }}
+    - group: ""
+      kind: ConfigMap
+      name: {{ include "ace.fullname" . }}-gw-ca-cert
     {{- else }}
     - group: ""
       kind: Secret
