@@ -1,7 +1,14 @@
-# ProductLine TrustConsole: the Trust Console, without b3 web. The hub's OpenFGA is ace's, its Valkey is ace's Redis (same
-# protocol). Casdoor (a sub-chart) signs people in; the credentials Secret named below is made outside this chart.
+# ProductLine TrustConsole: AKP in v2_only serving the Trust Console, without KubeDB's console. b3 serves the console's API
+# at /trust/api under a license with the trustconsole-enterprise feature; trust-console-ui serves its pages at /trust/,
+# where / redirects. Casdoor (a sub-chart) signs people in; the credentials Secret named below is made outside this chart.
 #   helm install ace charts/ace -f charts/ace/profiles/trustconsole.yaml --set global.platform.host=<host> ...
 ProductLine: TrustConsole
+global:
+  akp:
+    mode: v2_only
+  # The Trust Console's Secrets: keys trust-casdoor-client-secret and trust-iam-csrf-key.
+  credentials:
+    secretName: ace-credentials
 # Off by default in the AKP line only: these are on in values.yaml.
 cadence:
   enabled: false
@@ -25,18 +32,24 @@ casdoor:
     name: trustconsole
 openfga:
   enabled: true
-trust-console-api:
+nats:
   enabled: true
-  casdoor:
-    organization: trustconsole
-  # ace's Redis Service, release `ace` in namespace `ace`.
-  valkey:
-    addr: ace-cache.ace.svc:6379
-  openfga:
-    apiUrl: http://ace-openfga.ace.svc:8080
+platform-api:
+  enabled: true
+platform-ui:
+  enabled: true
+cluster-ui:
+  enabled: true
 trust-console-ui:
   enabled: true
-global:
-  # The Trust Console's Secrets: keys trust-casdoor-client-secret and trust-iam-csrf-key.
-  credentials:
-    secretName: ace-credentials
+settings:
+  openfga:
+    apiURL: http://ace-openfga.ace.svc:8080
+  iam:
+    casdoor:
+      endpoint: http://ace-casdoor.ace.svc:8000
+      organization: trustconsole
+      clientSecret: CHANGE-ME
+  trustConsole:
+    # Made by its first owner after AKP starts (v2_only runs no setup Job); until then only site admins get in.
+    org: trustconsole

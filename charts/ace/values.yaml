@@ -31,9 +31,10 @@ kubedb-ui:
 platform-api:
   enabled: false
 
-# The consoles of the TrustConsole and KubePatch lines. Each hub uses b3's database (settings.db): this chart makes
-# the Secret with its URL unless `database.secretName` is set. The credentials Secret (`global.credentials.secretName`)
-# is made outside this chart.
+# The consoles. The Trust Console's API is b3's (settings.trustConsole, under a trustconsole-enterprise license);
+# trust-console-api is its standalone hub, for development on the AKP line only. Each hub uses b3's database
+# (settings.db): this chart makes the Secret with its URL unless `database.secretName` is set. The credentials Secret
+# (`global.credentials.secretName`) is made outside this chart.
 patch-console-api:
   enabled: false
 
@@ -45,6 +46,12 @@ trust-console-api:
 
 trust-console-ui:
   enabled: false
+  # As b3 serves the API, on AKP's host with AKP's sign-in. Set them empty to run the standalone hub.
+  config:
+    apiBase: /trust/api
+    csrfCookie: _csrf
+    csrfHeader: X-Csrf-Token
+    identity: host
 
 # Casdoor: the sign-in of AKP in dual and v2_only, and of the consoles. Served at casdoor.<global.platform.host>; its
 # database is made on this chart's Postgres. Its `database.host`/`password`, `adminPassword` and `applications` are set
@@ -498,6 +505,15 @@ settings:
   openfga:
     apiURL: ""
     preSharedKey: ""
+
+  # b3's [trust_console]: the Trust Console that b3 serves at /trust/api (trust-console-ui on, trust-console-api off),
+  # under a license with the trustconsole-enterprise feature.
+  trustConsole:
+    # The organization whose members use the console; its owners administer it. Empty: setupJob.config.admin.orgname.
+    org: ""
+    # Its own database on settings.db's server, made by the init script of a new Postgres. On an existing one,
+    # create it by hand.
+    databaseName: trust_console
 
   # cadence server
   cadence:

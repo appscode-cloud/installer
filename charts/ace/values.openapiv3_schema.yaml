@@ -28656,6 +28656,13 @@ properties:
         - tlsEnabled
         - username
         type: object
+      trustConsole:
+        properties:
+          databaseName:
+            type: string
+          org:
+            type: string
+        type: object
     required:
     - cache
     - cadence
@@ -33504,6 +33511,17 @@ properties:
                 type: array
                 x-kubernetes-list-type: atomic
             type: object
+        type: object
+      config:
+        properties:
+          apiBase:
+            type: string
+          csrfCookie:
+            type: string
+          csrfHeader:
+            type: string
+          identity:
+            type: string
         type: object
       enabled:
         type: boolean

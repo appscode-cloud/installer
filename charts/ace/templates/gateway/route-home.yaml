@@ -32,13 +32,13 @@ spec:
           type: PathPrefix
           value: /
     {{- if eq (include "ace.akpMode" .) "v2_only" }}
-    # v2_only has no /accounts/selfhost-home: the portal is platform-ui
+    # v2_only has no /accounts/selfhost-home: the portal is platform-ui, the Trust Console on its own line
     filters:
     - type: RequestRedirect
       requestRedirect:
         path:
           type: ReplaceFullPath
-          replaceFullPath: /id/
+          replaceFullPath: {{ if eq (include "ace.productLine" .) "TrustConsole" }}/trust/{{ else }}/id/{{ end }}
         statusCode: 302
     {{- else }}
     filters:

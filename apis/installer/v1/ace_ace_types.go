@@ -497,19 +497,21 @@ type IamCasdoorSettings struct {
 }
 
 type Settings struct {
-	Iam         IamSettings         `json:"iam"`
-	DB          DBSettings          `json:"db"`
-	Cache       CacheSettings       `json:"cache"`
-	Smtp        SmtpSettings        `json:"smtp"`
-	Nats        NatsSettings        `json:"nats"`
-	OpenFGA     OpenFGASettings     `json:"openfga"`
-	Cadence     CadenceSettings     `json:"cadence"`
-	Platform    PlatformSettings    `json:"platform"`
-	Security    SecuritySettings    `json:"security"`
-	Grafana     GrafanaSettings     `json:"grafana"`
-	Perses      PersesSettings      `json:"perses"`
-	InboxServer InboxServerSettings `json:"inboxServer"`
-	Contract    ContractStorage     `json:"contract"`
+	Iam     IamSettings     `json:"iam"`
+	DB      DBSettings      `json:"db"`
+	Cache   CacheSettings   `json:"cache"`
+	Smtp    SmtpSettings    `json:"smtp"`
+	Nats    NatsSettings    `json:"nats"`
+	OpenFGA OpenFGASettings `json:"openfga"`
+	// +optional
+	TrustConsole TrustConsoleSettings `json:"trustConsole"`
+	Cadence      CadenceSettings      `json:"cadence"`
+	Platform     PlatformSettings     `json:"platform"`
+	Security     SecuritySettings     `json:"security"`
+	Grafana      GrafanaSettings      `json:"grafana"`
+	Perses       PersesSettings       `json:"perses"`
+	InboxServer  InboxServerSettings  `json:"inboxServer"`
+	Contract     ContractStorage      `json:"contract"`
 	// +optional
 	Marketplace *MarketplaceSettings `json:"marketplace,omitempty"`
 	// +optional
@@ -646,6 +648,16 @@ type InboxServerSettings struct {
 type OpenFGASettings struct {
 	ApiURL       string `json:"apiURL"`
 	PreSharedKey string `json:"preSharedKey"`
+}
+
+// TrustConsoleSettings is b3's [trust_console]: the Trust Console b3 serves at /trust/api.
+type TrustConsoleSettings struct {
+	// The organization whose members use the console; its owners administer it. Empty: setupJob.config.admin.orgname.
+	// +optional
+	Org string `json:"org"`
+	// Its own database on settings.db's server.
+	// +optional
+	DatabaseName string `json:"databaseName"`
 }
 
 // CadenceSettings configures the [cadence] section of the platform config read

@@ -141,6 +141,15 @@ stringData:
 {{- end }}
 {{- end }}
 {{- end }}
+{{- if include "ace.trustConsoleInB3" . }}
+
+    [trust_console]
+    DATABASE_URL = {{ include "ace.trustConsoleDatabaseUrl" . }}
+    ORG = {{ required "the Trust Console needs settings.trustConsole.org or setupJob.config.admin.orgname: the organization whose members use it" (default .Values.setupJob.config.admin.orgname .Values.settings.trustConsole.org) }}
+{{- if eq (include "ace.akpMode" .) "v2_only" }}
+    SIGN_IN_URL = {{ .Values.settings.iam.publicPath }}/casdoor/login
+{{- end }}
+{{- end }}
 
   {{- if .Values.nats.enabled }}
 

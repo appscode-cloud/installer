@@ -33,6 +33,16 @@ spec:
           {{- toYaml .Values.securityContext | nindent 10 }}
         ports:
         - { name: http, containerPort: 8080 }
+        {{- $env := dict "TRUST_API_BASE" .Values.config.apiBase "TRUST_CSRF_COOKIE" .Values.config.csrfCookie "TRUST_CSRF_HEADER" .Values.config.csrfHeader "TRUST_IDENTITY" .Values.config.identity }}
+        {{- if or .Values.config.apiBase .Values.config.csrfCookie .Values.config.csrfHeader .Values.config.identity }}
+        env:
+        {{- range $k := keys $env | sortAlpha }}
+        {{- with index $env $k }}
+        - name: {{ $k }}
+          value: {{ . | quote }}
+        {{- end }}
+        {{- end }}
+        {{- end }}
         volumeMounts:
         - { name: nginx-conf, mountPath: /etc/nginx/conf.d }
         - { name: nginx-cache, mountPath: /var/cache/nginx }

@@ -326,28 +326,28 @@ The products this install runs: AKP (the default), TrustConsole, KubePatch or AK
 {{- $pl -}}
 {{- end }}
 
-{{/* "true" or nothing: dict "root" . "product" "AKP"|"TrustConsole"|"KubePatch". */}}
+{{/* "true" or nothing: dict "root" . "product" "AKP"|"TrustConsole"|"KubePatch". The TrustConsole line runs AKP: b3 serves the console. */}}
 {{- define "ace.hasProduct" -}}
 {{- $pl := include "ace.productLine" .root -}}
-{{- if or (eq $pl .product) (eq $pl "AKP_Plus") }}true{{ end -}}
+{{- if or (eq $pl .product) (eq $pl "AKP_Plus") (and (eq .product "AKP") (eq $pl "TrustConsole")) }}true{{ end -}}
 {{- end }}
 
 {{/*
 Whether the product line has a feature of ace's own templates: dict "root" . "name" <feature>.
 Prints "true" or nothing. `disableFeatures` turns a feature off in any line (the ones that need an operator the cluster
-does not have: db, cache, clusterBackup, caProviderClass). AKP and AKP_Plus have all of them; TrustConsole keeps the
-database and the cache (its hub's Valkey is the Redis protocol), KubePatch the database.
+does not have: db, cache, clusterBackup, caProviderClass). AKP, TrustConsole and AKP_Plus have all of them (they run
+b3), KubePatch the database.
 */}}
 {{- define "ace.feature" -}}
 {{- $pl := include "ace.productLine" .root -}}
-{{- $line := dict "TrustConsole" (list "db" "cache") "KubePatch" (list "db") -}}
-{{- if and (or (eq $pl "AKP") (eq $pl "AKP_Plus") (has .name (get $line $pl))) (not (has .name (default (list) .root.Values.disableFeatures))) -}}true{{- end -}}
+{{- $line := dict "KubePatch" (list "db") -}}
+{{- if and (or (eq $pl "AKP") (eq $pl "TrustConsole") (eq $pl "AKP_Plus") (has .name (get $line $pl))) (not (has .name (default (list) .root.Values.disableFeatures))) -}}true{{- end -}}
 {{- end }}
 
 {{/*
 The identity mode of AKP (b3's [iam] MODE): v1_only, dual or v2_only, or nothing when `global.akp.mode` is
-unset (b3's own default, which is what ace has always run). The mode is read on AKP only: AKP_Plus is v2_only (one
-Casdoor sign-in for every product), and TrustConsole and KubePatch do not run b3 web.
+unset (b3's own default, which is what ace has always run). The mode is read on AKP only: TrustConsole and AKP_Plus are
+v2_only (one Casdoor sign-in for every product), and KubePatch does not run b3 web.
 */}}
 {{- define "ace.akpMode" -}}
 {{- $pl := include "ace.productLine" . -}}
@@ -357,15 +357,24 @@ Casdoor sign-in for every product), and TrustConsole and KubePatch do not run b3
 {{- end -}}
 {{- if eq $pl "AKP" -}}
 {{- $mode -}}
-{{- else if eq $pl "AKP_Plus" -}}
+{{- else if has $pl (list "TrustConsole" "AKP_Plus") -}}
 {{- /* Set, not defaulted: platform-api and the UI charts read global.akp.mode themselves. */ -}}
 {{- if ne $mode "v2_only" -}}
-{{- fail (printf "ProductLine AKP_Plus runs AKP in v2_only: set global.akp.mode to v2_only, not %q" $mode) -}}
+{{- fail (printf "ProductLine %s runs AKP in v2_only: set global.akp.mode to v2_only, not %q" $pl $mode) -}}
 {{- end -}}
 v2_only
 {{- else if $mode -}}
 {{- fail (printf "global.akp.mode is for the AKP line; ProductLine %s does not run AKP" $pl) -}}
 {{- end -}}
+{{- end }}
+
+{{/*
+"true" or nothing: b3 serves the Trust Console's API at /trust/api on AKP's host (under a trustconsole-enterprise
+license), and the UI is routed there too. With trust-console-api on (development, AKP line only), the standalone hub
+serves it on a host of its own instead (route-trust-console.yaml).
+*/}}
+{{- define "ace.trustConsoleInB3" -}}
+{{- if and (index .Values "trust-console-ui" "enabled") (index .Values "platform-api" "enabled") (not (index .Values "trust-console-api" "enabled")) }}true{{ end -}}
 {{- end }}
 
 {{/* trust.<global.platform.host>: the Trust Console's hub shares AKP's /api prefix, so it has a host of its own. */}}
@@ -438,6 +447,12 @@ tls:
     name: {{ include "ace.fullname" . }}-ingress-cert
     namespace: {{ .Release.Namespace }}
 {{- end }}
+{{- end }}
+
+{{/* postgres://user:pass@host/<settings.trustConsole.databaseName>: the Trust Console's own database on b3's server. */}}
+{{- define "ace.trustConsoleDatabaseUrl" -}}
+{{- $a := .Values.settings.db.auth -}}
+{{- printf "postgres://%s:%s@%s/%s?sslmode=disable" (urlquery $a.username) (urlquery $a.password) (include "settings.database.host" .) .Values.settings.trustConsole.databaseName -}}
 {{- end }}
 
 {{/* postgres://user:pass@host/<settings.db.databaseName>: the database the console hubs share with b3. */}}

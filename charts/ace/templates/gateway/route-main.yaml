@@ -99,6 +99,7 @@ spec:
       namespace: {{ .Release.Namespace }}
       port: 80
       weight: 1
+  {{- if (index .Values "kubedb-ui" "enabled") }}
   - matches:
     - path:
         type: PathPrefix
@@ -110,6 +111,47 @@ spec:
       namespace: {{ .Release.Namespace }}
       port: 80
       weight: 1
+  {{- end }}
+  {{- if include "ace.trustConsoleInB3" . }}
+  # The Trust Console: its API is b3's (/trust/api), its UI the trust-console-ui chart.
+  - name: trust-console-streaming
+    matches:
+    - path:
+        type: Exact
+        value: /trust/api/trustconsole.v1.PostureService/WatchPosture
+    backendRefs:
+    - group: ""
+      kind: Service
+      name: {{ include "ace.fullname" . }}-platform-api
+      namespace: {{ .Release.Namespace }}
+      port: 80
+      weight: 1
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /trust/api
+    backendRefs:
+    - group: ""
+      kind: Service
+      name: {{ include "ace.fullname" . }}-platform-api
+      namespace: {{ .Release.Namespace }}
+      port: 80
+      weight: 1
+    timeouts:
+      backendRequest: 55s
+      request: 55s
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /trust
+    backendRefs:
+    - group: ""
+      kind: Service
+      name: {{ .Release.Name }}-trust-console-ui
+      namespace: {{ .Release.Namespace }}
+      port: 80
+      weight: 1
+  {{- end }}
   - matches:
     - path:
         type: PathPrefix
