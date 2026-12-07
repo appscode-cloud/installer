@@ -58,5 +58,6 @@ settings:
       organization: trustconsole
       clientSecret: CHANGE-ME
   trustConsole:
-    # Made by its first owner after AKP starts (v2_only runs no setup Job); until then only site admins get in.
+    # Empty: setupJob.config.admin.orgname, which the setup Job creates. Another organization is made by its first owner
+    # after AKP starts; until then only site admins get in.
     org: trustconsole

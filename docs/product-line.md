@@ -91,8 +91,8 @@ In `dual` and `v2_only`, ace requires `settings.iam.casdoor.endpoint`, `.organiz
 (`charts/ace/templates/validate.yaml:23-27`). `endpoint` has no default (`charts/ace/values.yaml:401`): with ace's own
 Casdoor it is `http://<release>-casdoor.<namespace>.svc:8000`.
 
-In `v2_only` ace also leaves out the setup Job (`charts/ace/templates/platform/setup-job.yaml:1`) and redirects `/` to
-`/id/` (`charts/ace/templates/gateway/route-home.yaml:31`).
+In `v2_only` ace redirects `/` to `/id/` (`/trust/` on `TrustConsole`, `charts/ace/templates/gateway/route-home.yaml`).
+The setup Job runs in every mode (`charts/ace/templates/platform/setup-job.yaml:1`, since #1442).
 
 **`AKP_Plus` requires `global.akp.mode: v2_only` to be set.** ace does not fill it in, because the sub-charts read
 `global.akp.mode` themselves: with it empty, b3's config would say `MODE = v2_only` while the platform-api chart kept its
@@ -126,8 +126,7 @@ ace's own templates are grouped in features (`ace.feature`, `charts/ace/template
 | `cache` (KubeDB Redis) | yes | no |
 | `cleaner`, `clusterBackup`, `consoleImporter`, `grafanaConfig`, `cadence`, `setupJob` | yes | no |
 
-`disableFeatures` turns a feature off on any line, for a cluster without the operator behind it. The setup Job is also
-left out in `v2_only`, so `TrustConsole` and `AKP_Plus` never run it.
+`disableFeatures` turns a feature off on any line, for a cluster without the operator behind it.
 
 Casdoor and the consoles are routed on the Gateway only: with any of them on, ace requires `gateway.enabled`
 (`charts/ace/templates/validate.yaml:33-35`). The AKP routes (`route-main`, `ingress-main`, the AKP
@@ -186,8 +185,8 @@ On a line with `trust-console-ui` and `platform-api` on and `trust-console-api` 
   `_csrf` and header `X-Csrf-Token` (AKP's), identity `host`.
 
 b3 serves the console only when its license has the `trustconsole-enterprise` feature; ace does not check the license.
-The organization is made by its first owner after AKP starts (`v2_only` runs no setup Job); until then only site admins
-get in. The database must be PostgreSQL 18 or newer (iam's migrations call `uuidv7()`).
+When `ORG` is `setupJob.config.admin.orgname`, the setup Job creates it with the admin as its owner. Any other
+organization is made by its first owner after AKP starts; until then only site admins get in. The database must be PostgreSQL 18 or newer (iam's migrations call `uuidv7()`).
 
 With `trust-console-api` on (AKP line only), the standalone hub serves the console on a host of its own instead
 (`charts/ace/templates/gateway/route-trust-console.yaml`); `trust-console-ui.config` must then be empty, which
