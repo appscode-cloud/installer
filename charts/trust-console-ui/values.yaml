@@ -6,6 +6,15 @@
 
 replicaCount: 1
 
+# The UI's runtime configuration (/trust/config.js). Empty keeps the image's default, which is the standalone hub's.
+config:
+  # Where the API is: /api for the standalone hub, /trust/api when AKP's b3 serves it.
+  apiBase: ""
+  csrfCookie: ""
+  csrfHeader: ""
+  # standalone or host (signed in by the host, which hides My sessions and API Tokens).
+  identity: ""
+
 # Docker registry fqdn used to pull app related images.
 registryFQDN: ghcr.io
 

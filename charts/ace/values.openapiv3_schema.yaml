@@ -25252,6 +25252,35 @@ properties:
               type: string
           type: object
         type: array
+      trustConsole:
+        properties:
+          database:
+            properties:
+              create:
+                type: boolean
+              image:
+                properties:
+                  pullPolicy:
+                    type: string
+                  registry:
+                    type: string
+                  repository:
+                    type: string
+                  tag:
+                    type: string
+                required:
+                - pullPolicy
+                - registry
+                - repository
+                - tag
+                type: object
+            required:
+            - create
+            - image
+            type: object
+        required:
+        - database
+        type: object
       volumeMounts:
         items:
           properties:
@@ -28655,6 +28684,13 @@ properties:
         - subjectPrefix
         - tlsEnabled
         - username
+        type: object
+      trustConsole:
+        properties:
+          databaseName:
+            type: string
+          org:
+            type: string
         type: object
     required:
     - cache
@@ -33504,6 +33540,17 @@ properties:
                 type: array
                 x-kubernetes-list-type: atomic
             type: object
+        type: object
+      config:
+        properties:
+          apiBase:
+            type: string
+          csrfCookie:
+            type: string
+          csrfHeader:
+            type: string
+          identity:
+            type: string
         type: object
       enabled:
         type: boolean

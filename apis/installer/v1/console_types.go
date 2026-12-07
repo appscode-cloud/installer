@@ -26,7 +26,9 @@ import (
 type ProductLine string
 
 const (
-	ProductLineAKP          ProductLine = "AKP"
+	ProductLineAKP ProductLine = "AKP"
+	// ProductLineTrustConsole is AKP in v2_only serving the Trust Console (b3 serves its API under a
+	// trustconsole-enterprise license), without KubeDB's console.
 	ProductLineTrustConsole ProductLine = "TrustConsole"
 	ProductLineKubePatch    ProductLine = "KubePatch"
 	// ProductLineAKPPlus is AKP, the Trust Console and the patch console behind one Casdoor sign-in.
@@ -44,7 +46,7 @@ const (
 )
 
 func (p ProductLine) HasAKP() bool {
-	return p == "" || p == ProductLineAKP || p == ProductLineAKPPlus
+	return p == "" || p == ProductLineAKP || p == ProductLineTrustConsole || p == ProductLineAKPPlus
 }
 
 func (p ProductLine) HasTrustConsole() bool {
@@ -55,11 +57,11 @@ func (p ProductLine) HasKubePatch() bool {
 	return p == ProductLineKubePatch || p == ProductLineAKPPlus
 }
 
-// AkpMode is the mode b3 runs in for this line: the requested one on AKP, v2_only on AKP_Plus (one Casdoor
-// sign-in for every product), none where b3 web does not run.
+// AkpMode is the mode b3 runs in for this line: the requested one on AKP, v2_only on TrustConsole and AKP_Plus
+// (one Casdoor sign-in for every product), none where b3 web does not run.
 func (p ProductLine) AkpMode(requested AkpMode) AkpMode {
 	switch {
-	case p == ProductLineAKPPlus:
+	case p == ProductLineTrustConsole, p == ProductLineAKPPlus:
 		return AkpModeV2Only
 	case p.HasAKP():
 		return requested
@@ -77,6 +79,7 @@ func (p ProductLine) NeedsCasdoor(requested AkpMode) bool {
 // casdoor on AKP depends on the mode: see NeedsCasdoor. ace enforces the same sets in templates/validate.yaml.
 func (p ProductLine) Components() (need, refuse []string) {
 	akp := []string{"platform-api", "platform-ui", "cluster-ui", "kubedb-ui", "grafana", "perses", "trickster", "s3proxy", "cadence", "pgoutbox", "outbox-syncer", "platform-opscenter", "postgres-alerts", "redis-alerts"}
+	web := []string{"platform-api", "platform-ui", "cluster-ui"}
 	trust := []string{"trust-console-api", "trust-console-ui"}
 	patch := []string{"patch-console-api", "patch-console-ui"}
 	join := func(lists ...[]string) []string {
@@ -88,11 +91,12 @@ func (p ProductLine) Components() (need, refuse []string) {
 	}
 	switch p {
 	case ProductLineTrustConsole:
-		return join([]string{"casdoor", "openfga"}, trust), join(akp, patch)
+		// b3 serves the console: trust-console-api is the standalone hub, for development on the AKP line only.
+		return join([]string{"casdoor", "openfga", "trust-console-ui"}, web), join([]string{"kubedb-ui", "trust-console-api"}, patch)
 	case ProductLineKubePatch:
 		return join([]string{"casdoor"}, patch), join(akp, []string{"openfga"}, trust)
 	case ProductLineAKPPlus:
-		return join([]string{"casdoor", "openfga", "platform-api", "platform-ui", "cluster-ui"}, trust, patch), nil
+		return join([]string{"casdoor", "openfga", "trust-console-ui"}, web, patch), []string{"trust-console-api"}
 	default:
 		return nil, nil
 	}
@@ -443,6 +447,8 @@ type TrustConsoleUi struct {
 type TrustConsoleUiSpec struct {
 	ReplicaCount int `json:"replicaCount"`
 	// +optional
+	Config TrustConsoleUiConfig `json:"config"`
+	// +optional
 	RegistryFQDN string       `json:"registryFQDN"`
 	Image        ConsoleImage `json:"image"`
 	// +optional
@@ -467,6 +473,19 @@ type TrustConsoleUiSpec struct {
 	Tolerations []core.Toleration `json:"tolerations"`
 	// +optional
 	Affinity *core.Affinity `json:"affinity"`
+}
+
+// TrustConsoleUiConfig is the UI's runtime configuration (/trust/config.js); empty keeps the image's default.
+type TrustConsoleUiConfig struct {
+	// +optional
+	ApiBase string `json:"apiBase"`
+	// +optional
+	CsrfCookie string `json:"csrfCookie"`
+	// +optional
+	CsrfHeader string `json:"csrfHeader"`
+	// standalone or host.
+	// +optional
+	Identity string `json:"identity"`
 }
 
 // +k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object

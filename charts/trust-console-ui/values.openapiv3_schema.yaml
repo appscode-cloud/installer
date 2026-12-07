@@ -438,6 +438,17 @@ properties:
             x-kubernetes-list-type: atomic
         type: object
     type: object
+  config:
+    properties:
+      apiBase:
+        type: string
+      csrfCookie:
+        type: string
+      csrfHeader:
+        type: string
+      identity:
+        type: string
+    type: object
   fullnameOverride:
     type: string
   image:

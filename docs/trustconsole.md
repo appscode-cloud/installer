@@ -19,14 +19,15 @@ How it differs from `ProductLine: TrustConsole` in ace:
 
 | | `charts/trustconsole` (this demo) | ace, `ProductLine: TrustConsole` |
 |---|---|---|
-| b3 web (b3, platform-ui, cluster-ui) | runs, in `v2_only` | not run; ace refuses it (`charts/ace/templates/validate.yaml:13`) |
-| Hub database | its own database `trustconsole` | b3's database, shared (`<release>-trust-console-api-database`) |
-| Valkey | a Valkey Deployment in the chart | ace's KubeDB Redis (same protocol) |
-| OpenFGA | an OpenFGA Deployment in the chart | ace's `openfga` sub-chart |
+| b3 web (b3, platform-ui, cluster-ui) | runs, in `v2_only` | runs, in `v2_only`; kubedb-ui refused |
+| Console API | the standalone hub (`trust-console-api`) | b3 (`[trust_console]`, under a `trustconsole-enterprise` license); `trust-console-api` refused |
+| Console database | its own database `trustconsole` | its own database `trust_console` on ace's Postgres |
+| Valkey | a Valkey Deployment in the chart | none (b3 embeds the console without it) |
+| OpenFGA | an OpenFGA Deployment in the chart | ace's `openfga` sub-chart (the console's own store) |
 | Casdoor | templated in the chart | the `charts/casdoor` sub-chart |
-| Gateway listener for the console | 443 (or `routing.gateway.listenerPort`) | 443 on a domain; 9443 on an IP |
+| Where the console is | its own host, listener 443 (or `routing.gateway.listenerPort`) | AKP's host, `/trust/` and `/trust/api` |
 
-Both use the same `trust-console-api` and `trust-console-ui` sub-charts.
+Both use the `trust-console-ui` sub-chart; only the demo uses `trust-console-api`.
 
 ## Layout
 

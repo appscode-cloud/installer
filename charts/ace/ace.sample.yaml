@@ -113,3 +113,9 @@ trust-console-api:
 
 trust-console-ui:
   enabled: true
+  # The standalone hub (trust-console-api) serves the API: the image's defaults.
+  config:
+    apiBase: ""
+    csrfCookie: ""
+    csrfHeader: ""
+    identity: ""

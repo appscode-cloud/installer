@@ -161,6 +161,18 @@ iam:
     email: admin@example.com
     fullName: Administrator
 
+# b3's [trust_console] database: when create is true, an init container waits for the database server and creates
+# the database if it is missing (KubeDB's init script makes it on a new Postgres only). It reads the server's URL and
+# the database's name from keys trust-console-db-server-url and trust-console-db-name of settings.secretName.platformConfig.
+trustConsole:
+  database:
+    create: false
+    image:
+      registry: appscode-images
+      repository: postgres
+      tag: 18.3-bookworm
+      pullPolicy: IfNotPresent
+
 # Init containers that run before the chart's own (e.g. a wait for tables another workload makes in the database).
 extraInitContainers: []
 

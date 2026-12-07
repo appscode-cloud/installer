@@ -32,3 +32,22 @@ spec:
       baseEjectionTime: 30s
       maxEjectionPercent: 50
 {{ end }}
+{{- if and (index .Values "gateway" "enabled") (include "ace.hasProduct" (dict "root" . "product" "AKP")) (include "ace.trustConsoleInB3" .) }}
+---
+# The Trust Console's WatchPosture is a stream: no request timeout, an hour of idle.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: {{ include "ace.fullname" . }}-trust-console-streaming
+  namespace: {{ .Release.Namespace }}
+spec:
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: HTTPRoute
+    name: {{ include "ace.fullname" . }}
+    sectionName: trust-console-streaming
+  timeout:
+    http:
+      requestTimeout: 0s
+      streamIdleTimeout: 1h
+{{- end }}
