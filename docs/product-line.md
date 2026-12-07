@@ -170,8 +170,14 @@ On a line with `trust-console-ui` and `platform-api` on and `trust-console-api` 
   `settings.trustConsole.databaseName` (default `trust_console`) on `settings.db`'s server; `ORG`,
   `settings.trustConsole.org`, else `setupJob.config.admin.orgname` (render fails when both are empty); and in
   `v2_only` `SIGN_IN_URL = <settings.iam.publicPath>/casdoor/login`.
-- creates that database in the init script of a new Postgres (`charts/ace/templates/db/init-script.yaml`). On an
-  existing Postgres the init script does not run again: create it by hand (`CREATE DATABASE trust_console;`).
+- has platform-api create that database before b3 starts, on a new or an existing Postgres, or an external one
+  (`settings.db.host`): with `platform-api.trustConsole.database.create`, the init container `create-trust-console-db`
+  (`charts/platform-api/templates/statefulset.yaml`) waits for the server and runs `CREATE DATABASE` if the database is
+  missing. It reads the server's URL and the database's name from keys `trust-console-db-server-url` and
+  `trust-console-db-name` of ace's config Secret (`platform-api.settings.secretName.platformConfig`), which ace writes.
+  A sub-chart cannot read `ace.trustConsoleInB3`, so the flag is a value: `validate.yaml` fails when it is off while b3
+  serves the console, or on when it does not (`profiles/trustconsole.yaml` sets it). The settings.db user needs the
+  right to create databases. b3 runs the console's migrations itself.
 - routes on AKP's host (`charts/ace/templates/gateway/route-main.yaml`): `/trust/api` to platform-api (the stream
   `/trust/api/trustconsole.v1.PostureService/WatchPosture` with no request timeout,
   `charts/ace/templates/gateway/backend-traffic-policy.yaml`), `/trust` to trust-console-ui. On `TrustConsole`, `/`

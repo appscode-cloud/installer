@@ -25252,6 +25252,35 @@ properties:
               type: string
           type: object
         type: array
+      trustConsole:
+        properties:
+          database:
+            properties:
+              create:
+                type: boolean
+              image:
+                properties:
+                  pullPolicy:
+                    type: string
+                  registry:
+                    type: string
+                  repository:
+                    type: string
+                  tag:
+                    type: string
+                required:
+                - pullPolicy
+                - registry
+                - repository
+                - tag
+                type: object
+            required:
+            - create
+            - image
+            type: object
+        required:
+        - database
+        type: object
       volumeMounts:
         items:
           properties:

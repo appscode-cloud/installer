@@ -292,3 +292,7 @@ stringData:
     {{- end }}
   {{- end }}
   {{- end }}
+{{- if include "ace.trustConsoleInB3" . }}
+  trust-console-db-server-url: {{ include "ace.trustConsoleServerUrl" . | quote }}
+  trust-console-db-name: {{ .Values.settings.trustConsole.databaseName | quote }}
+{{- end }}

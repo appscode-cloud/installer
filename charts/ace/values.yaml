@@ -511,8 +511,8 @@ settings:
   trustConsole:
     # The organization whose members use the console; its owners administer it. Empty: setupJob.config.admin.orgname.
     org: ""
-    # Its own database on settings.db's server, made by the init script of a new Postgres. On an existing one,
-    # create it by hand.
+    # Its own database on settings.db's server, created if missing by platform-api before b3 starts
+    # (platform-api.trustConsole.database.create).
     databaseName: trust_console
 
   # cadence server

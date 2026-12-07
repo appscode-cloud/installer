@@ -455,6 +455,12 @@ tls:
 {{- printf "postgres://%s:%s@%s/%s?sslmode=disable" (urlquery $a.username) (urlquery $a.password) (include "settings.database.host" .) .Values.settings.trustConsole.databaseName -}}
 {{- end }}
 
+{{/* postgres://user:pass@host/postgres: settings.db's server, where platform-api creates the Trust Console's database. */}}
+{{- define "ace.trustConsoleServerUrl" -}}
+{{- $a := .Values.settings.db.auth -}}
+{{- printf "postgres://%s:%s@%s/postgres?sslmode=disable" (urlquery $a.username) (urlquery $a.password) (include "settings.database.host" .) -}}
+{{- end }}
+
 {{/* postgres://user:pass@host/<settings.db.databaseName>: the database the console hubs share with b3. */}}
 {{- define "ace.consoleDatabaseUrl" -}}
 {{- $a := .Values.settings.db.auth -}}

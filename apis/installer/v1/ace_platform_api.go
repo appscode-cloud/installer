@@ -92,13 +92,15 @@ type PlatformApiSpec struct {
 	// +optional
 	ExtraInitContainers []core.Container `json:"extraInitContainers"`
 	// +optional
-	Iam          PlatformApiIam     `json:"iam"`
-	Volumes      []core.Volume      `json:"volumes"`
-	VolumeMounts []core.VolumeMount `json:"volumeMounts"`
-	Persistence  PersistenceSpec    `json:"persistence"`
-	Monitoring   Monitoring         `json:"monitoring"`
-	Infra        AceInfra           `json:"infra"`
-	Settings     AceAPISettings     `json:"settings"`
+	Iam PlatformApiIam `json:"iam"`
+	// +optional
+	TrustConsole PlatformApiTrustConsole `json:"trustConsole"`
+	Volumes      []core.Volume           `json:"volumes"`
+	VolumeMounts []core.VolumeMount      `json:"volumeMounts"`
+	Persistence  PersistenceSpec         `json:"persistence"`
+	Monitoring   Monitoring              `json:"monitoring"`
+	Infra        AceInfra                `json:"infra"`
+	Settings     AceAPISettings          `json:"settings"`
 	// List of sources to populate environment variables in the container.
 	// The keys defined within a source must be a C_IDENTIFIER. All invalid keys
 	// will be reported as an event when the container is starting. When a key exists in multiple
@@ -134,6 +136,17 @@ type AceAPISettingsSecretName struct {
 // PlatformApiIam is read when global.akp.mode is v2_only.
 type PlatformApiIam struct {
 	BootstrapAdmin PlatformApiBootstrapAdmin `json:"bootstrapAdmin"`
+}
+
+type PlatformApiTrustConsole struct {
+	Database PlatformApiTrustConsoleDatabase `json:"database"`
+}
+
+// PlatformApiTrustConsoleDatabase creates b3's [trust_console] database before b3 starts, if it is missing. It reads
+// keys trust-console-db-server-url and trust-console-db-name of settings.secretName.platformConfig.
+type PlatformApiTrustConsoleDatabase struct {
+	Create bool           `json:"create"`
+	Image  ImageReference `json:"image"`
 }
 
 // PlatformApiBootstrapAdmin is the first site administrator, made by `b3 admin iam-bootstrap-admin` before the API starts.

@@ -20,9 +20,6 @@ stringData:
      {{- if .Values.casdoor.enabled }}
      CREATE DATABASE {{ .Values.casdoor.database.name }};
      {{- end }}
-     {{- if include "ace.trustConsoleInB3" . }}
-     CREATE DATABASE {{ .Values.settings.trustConsole.databaseName }};
-     {{- end }}
      {{- if .Values.cadence.enabled }}
      {{- with .Values.cadence.config.persistence.database.sql }}
      CREATE DATABASE {{ .dbname }};

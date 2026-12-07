@@ -39,6 +39,14 @@
 {{- if and (hasKey $on "trust-console-api") (hasKey $on "trust-console-ui") (eq (index .Values "trust-console-ui" "config" "apiBase") "/trust/api") -}}
 {{- fail "trust-console-api serves the Trust Console's API on its own host: set trust-console-ui.config's keys empty (the image's defaults)" -}}
 {{- end -}}
+{{- if hasKey $on "platform-api" -}}
+{{- $create := dig "trustConsole" "database" "create" false (index .Values "platform-api") -}}
+{{- if and (include "ace.trustConsoleInB3" .) (not $create) -}}
+{{- fail "b3 serves the Trust Console: set platform-api.trustConsole.database.create, which creates its database on existing Postgres too" -}}
+{{- else if and $create (not (include "ace.trustConsoleInB3" .)) -}}
+{{- fail "platform-api.trustConsole.database.create needs the Trust Console in b3 (trust-console-ui on, trust-console-api off): set it to false" -}}
+{{- end -}}
+{{- end -}}
 {{- if and (or .Values.casdoor.enabled (hasKey $on "patch-console-ui") (hasKey $on "trust-console-api") (hasKey $on "trust-console-ui")) (not .Values.gateway.enabled) -}}
 {{- fail "Casdoor and the consoles are routed on the Gateway only: set gateway.enabled" -}}
 {{- end -}}
