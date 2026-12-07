@@ -36,10 +36,6 @@ nats:
   enabled: true
 platform-api:
   enabled: true
-  # ace's config Secret, release `ace`: b3's app.ini and the server of the Trust Console's database.
-  settings:
-    secretName:
-      platformConfig: ace-config
   trustConsole:
     database:
       create: true

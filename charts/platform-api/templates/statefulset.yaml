@@ -160,7 +160,7 @@ spec:
             - name: maxmind-mmdb
               mountPath: /data/b3/maxmind-geoip
 {{- if .Values.trustConsole.database.create }}
-        {{- $secretName := required "trustConsole.database.create reads the database's server and name from settings.secretName.platformConfig" .Values.settings.secretName.platformConfig }}
+        {{- $secretName := required "trustConsole.database.create reads the database's server and name from settings.secretName.platformConfig" (include "settings.platformConfigSecretName" .) }}
         - name: create-trust-console-db
           securityContext:
             allowPrivilegeEscalation: false
