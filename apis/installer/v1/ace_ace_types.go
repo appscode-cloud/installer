@@ -654,10 +654,10 @@ type OpenFGASettings struct {
 type TrustConsoleSettings struct {
 	// The organization whose members use the console; its owners administer it. Empty: setupJob.config.admin.orgname.
 	// +optional
-	Org string `json:"org"`
+	Org string `json:"org,omitempty"`
 	// Its own database on settings.db's server.
 	// +optional
-	DatabaseName string `json:"databaseName"`
+	DatabaseName string `json:"databaseName,omitempty"`
 }
 
 // CadenceSettings configures the [cadence] section of the platform config read
