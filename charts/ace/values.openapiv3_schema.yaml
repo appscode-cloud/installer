@@ -21233,6 +21233,21 @@ properties:
         - cveReportPath
         - enabled
         type: object
+      config:
+        properties:
+          apiPrefix:
+            type: string
+          csrfCookie:
+            type: string
+          csrfHeader:
+            type: string
+          identity:
+            type: string
+          signInURL:
+            type: string
+          signOutURL:
+            type: string
+        type: object
       enabled:
         type: boolean
       fullnameOverride:
@@ -24980,6 +24995,35 @@ properties:
         additionalProperties:
           type: string
         type: object
+      patchConsole:
+        properties:
+          database:
+            properties:
+              create:
+                type: boolean
+              image:
+                properties:
+                  pullPolicy:
+                    type: string
+                  registry:
+                    type: string
+                  repository:
+                    type: string
+                  tag:
+                    type: string
+                required:
+                - pullPolicy
+                - registry
+                - repository
+                - tag
+                type: object
+            required:
+            - create
+            - image
+            type: object
+        required:
+        - database
+        type: object
       persistence:
         properties:
           size:
@@ -28500,6 +28544,13 @@ properties:
         required:
         - apiURL
         - preSharedKey
+        type: object
+      patchConsole:
+        properties:
+          databaseName:
+            type: string
+          org:
+            type: string
         type: object
       perses:
         properties:

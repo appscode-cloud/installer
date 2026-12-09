@@ -377,6 +377,15 @@ serves it on a host of its own instead (route-trust-console.yaml).
 {{- if and (index .Values "trust-console-ui" "enabled") (index .Values "platform-api" "enabled") (not (index .Values "trust-console-api" "enabled")) }}true{{ end -}}
 {{- end }}
 
+{{/*
+"true" or nothing: b3 serves the Patch Console's API at /patch/api on AKP's host (under a patchconsole-enterprise
+license); patch-console-ui serves its pages at /patch. With patch-console-api on (KubePatch, or development on AKP), the
+standalone hub serves the API behind the UI's nginx instead.
+*/}}
+{{- define "ace.patchConsoleInB3" -}}
+{{- if and (index .Values "patch-console-ui" "enabled") (index .Values "platform-api" "enabled") (not (index .Values "patch-console-api" "enabled")) }}true{{ end -}}
+{{- end }}
+
 {{/* trust.<global.platform.host>: the Trust Console's hub shares AKP's /api prefix, so it has a host of its own. */}}
 {{- define "ace.trustConsoleHost" -}}
 {{- printf "trust.%s" .Values.global.platform.host -}}
@@ -455,7 +464,13 @@ tls:
 {{- printf "postgres://%s:%s@%s/%s?sslmode=disable" (urlquery $a.username) (urlquery $a.password) (include "settings.database.host" .) .Values.settings.trustConsole.databaseName -}}
 {{- end }}
 
-{{/* postgres://user:pass@host/postgres: settings.db's server, where platform-api creates the Trust Console's database. */}}
+{{/* postgres://user:pass@host/<settings.patchConsole.databaseName>: the Patch Console's own database on b3's server. */}}
+{{- define "ace.patchConsoleDatabaseUrl" -}}
+{{- $a := .Values.settings.db.auth -}}
+{{- printf "postgres://%s:%s@%s/%s?sslmode=disable" (urlquery $a.username) (urlquery $a.password) (include "settings.database.host" .) .Values.settings.patchConsole.databaseName -}}
+{{- end }}
+
+{{/* postgres://user:pass@host/postgres: settings.db's server, where platform-api creates the consoles' databases. */}}
 {{- define "ace.trustConsoleServerUrl" -}}
 {{- $a := .Values.settings.db.auth -}}
 {{- printf "postgres://%s:%s@%s/postgres?sslmode=disable" (urlquery $a.username) (urlquery $a.password) (include "settings.database.host" .) -}}

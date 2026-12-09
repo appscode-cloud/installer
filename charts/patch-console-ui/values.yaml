@@ -55,9 +55,20 @@ affinity: {}
 
 # The hub the UI's nginx proxies /patch/api to.
 hub:
-  # Service name. Empty: `<release>-patch-console-api`.
+  # Service name. Empty: `<release>-patch-console-api`, or with config.identity host `<release>-platform-api` (b3).
   service: ""
   port: 8080
+
+# The UI's runtime configuration (window.__PATCH_CONSOLE__); empty keeps the image's default, the standalone hub's.
+config:
+  # Where the browser reaches the console's API, and the prefix the UI's nginx proxies to the hub. Default /patch/api.
+  apiPrefix: ""
+  csrfCookie: ""
+  csrfHeader: ""
+  # iam (the hub signs people in) or host (the host, AKP, does).
+  identity: ""
+  signInURL: ""
+  signOutURL: ""
 
 # Links to a cluster's CVE report in cluster-ui.
 clusterUi:

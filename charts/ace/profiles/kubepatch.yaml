@@ -29,6 +29,14 @@ patch-console-api:
     organization: kubepatch
 patch-console-ui:
   enabled: true
+  # The standalone hub (patch-console-api) serves the API: the image's defaults.
+  config:
+    apiPrefix: ""
+    csrfCookie: ""
+    csrfHeader: ""
+    identity: ""
+    signInURL: ""
+    signOutURL: ""
 global:
   # The patch console's Secrets: keys patch-iam-root-key and patch-casdoor-client-secret.
   credentials:

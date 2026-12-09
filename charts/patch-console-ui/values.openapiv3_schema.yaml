@@ -450,6 +450,21 @@ properties:
     - cveReportPath
     - enabled
     type: object
+  config:
+    properties:
+      apiPrefix:
+        type: string
+      csrfCookie:
+        type: string
+      csrfHeader:
+        type: string
+      identity:
+        type: string
+      signInURL:
+        type: string
+      signOutURL:
+        type: string
+    type: object
   fullnameOverride:
     type: string
   global:

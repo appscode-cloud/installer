@@ -31,7 +31,8 @@ const (
 	// trustconsole-enterprise license), without KubeDB's console.
 	ProductLineTrustConsole ProductLine = "TrustConsole"
 	ProductLineKubePatch    ProductLine = "KubePatch"
-	// ProductLineAKPPlus is AKP, the Trust Console and the patch console behind one Casdoor sign-in.
+	// ProductLineAKPPlus is AKP, the Trust Console and the patch console behind one Casdoor sign-in. b3 serves both
+	// consoles' APIs, under the trustconsole-enterprise and patchconsole-enterprise licenses.
 	ProductLineAKPPlus ProductLine = "AKP_Plus"
 )
 
@@ -96,7 +97,7 @@ func (p ProductLine) Components() (need, refuse []string) {
 	case ProductLineKubePatch:
 		return join([]string{"casdoor"}, patch), join(akp, []string{"openfga"}, trust)
 	case ProductLineAKPPlus:
-		return join([]string{"casdoor", "openfga", "trust-console-ui"}, web, patch), []string{"trust-console-api"}
+		return join([]string{"casdoor", "openfga", "trust-console-ui", "patch-console-ui"}, web), []string{"trust-console-api", "patch-console-api"}
 	default:
 		return nil, nil
 	}
@@ -309,6 +310,27 @@ type PatchConsoleUiSpec struct {
 	Affinity  *core.Affinity          `json:"affinity"`
 	Hub       PatchConsoleUiHub       `json:"hub"`
 	ClusterUi PatchConsoleUiClusterUi `json:"clusterUi"`
+	// +optional
+	Config PatchConsoleUiConfig `json:"config"`
+}
+
+// PatchConsoleUiConfig is the UI's runtime configuration (window.__PATCH_CONSOLE__ in /patch/config.js); empty keeps
+// the image's default.
+type PatchConsoleUiConfig struct {
+	// Where the browser reaches the console's API; also the prefix the UI's nginx proxies to the hub.
+	// +optional
+	ApiPrefix string `json:"apiPrefix"`
+	// +optional
+	CsrfCookie string `json:"csrfCookie"`
+	// +optional
+	CsrfHeader string `json:"csrfHeader"`
+	// iam or host.
+	// +optional
+	Identity string `json:"identity"`
+	// +optional
+	SignInURL string `json:"signInURL"`
+	// +optional
+	SignOutURL string `json:"signOutURL"`
 }
 
 type PatchConsoleUiHub struct {

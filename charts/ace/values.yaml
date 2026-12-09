@@ -31,8 +31,10 @@ kubedb-ui:
 platform-api:
   enabled: false
 
-# The consoles. The Trust Console's API is b3's (settings.trustConsole, under a trustconsole-enterprise license);
-# trust-console-api is its standalone hub, for development on the AKP line only. Each hub uses b3's database
+# The consoles. Their APIs are b3's: the Trust Console's (settings.trustConsole) under a trustconsole-enterprise license,
+# the Patch Console's (settings.patchConsole) under a patchconsole-enterprise license. trust-console-api is the Trust
+# Console's standalone hub, for development on the AKP line only; patch-console-api is the Patch Console's, for the
+# KubePatch line (which runs no b3) and development on the AKP line. Each hub uses b3's database
 # (settings.db): this chart makes the Secret with its URL unless `database.secretName` is set. The credentials Secret
 # (`global.credentials.secretName`) is made outside this chart.
 patch-console-api:
@@ -40,6 +42,14 @@ patch-console-api:
 
 patch-console-ui:
   enabled: false
+  # As b3 serves the API, on AKP's host with AKP's sign-in. Set them empty to run the standalone hub.
+  config:
+    apiPrefix: /patch/api
+    csrfCookie: _csrf
+    csrfHeader: X-Csrf-Token
+    identity: host
+    signInURL: ""
+    signOutURL: ""
 
 trust-console-api:
   enabled: false
@@ -514,6 +524,15 @@ settings:
     # Its own database on settings.db's server, created if missing by platform-api before b3 starts
     # (platform-api.trustConsole.database.create).
     databaseName: trust_console
+
+  # b3's [patch_console]: the Patch Console that b3 serves at /patch/api (patch-console-ui on, patch-console-api off),
+  # under a license with the patchconsole-enterprise feature.
+  patchConsole:
+    # The organization whose members use the console; its owners administer it. Empty: setupJob.config.admin.orgname.
+    org: ""
+    # Its own database on settings.db's server, created if missing by platform-api before b3 starts
+    # (platform-api.patchConsole.database.create).
+    databaseName: patch_console
 
   # cadence server
   cadence:

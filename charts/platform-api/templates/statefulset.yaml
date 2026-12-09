@@ -159,32 +159,34 @@ spec:
           volumeMounts:
             - name: maxmind-mmdb
               mountPath: /data/b3/maxmind-geoip
-{{- if .Values.trustConsole.database.create }}
-        {{- $secretName := required "trustConsole.database.create reads the database's server and name from settings.secretName.platformConfig" (include "settings.platformConfigSecretName" .) }}
-        - name: create-trust-console-db
+{{- range $c := list (dict "key" "trustConsole" "name" "trust-console" "env" "TRUST_CONSOLE_DB") (dict "key" "patchConsole" "name" "patch-console" "env" "PATCH_CONSOLE_DB") }}
+{{- $db := (index $.Values $c.key).database }}
+{{- if $db.create }}
+        {{- $secretName := required (printf "%s.database.create reads the database's server and name from settings.secretName.platformConfig" $c.key) (include "settings.platformConfigSecretName" $) }}
+        - name: create-{{ $c.name }}-db
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
               drop: ["ALL"]
             runAsNonRoot: true
-            {{- if ne "true" (include "distro.openshift" .) }}
+            {{- if ne "true" (include "distro.openshift" $) }}
             runAsUser: 999
             {{- end }}
             seccompProfile:
               type: RuntimeDefault
-          image: {{ list .Values.registryFQDN .Values.trustConsole.database.image.registry | compact | join "/" }}/{{ .Values.trustConsole.database.image.repository }}:{{ .Values.trustConsole.database.image.tag }}
-          imagePullPolicy: {{ .Values.trustConsole.database.image.pullPolicy }}
+          image: {{ list $.Values.registryFQDN $db.image.registry | compact | join "/" }}/{{ $db.image.repository }}:{{ $db.image.tag }}
+          imagePullPolicy: {{ $db.image.pullPolicy }}
           env:
             - name: SERVER_URL
               valueFrom:
                 secretKeyRef:
                   name: {{ $secretName }}
-                  key: trust-console-db-server-url
-            - name: TRUST_CONSOLE_DB
+                  key: {{ $c.name }}-db-server-url
+            - name: {{ $c.env }}
               valueFrom:
                 secretKeyRef:
                   name: {{ $secretName }}
-                  key: trust-console-db-name
+                  key: {{ $c.name }}-db-name
           command:
             - sh
             - -c
@@ -193,11 +195,12 @@ spec:
                 echo "waiting for the database server"
                 sleep 2
               done
-              psql "$SERVER_URL" -v ON_ERROR_STOP=1 -v db="$TRUST_CONSOLE_DB" <<'SQL'
+              psql "$SERVER_URL" -v ON_ERROR_STOP=1 -v db="${{ $c.env }}" <<'SQL'
               SELECT format('CREATE DATABASE %I', :'db') WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = :'db')\gexec
               SQL
           resources:
-            {{- toYaml .Values.resources | nindent 12 }}
+            {{- toYaml $.Values.resources | nindent 12 }}
+{{- end }}
 {{- end }}
 {{- if eq (dig "akp" "mode" "" (default dict .Values.global)) "v2_only" }}
         {{- /* b3 order in v2_only (b3 docs/iam-modes.md): tables, first site administrator. Each is safe to retry. `b3 dev` (NATS accounts, self-import) is ace's setup Job: its import runs only once `b3 api` serves. */}}

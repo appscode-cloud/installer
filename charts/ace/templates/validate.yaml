@@ -13,7 +13,7 @@
   "AKP" (dict "need" (list) "refuse" (list))
   "TrustConsole" (dict "need" (concat (list "casdoor" "openfga" "trust-console-ui") $web) "refuse" (concat (list "kubedb-ui" "trust-console-api") $patch))
   "KubePatch" (dict "need" (concat (list "casdoor") $patch) "refuse" (concat $akp (list "openfga") $trust))
-  "AKP_Plus" (dict "need" (concat (list "casdoor" "openfga" "trust-console-ui") $web $patch) "refuse" (list "trust-console-api"))
+  "AKP_Plus" (dict "need" (concat (list "casdoor" "openfga" "trust-console-ui" "patch-console-ui") $web) "refuse" (list "trust-console-api" "patch-console-api"))
 -}}
 {{- range $c := (get $line $pl).need -}}
 {{- if not (hasKey $on $c) }}{{ fail (printf "ProductLine %s needs %s.enabled" $pl $c) }}{{ end -}}
@@ -39,12 +39,24 @@
 {{- if and (hasKey $on "trust-console-api") (hasKey $on "trust-console-ui") (eq (index .Values "trust-console-ui" "config" "apiBase") "/trust/api") -}}
 {{- fail "trust-console-api serves the Trust Console's API on its own host: set trust-console-ui.config's keys empty (the image's defaults)" -}}
 {{- end -}}
+{{- if and (hasKey $on "patch-console-api") (hasKey $on "patch-console-ui") (eq (index .Values "patch-console-ui" "config" "identity") "host") -}}
+{{- fail "patch-console-api serves the Patch Console's API and signs people in: set patch-console-ui.config's keys empty (the image's defaults)" -}}
+{{- end -}}
 {{- if hasKey $on "platform-api" -}}
 {{- $create := dig "trustConsole" "database" "create" false (index .Values "platform-api") -}}
 {{- if and (include "ace.trustConsoleInB3" .) (not $create) -}}
 {{- fail "b3 serves the Trust Console: set platform-api.trustConsole.database.create, which creates its database on existing Postgres too" -}}
 {{- else if and $create (not (include "ace.trustConsoleInB3" .)) -}}
 {{- fail "platform-api.trustConsole.database.create needs the Trust Console in b3 (trust-console-ui on, trust-console-api off): set it to false" -}}
+{{- end -}}
+{{- $create = dig "patchConsole" "database" "create" false (index .Values "platform-api") -}}
+{{- if and (include "ace.patchConsoleInB3" .) (not $create) -}}
+{{- fail "b3 serves the Patch Console: set platform-api.patchConsole.database.create, which creates its database on existing Postgres too" -}}
+{{- else if and $create (not (include "ace.patchConsoleInB3" .)) -}}
+{{- fail "platform-api.patchConsole.database.create needs the Patch Console in b3 (patch-console-ui on, patch-console-api off): set it to false" -}}
+{{- end -}}
+{{- if and (include "ace.patchConsoleInB3" .) .Values.settings.platform.enableCSRFCookieHttpOnly -}}
+{{- fail "the Patch Console's UI reads b3's CSRF cookie: set settings.platform.enableCSRFCookieHttpOnly to false" -}}
 {{- end -}}
 {{- end -}}
 {{- if and (or .Values.casdoor.enabled (hasKey $on "patch-console-ui") (hasKey $on "trust-console-api") (hasKey $on "trust-console-ui")) (not .Values.gateway.enabled) -}}

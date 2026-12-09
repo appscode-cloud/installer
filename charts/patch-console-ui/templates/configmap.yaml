@@ -7,4 +7,8 @@ metadata:
     {{- include "patch-console-ui.labels" . | nindent 4 }}
 data:
   config.js: |
-    window.__PATCH_CONSOLE__ = {{ toJson (dict "clusterUiBaseUrl" (ternary (default (printf "%s/console" (include "patch-console-ui.baseUrl" .)) .Values.clusterUi.baseUrl) "" .Values.clusterUi.enabled) "clusterUiCveReportPath" .Values.clusterUi.cveReportPath) }}
+    {{- $cfg := dict "clusterUiBaseUrl" (ternary (default (printf "%s/console" (include "patch-console-ui.baseUrl" .)) .Values.clusterUi.baseUrl) "" .Values.clusterUi.enabled) "clusterUiCveReportPath" .Values.clusterUi.cveReportPath }}
+    {{- range $k, $v := .Values.config }}
+    {{- if $v }}{{ $_ := set $cfg $k $v }}{{ end }}
+    {{- end }}
+    window.__PATCH_CONSOLE__ = {{ toJson $cfg }}
