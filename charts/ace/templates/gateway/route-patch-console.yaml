@@ -14,10 +14,13 @@ spec:
     name: {{ include "ace.fullname" . }}
     namespace: {{ .Release.Namespace }}
     sectionName: https
+  {{- /* On an IP, as the main route: a hostname would give Envoy a virtual host for the IP that holds only these paths. */}}
+  {{- if eq .Values.global.platform.hostType "domain" }}
   hostnames:
   - {{ .Values.global.platform.host }}
   {{- if ne (include "ace.consoleHost" .) .Values.global.platform.host }}
   - {{ include "ace.consoleHost" . }}
+  {{- end }}
   {{- end }}
   rules:
   {{- if not (include "ace.hasProduct" (dict "root" . "product" "AKP")) }}
