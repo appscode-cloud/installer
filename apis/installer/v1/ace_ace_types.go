@@ -505,6 +505,8 @@ type Settings struct {
 	OpenFGA OpenFGASettings `json:"openfga"`
 	// +optional
 	TrustConsole TrustConsoleSettings `json:"trustConsole"`
+	// +optional
+	PatchConsole PatchConsoleSettings `json:"patchConsole"`
 	Cadence      CadenceSettings      `json:"cadence"`
 	Platform     PlatformSettings     `json:"platform"`
 	Security     SecuritySettings     `json:"security"`
@@ -652,6 +654,16 @@ type OpenFGASettings struct {
 
 // TrustConsoleSettings is b3's [trust_console]: the Trust Console b3 serves at /trust/api.
 type TrustConsoleSettings struct {
+	// The organization whose members use the console; its owners administer it. Empty: setupJob.config.admin.orgname.
+	// +optional
+	Org string `json:"org,omitempty"`
+	// Its own database on settings.db's server.
+	// +optional
+	DatabaseName string `json:"databaseName,omitempty"`
+}
+
+// PatchConsoleSettings is b3's [patch_console]: the Patch Console b3 serves at /patch/api.
+type PatchConsoleSettings struct {
 	// The organization whose members use the console; its owners administer it. Empty: setupJob.config.admin.orgname.
 	// +optional
 	Org string `json:"org,omitempty"`

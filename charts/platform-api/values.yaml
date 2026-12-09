@@ -173,6 +173,17 @@ trustConsole:
       tag: 18.3-bookworm
       pullPolicy: IfNotPresent
 
+# b3's [patch_console] database, made as trustConsole's is, from keys patch-console-db-server-url and
+# patch-console-db-name of settings.secretName.platformConfig.
+patchConsole:
+  database:
+    create: false
+    image:
+      registry: appscode-images
+      repository: postgres
+      tag: 18.3-bookworm
+      pullPolicy: IfNotPresent
+
 # Init containers that run before the chart's own (e.g. a wait for tables another workload makes in the database).
 extraInitContainers: []
 

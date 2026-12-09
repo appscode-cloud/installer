@@ -95,6 +95,8 @@ type PlatformApiSpec struct {
 	Iam PlatformApiIam `json:"iam"`
 	// +optional
 	TrustConsole PlatformApiTrustConsole `json:"trustConsole"`
+	// +optional
+	PatchConsole PlatformApiPatchConsole `json:"patchConsole"`
 	Volumes      []core.Volume           `json:"volumes"`
 	VolumeMounts []core.VolumeMount      `json:"volumeMounts"`
 	Persistence  PersistenceSpec         `json:"persistence"`
@@ -145,6 +147,17 @@ type PlatformApiTrustConsole struct {
 // PlatformApiTrustConsoleDatabase creates b3's [trust_console] database before b3 starts, if it is missing. It reads
 // keys trust-console-db-server-url and trust-console-db-name of settings.secretName.platformConfig.
 type PlatformApiTrustConsoleDatabase struct {
+	Create bool           `json:"create"`
+	Image  ImageReference `json:"image"`
+}
+
+type PlatformApiPatchConsole struct {
+	Database PlatformApiPatchConsoleDatabase `json:"database"`
+}
+
+// PlatformApiPatchConsoleDatabase creates b3's [patch_console] database before b3 starts, if it is missing. It reads
+// keys patch-console-db-server-url and patch-console-db-name of settings.secretName.platformConfig.
+type PlatformApiPatchConsoleDatabase struct {
 	Create bool           `json:"create"`
 	Image  ImageReference `json:"image"`
 }

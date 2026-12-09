@@ -33,9 +33,18 @@ spec:
         securityContext:
           {{- toYaml .Values.securityContext | nindent 10 }}
         env:
-        # The UI's nginx proxies the console's API prefix (/patch/api) here.
+        # The UI's nginx proxies the console's API prefix (/patch/api) here, stripped. With identity host and no
+        # hub.service, the host's API (b3, <release>-platform-api) serves it under the prefix itself.
         - name: HUB_UPSTREAM
+          {{- if and (eq .Values.config.identity "host") (not .Values.hub.service) }}
+          value: http://{{ .Release.Name }}-platform-api:80{{ default "/patch/api" .Values.config.apiPrefix }}
+          {{- else }}
           value: http://{{ default (printf "%s-patch-console-api" .Release.Name) .Values.hub.service }}:{{ .Values.hub.port }}
+          {{- end }}
+        {{- with .Values.config.apiPrefix }}
+        - name: API_PREFIX
+          value: {{ . | quote }}
+        {{- end }}
         ports:
         - { name: http, containerPort: 8080 }
         volumeMounts:
