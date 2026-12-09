@@ -260,7 +260,7 @@ k3s ctr images import images/appscode-charts-service-backend-v2026.11.15.tar
 k3s ctr images import images/appscode-charts-service-gateway-presets-v2026.11.15.tar
 k3s ctr images import images/appscode-charts-service-gateway-v2026.11.15.tar
 k3s ctr images import images/appscode-charts-service-provider-v2026.11.15.tar
-k3s ctr images import images/appscode-charts-sidekick-v2026.7.10.tar
+k3s ctr images import images/appscode-charts-sidekick-v2026.12.9.tar
 k3s ctr images import images/appscode-charts-snapshot-controller-5.2.0.tar
 k3s ctr images import images/appscode-charts-stash-opscenter-v2025.7.31.tar
 k3s ctr images import images/appscode-charts-stash-presets-v2026.11.15.tar

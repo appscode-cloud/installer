@@ -188,7 +188,7 @@ helm:
     service-provider:
       version: "v2026.11.15"
     sidekick:
-      version: "v2026.7.10"
+      version: "v2026.12.9"
     snapshot-controller:
       version: "5.2.0"
     stash:

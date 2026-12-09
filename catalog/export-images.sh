@@ -268,7 +268,7 @@ $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/service-gateway-presets:v2026.11.15 images/appscode-charts-service-gateway-presets-v2026.11.15.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/service-gateway:v2026.11.15 images/appscode-charts-service-gateway-v2026.11.15.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/service-provider:v2026.11.15 images/appscode-charts-service-provider-v2026.11.15.tar
-$CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/sidekick:v2026.7.10 images/appscode-charts-sidekick-v2026.7.10.tar
+$CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/sidekick:v2026.12.9 images/appscode-charts-sidekick-v2026.12.9.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/snapshot-controller:5.2.0 images/appscode-charts-snapshot-controller-5.2.0.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/stash-opscenter:v2025.7.31 images/appscode-charts-stash-opscenter-v2025.7.31.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/stash-presets:v2026.11.15 images/appscode-charts-stash-presets-v2026.11.15.tar

@@ -85,7 +85,7 @@ helm:
       version: "v2026.6.22"
     fargocd:
       enabled: false
-      version: "v2026.9.18"
+      version: "v2026.12.9"
     flux2:
       enabled: false
       version: "2.19.1"

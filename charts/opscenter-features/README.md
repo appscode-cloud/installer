@@ -136,7 +136,7 @@ The following table lists the configurable parameters of the `opscenter-features
 | helm.releases.service-gateway.version                                   |                                 | <code>"v2026.11.15"</code>                 |
 | helm.releases.service-gateway-presets.version                           |                                 | <code>"v2026.11.15"</code>                 |
 | helm.releases.service-provider.version                                  |                                 | <code>"v2026.11.15"</code>                 |
-| helm.releases.sidekick.version                                          |                                 | <code>"v2026.7.10"</code>                  |
+| helm.releases.sidekick.version                                          |                                 | <code>"v2026.12.9"</code>                  |
 | helm.releases.snapshot-controller.version                               |                                 | <code>"5.2.0"</code>                       |
 | helm.releases.stash.version                                             |                                 | <code>"v2025.7.31"</code>                  |
 | helm.releases.stash-opscenter.version                                   |                                 | <code>"v2025.7.31"</code>                  |
