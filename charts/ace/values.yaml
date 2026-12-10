@@ -78,7 +78,12 @@ gateway:
     enabled: true
     secret:
       name: "ace-cert"
-  # OpenShift only: NATS (4222) is exposed by its own LoadBalancer Service.
+  nats:
+    # Expose the NATS client port (4222) to the internet: a TCP listener and TCPRoute on the Gateway, or on OpenShift
+    # a LoadBalancer Service. Off by default; the console reaches NATS by WebSocket at /nats on 443.
+    tcp:
+      enabled: false
+  # OpenShift only, with gateway.nats.tcp.enabled: NATS (4222) is exposed by its own LoadBalancer Service.
   # Use the same IP-sharing annotations as the Envoy Service to share its IP.
   loadBalancer:
     annotations: {}

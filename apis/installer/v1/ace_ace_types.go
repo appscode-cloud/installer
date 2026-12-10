@@ -189,6 +189,14 @@ type AceGateway struct {
 	*GatewaySpec `json:",inline,omitempty"`
 	// +optional
 	LoadBalancer *GatewayLoadBalancer `json:"loadBalancer,omitempty"`
+	// +optional
+	Nats *AceGatewayNats `json:"nats,omitempty"`
+}
+
+// AceGatewayNats is how NATS is exposed besides the WebSocket at /nats on 443.
+type AceGatewayNats struct {
+	// TCP exposes the NATS client port 4222: a TCP listener and TCPRoute on the Gateway, or on OpenShift a LoadBalancer Service.
+	TCP AceEnabledSpec `json:"tcp"`
 }
 
 type AceIngressDns struct {

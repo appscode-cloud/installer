@@ -94,6 +94,8 @@ spec:
   - group: ""
     kind: Service
     name: {{ include "ace.fullname" . }}-nats
+    {{- /* Only the WebSocket port speaks TLS first; NATS on 4222 sends its INFO in plaintext before any TLS. */}}
+    sectionName: websocket
   validation:
     caCertificateRefs:
     {{- if and
@@ -117,7 +119,7 @@ spec:
     hostname: {{ printf "%s" .Values.global.platform.host }}
   {{- end }}
 {{- end }}
-{{- if $tcpRouteVersion }}
+{{- if and $tcpRouteVersion .Values.gateway.nats.tcp.enabled }}
 ---
 apiVersion: gateway.networking.k8s.io/{{ $tcpRouteVersion }}
 kind: TCPRoute
