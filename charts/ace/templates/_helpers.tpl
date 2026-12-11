@@ -326,28 +326,26 @@ The products this install runs: AKP (the default), TrustConsole, KubePatch or AK
 {{- $pl -}}
 {{- end }}
 
-{{/* "true" or nothing: dict "root" . "product" "AKP"|"TrustConsole"|"KubePatch". The TrustConsole line runs AKP: b3 serves the console. */}}
+{{/* "true" or nothing: dict "root" . "product" "AKP"|"TrustConsole"|"KubePatch". Every line runs AKP: b3 serves the consoles. */}}
 {{- define "ace.hasProduct" -}}
 {{- $pl := include "ace.productLine" .root -}}
-{{- if or (eq $pl .product) (eq $pl "AKP_Plus") (and (eq .product "AKP") (eq $pl "TrustConsole")) }}true{{ end -}}
+{{- if or (eq $pl .product) (eq $pl "AKP_Plus") (eq .product "AKP") }}true{{ end -}}
 {{- end }}
 
 {{/*
 Whether the product line has a feature of ace's own templates: dict "root" . "name" <feature>.
 Prints "true" or nothing. `disableFeatures` turns a feature off in any line (the ones that need an operator the cluster
-does not have: db, cache, clusterBackup, caProviderClass). AKP, TrustConsole and AKP_Plus have all of them (they run
-b3), KubePatch the database.
+does not have: db, cache, clusterBackup, caProviderClass). Every line has all of them: they all run b3.
 */}}
 {{- define "ace.feature" -}}
-{{- $pl := include "ace.productLine" .root -}}
-{{- $line := dict "KubePatch" (list "db") -}}
-{{- if and (or (eq $pl "AKP") (eq $pl "TrustConsole") (eq $pl "AKP_Plus") (has .name (get $line $pl))) (not (has .name (default (list) .root.Values.disableFeatures))) -}}true{{- end -}}
+{{- $_ := include "ace.productLine" .root -}}
+{{- if not (has .name (default (list) .root.Values.disableFeatures)) -}}true{{- end -}}
 {{- end }}
 
 {{/*
 The identity mode of AKP (b3's [iam] MODE): v1_only, dual or v2_only, or nothing when `global.akp.mode` is
-unset (b3's own default, which is what ace has always run). The mode is read on AKP only: TrustConsole and AKP_Plus are
-v2_only (one Casdoor sign-in for every product), and KubePatch does not run b3 web.
+unset (b3's own default, which is what ace has always run). The mode is read on AKP only: TrustConsole, KubePatch and
+AKP_Plus are v2_only (one Casdoor sign-in for every product).
 */}}
 {{- define "ace.akpMode" -}}
 {{- $pl := include "ace.productLine" . -}}
@@ -357,14 +355,12 @@ v2_only (one Casdoor sign-in for every product), and KubePatch does not run b3 w
 {{- end -}}
 {{- if eq $pl "AKP" -}}
 {{- $mode -}}
-{{- else if has $pl (list "TrustConsole" "AKP_Plus") -}}
+{{- else if has $pl (list "TrustConsole" "KubePatch" "AKP_Plus") -}}
 {{- /* Set, not defaulted: platform-api and the UI charts read global.akp.mode themselves. */ -}}
 {{- if ne $mode "v2_only" -}}
 {{- fail (printf "ProductLine %s runs AKP in v2_only: set global.akp.mode to v2_only, not %q" $pl $mode) -}}
 {{- end -}}
 v2_only
-{{- else if $mode -}}
-{{- fail (printf "global.akp.mode is for the AKP line; ProductLine %s does not run AKP" $pl) -}}
 {{- end -}}
 {{- end }}
 
@@ -378,8 +374,8 @@ serves it on a host of its own instead (route-trust-console.yaml).
 {{- end }}
 
 {{/*
-"true" or nothing: b3 serves the Patch Console's API at /patch/api on AKP's host (under a patchconsole-enterprise
-license); patch-console-ui serves its pages at /patch. With patch-console-api on (KubePatch, or development on AKP), the
+"true" or nothing: b3 serves the Patch Console's API at /patch/api on AKP's host (under a kubepatch-enterprise
+license); patch-console-ui serves its pages at /patch. With patch-console-api on (development, AKP line only), the
 standalone hub serves the API behind the UI's nginx instead.
 */}}
 {{- define "ace.patchConsoleInB3" -}}

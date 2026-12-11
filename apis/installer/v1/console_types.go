@@ -30,9 +30,11 @@ const (
 	// ProductLineTrustConsole is AKP in v2_only serving the Trust Console (b3 serves its API under a
 	// trustconsole-enterprise license), without KubeDB's console.
 	ProductLineTrustConsole ProductLine = "TrustConsole"
-	ProductLineKubePatch    ProductLine = "KubePatch"
+	// ProductLineKubePatch is AKP in v2_only serving the patch console (b3 serves its API under a
+	// kubepatch-enterprise license), without KubeDB's console.
+	ProductLineKubePatch ProductLine = "KubePatch"
 	// ProductLineAKPPlus is AKP, the Trust Console and the patch console behind one Casdoor sign-in. b3 serves both
-	// consoles' APIs, under the trustconsole-enterprise and patchconsole-enterprise licenses.
+	// consoles' APIs, under the trustconsole-enterprise and kubepatch-enterprise licenses.
 	ProductLineAKPPlus ProductLine = "AKP_Plus"
 )
 
@@ -47,7 +49,7 @@ const (
 )
 
 func (p ProductLine) HasAKP() bool {
-	return p == "" || p == ProductLineAKP || p == ProductLineTrustConsole || p == ProductLineAKPPlus
+	return p == "" || p == ProductLineAKP || p == ProductLineTrustConsole || p == ProductLineKubePatch || p == ProductLineAKPPlus
 }
 
 func (p ProductLine) HasTrustConsole() bool {
@@ -58,11 +60,11 @@ func (p ProductLine) HasKubePatch() bool {
 	return p == ProductLineKubePatch || p == ProductLineAKPPlus
 }
 
-// AkpMode is the mode b3 runs in for this line: the requested one on AKP, v2_only on TrustConsole and AKP_Plus
-// (one Casdoor sign-in for every product), none where b3 web does not run.
+// AkpMode is the mode b3 runs in for this line: the requested one on AKP, v2_only on TrustConsole, KubePatch and
+// AKP_Plus (one Casdoor sign-in for every product).
 func (p ProductLine) AkpMode(requested AkpMode) AkpMode {
 	switch {
-	case p == ProductLineTrustConsole, p == ProductLineAKPPlus:
+	case p == ProductLineTrustConsole, p == ProductLineKubePatch, p == ProductLineAKPPlus:
 		return AkpModeV2Only
 	case p.HasAKP():
 		return requested
@@ -79,7 +81,6 @@ func (p ProductLine) NeedsCasdoor(requested AkpMode) bool {
 // Components are the ace sub-charts a product line needs and refuses, as the keys of the AceSpec sub-charts.
 // casdoor on AKP depends on the mode: see NeedsCasdoor. ace enforces the same sets in templates/validate.yaml.
 func (p ProductLine) Components() (need, refuse []string) {
-	akp := []string{"platform-api", "platform-ui", "cluster-ui", "kubedb-ui", "grafana", "perses", "trickster", "s3proxy", "cadence", "pgoutbox", "outbox-syncer", "platform-opscenter", "postgres-alerts", "redis-alerts"}
 	web := []string{"platform-api", "platform-ui", "cluster-ui"}
 	trust := []string{"trust-console-api", "trust-console-ui"}
 	patch := []string{"patch-console-api", "patch-console-ui"}
@@ -95,7 +96,8 @@ func (p ProductLine) Components() (need, refuse []string) {
 		// b3 serves the console: trust-console-api is the standalone hub, for development on the AKP line only.
 		return join([]string{"casdoor", "openfga", "trust-console-ui"}, web), join([]string{"kubedb-ui", "trust-console-api"}, patch)
 	case ProductLineKubePatch:
-		return join([]string{"casdoor"}, patch), join(akp, []string{"openfga"}, trust)
+		// The patch console needs no OpenFGA, unlike the Trust Console.
+		return join([]string{"casdoor", "patch-console-ui"}, web), join([]string{"kubedb-ui", "patch-console-api", "openfga"}, trust)
 	case ProductLineAKPPlus:
 		return join([]string{"casdoor", "openfga", "trust-console-ui", "patch-console-ui"}, web), []string{"trust-console-api", "patch-console-api"}
 	default:

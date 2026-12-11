@@ -1,7 +1,14 @@
-# ProductLine KubePatch: the patch console, without b3 web. Casdoor (a sub-chart) signs people in on its hosted pages;
-# the hub uses b3's database on this chart's Postgres. The credentials Secret named below is made outside this chart.
+# ProductLine KubePatch: AKP in v2_only serving the patch console, without KubeDB's console. b3 serves the console's API
+# at /patch/api under a license with the kubepatch-enterprise feature; patch-console-ui serves its pages at /patch/,
+# where / redirects. Casdoor (a sub-chart) signs people in; the credentials Secret named below is made outside this chart.
 #   helm install ace charts/ace -f charts/ace/profiles/kubepatch.yaml --set global.platform.host=<host> ...
 ProductLine: KubePatch
+global:
+  akp:
+    mode: v2_only
+  # The patch console's Secrets: keys patch-iam-root-key and patch-casdoor-client-secret.
+  credentials:
+    secretName: ace-credentials
 # Off by default in the AKP line only: these are on in values.yaml.
 cadence:
   enabled: false
@@ -23,21 +30,26 @@ casdoor:
   adminPassword: CHANGE-ME
   organization:
     name: kubepatch
-patch-console-api:
+nats:
   enabled: true
-  casdoor:
-    organization: kubepatch
+platform-api:
+  enabled: true
+  patchConsole:
+    database:
+      create: true
+platform-ui:
+  enabled: true
+cluster-ui:
+  enabled: true
 patch-console-ui:
   enabled: true
-  # The standalone hub (patch-console-api) serves the API: the image's defaults.
-  config:
-    apiPrefix: ""
-    csrfCookie: ""
-    csrfHeader: ""
-    identity: ""
-    signInURL: ""
-    signOutURL: ""
-global:
-  # The patch console's Secrets: keys patch-iam-root-key and patch-casdoor-client-secret.
-  credentials:
-    secretName: ace-credentials
+settings:
+  iam:
+    casdoor:
+      endpoint: http://ace-casdoor.ace.svc:8000
+      organization: kubepatch
+      clientSecret: CHANGE-ME
+  patchConsole:
+    # Empty: setupJob.config.admin.orgname, which the setup Job creates. Another organization is made by its first owner
+    # after AKP starts; until then only site admins get in.
+    org: kubepatch

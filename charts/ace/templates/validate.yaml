@@ -5,14 +5,13 @@
 {{- range $c := list "platform-ui" "cluster-ui" "kubedb-ui" "platform-api" "grafana" "perses" "trickster" "s3proxy" "openfga" "cadence" "pgoutbox" "outbox-syncer" "platform-opscenter" "postgres-alerts" "redis-alerts" "patch-console-api" "patch-console-ui" "trust-console-api" "trust-console-ui" "casdoor" -}}
 {{- if (default dict (index $.Values $c)).enabled }}{{ $_ := set $on $c true }}{{ end -}}
 {{- end -}}
-{{- $akp := list "platform-api" "platform-ui" "cluster-ui" "kubedb-ui" "grafana" "perses" "trickster" "s3proxy" "cadence" "pgoutbox" "outbox-syncer" "platform-opscenter" "postgres-alerts" "redis-alerts" -}}
 {{- $web := list "platform-api" "platform-ui" "cluster-ui" -}}
 {{- $trust := list "trust-console-api" "trust-console-ui" -}}
 {{- $patch := list "patch-console-api" "patch-console-ui" -}}
 {{- $line := dict
   "AKP" (dict "need" (list) "refuse" (list))
   "TrustConsole" (dict "need" (concat (list "casdoor" "openfga" "trust-console-ui") $web) "refuse" (concat (list "kubedb-ui" "trust-console-api") $patch))
-  "KubePatch" (dict "need" (concat (list "casdoor") $patch) "refuse" (concat $akp (list "openfga") $trust))
+  "KubePatch" (dict "need" (concat (list "casdoor" "patch-console-ui") $web) "refuse" (concat (list "kubedb-ui" "patch-console-api" "openfga") $trust))
   "AKP_Plus" (dict "need" (concat (list "casdoor" "openfga" "trust-console-ui" "patch-console-ui") $web) "refuse" (list "trust-console-api" "patch-console-api"))
 -}}
 {{- range $c := (get $line $pl).need -}}

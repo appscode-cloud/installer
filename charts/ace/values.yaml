@@ -3,9 +3,9 @@
 # Declare variables to be passed into your templates.
 
 # The products this install runs: AKP (everything, as ace has always been), TrustConsole, KubePatch, or AKP_Plus (all
-# three behind one Casdoor sign-in, AKP in v2_only). TrustConsole and KubePatch do not run b3 web. The sub-charts of a
-# line are enabled by the installer (lib-selfhost) or a profile (profiles/); the chart refuses a combination that does
-# not fit the line (templates/validate.yaml).
+# three behind one Casdoor sign-in). TrustConsole, KubePatch and AKP_Plus run AKP in v2_only, which serves the consoles.
+# The sub-charts of a line are enabled by the installer (lib-selfhost) or a profile (profiles/); the chart refuses a
+# combination that does not fit the line (templates/validate.yaml).
 ProductLine: AKP
 
 # Features of ace's own templates to leave out, in any product line: db, cache (KubeDB Postgres and Redis), clusterBackup,
@@ -32,9 +32,8 @@ platform-api:
   enabled: false
 
 # The consoles. Their APIs are b3's: the Trust Console's (settings.trustConsole) under a trustconsole-enterprise license,
-# the Patch Console's (settings.patchConsole) under a patchconsole-enterprise license. trust-console-api is the Trust
-# Console's standalone hub, for development on the AKP line only; patch-console-api is the Patch Console's, for the
-# KubePatch line (which runs no b3) and development on the AKP line. Each hub uses b3's database
+# the Patch Console's (settings.patchConsole) under a kubepatch-enterprise license. trust-console-api and
+# patch-console-api are the consoles' standalone hubs, for development on the AKP line only. Each hub uses b3's database
 # (settings.db): this chart makes the Secret with its URL unless `database.secretName` is set. The credentials Secret
 # (`global.credentials.secretName`) is made outside this chart.
 patch-console-api:
@@ -526,7 +525,7 @@ settings:
     databaseName: trust_console
 
   # b3's [patch_console]: the Patch Console that b3 serves at /patch/api (patch-console-ui on, patch-console-api off),
-  # under a license with the patchconsole-enterprise feature.
+  # under a license with the kubepatch-enterprise feature.
   patchConsole:
     # The organization whose members use the console; its owners administer it. Empty: setupJob.config.admin.orgname.
     org: ""

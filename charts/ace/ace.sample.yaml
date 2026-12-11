@@ -93,7 +93,7 @@ openfga:
 cadence:
   enabled: true
 
-# The consoles of the TrustConsole and KubePatch lines, so their images reach the catalog.
+# The consoles and their standalone hubs (development on the AKP line), so their images reach the catalog.
 patch-console-api:
   enabled: true
   casdoor:
