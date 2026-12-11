@@ -45,8 +45,21 @@ gotenberg:
   # App container image
   repository: gotenberg
   # Overrides the image tag whose default is the chart appVersion.
-  tag: "8.25"
-  pullPolicy: Always
+  tag: "9.10.3"
+  # A digest ("sha256:...") pins the image; it wins over the tag. Change it with the tag, or set it empty.
+  digest: "sha256:a7726e0f52a4344656031393f0f61fdf35cd28aaf697c7ac3aea9519d72d726e"
+  pullPolicy: IfNotPresent
+  # Security options of the gotenberg container. The image's user is gotenberg (1001:1001).
+  securityContext: # +doc-gen:break
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop: ["ALL"]
+    readOnlyRootFilesystem: true
+    runAsNonRoot: true
+    runAsUser: 1001
+    runAsGroup: 1001
+    seccompProfile:
+      type: RuntimeDefault
 
 imagePullSecrets: []
 nameOverride: ""
