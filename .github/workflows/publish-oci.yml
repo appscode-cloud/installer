@@ -5,16 +5,39 @@ on:
     tags:
       - "*.*"
   workflow_dispatch:
+    inputs:
+      skip-published:
+        description: "Skip charts of this release that are already published (only to finish a release whose earlier run failed half-way; nothing is ever overwritten)"
+        type: boolean
+        default: false
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}-oci
-  cancel-in-progress: true
+  # never cancel a publish half-way
+  cancel-in-progress: false
 
 jobs:
   build:
     name: Build
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
     steps:
+      - name: Refuse non-tag runs and moved tags
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          CREATED: ${{ github.event.created }}
+        run: |
+          if [[ "$REF" != refs/tags/* ]]; then
+            echo "::error::charts are only published from a release tag; run this workflow on a tag, not on $REF"
+            exit 1
+          fi
+          if [[ "$EVENT_NAME" == "push" && "$CREATED" != "true" ]]; then
+            echo "::error::tag ${REF#refs/tags/} was moved to another commit; released tags must never be moved. Release a new version instead."
+            exit 1
+          fi
+
       - name: Check out code into the Go module directory
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
@@ -40,24 +63,54 @@ jobs:
         run: |
           pushd /usr/local/bin && sudo curl -fsSLO https://github.com/x-helm/helm/releases/latest/download/helm && sudo chmod +x helm && popd
 
-      - name: Clone charts repository
-        env:
-          GITHUB_USER: 1gtm
-          GITHUB_TOKEN: ${{ secrets.LGTM_GITHUB_TOKEN }}
-          CHART_REPOSITORY: ${{ secrets.CHART_REPOSITORY }}
-        run: |
-          url="https://${GITHUB_USER}:${GITHUB_TOKEN}@${CHART_REPOSITORY}.git"
-          cd $RUNNER_WORKSPACE
-          git clone $url
-          cd $(basename $CHART_REPOSITORY)
-          git config user.name "${GITHUB_USER}"
-          git config user.email "${GITHUB_USER}@appscode.com"
-
       - name: Publish OCI charts
         env:
-          GITHUB_TOKEN: ${{ secrets.LGTM_GITHUB_TOKEN }}
-          CHART_REPOSITORY: ${{ secrets.CHART_REPOSITORY }}
+          REGISTRY: oci://ghcr.io/appscode-charts
+          DIGESTS_FILE: ${{ runner.temp }}/chart-digests.txt
+          SKIP_PUBLISHED: ${{ inputs.skip-published || false }}
         run: |
-          export REGISTRY_0=oci://ghcr.io/appscode-charts
           make update-certified-charts
-          $RUNNER_WORKSPACE/$(basename $CHART_REPOSITORY)/hack/scripts/publish-oci-charts.sh $(pwd)
+          ./hack/scripts/publish-oci-charts.sh "${GITHUB_REF#refs/tags/}"
+          {
+            echo "### Chart digests"
+            echo '```'
+            cat "$DIGESTS_FILE"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload chart digests
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: chart-digests
+          path: ${{ runner.temp }}/chart-digests.txt
+
+  release-notes:
+    name: Attach chart digests to the GitHub release
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write # create the GitHub release and attach the digests
+    steps:
+      - name: Download chart digests
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: chart-digests
+          path: ${{ runner.temp }}
+
+      - name: Attach chart digests to the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          DIGESTS_FILE: ${{ runner.temp }}/chart-digests.txt
+        run: |
+          tag="${GITHUB_REF#refs/tags/}"
+          flags=()
+          if [[ "$tag" == *-* ]]; then
+            flags+=(--prerelease)
+          fi
+          # release.yml attaches the image digests to the same release; whichever runs first creates it
+          gh release view "$tag" >/dev/null 2>&1 ||
+            gh release create "$tag" --verify-tag --title "$tag" "${flags[@]}" \
+              --notes "Chart and image digests of this release are attached as chart-digests.txt and image-digests.txt." ||
+            gh release view "$tag" >/dev/null
+          gh release upload "$tag" "$DIGESTS_FILE" --clobber
