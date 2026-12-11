@@ -132,8 +132,8 @@ Found with the images built by `hack/akp-v2-demo/load-images.sh`; whether later 
 - A change of `[iam]` or `[cadence]` in the config Secret does not restart b3: `kubectl delete pod <release>-platform-api-0`.
 - `charts/akp-prereqs`: one Postgres pod, a self-signed certificate, generated credentials. Not for production.
 
-These findings are about AKP in `v2_only`, so they apply to the installer's `AKP` line in `v2_only` and to `AKP_Plus` as
-well, not to `TrustConsole` or `KubePatch` (no b3 web there).
+These findings are about AKP in `v2_only`, so they apply to the installer's `AKP` line in `v2_only` and to `TrustConsole`,
+`KubePatch` and `AKP_Plus` as well.
 
 ## Teardown
 

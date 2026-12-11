@@ -23,19 +23,6 @@ spec:
   {{- end }}
   {{- end }}
   rules:
-  {{- if not (include "ace.hasProduct" (dict "root" . "product" "AKP")) }}
-  - matches:
-    - path:
-        type: Exact
-        value: /
-    filters:
-    - type: RequestRedirect
-      requestRedirect:
-        path:
-          type: ReplaceFullPath
-          replaceFullPath: /patch/
-        statusCode: 302
-  {{- end }}
   {{- if include "ace.patchConsoleInB3" . }}
   # Agents' inventory reports and CI uploads are large bodies: the UI's nginx gave them 120s.
   - matches:

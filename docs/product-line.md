@@ -15,9 +15,8 @@ installs; this file describes the installer path.
   with its own client id and secret.
 - **Console**: the patch console (product KubePatch) or the Trust Console. Where b3 runs, b3 serves both consoles' APIs:
   the Trust Console's under a license with the `trustconsole-enterprise` feature, the patch console's under one with
-  `patchconsole-enterprise` (see "The consoles in b3"); their UIs are `trust-console-ui` and `patch-console-ui`.
-  `trust-console-api` is the Trust Console's standalone hub, for development on the AKP line only; `patch-console-api`
-  is the patch console's, for the KubePatch line (which runs no b3) and development on the AKP line.
+  `kubepatch-enterprise` (see "The consoles in b3"); their UIs are `trust-console-ui` and `patch-console-ui`.
+  `trust-console-api` and `patch-console-api` are the consoles' standalone hubs, for development on the AKP line only.
 - **Product line** (`ProductLine`): which products one install runs.
 - **AKP mode**: b3's `[iam] MODE`, how people sign in to AKP: `v1_only` (b3's own accounts), `v2_only` (Casdoor only),
   `dual` (both).
@@ -52,13 +51,12 @@ become the ace values `ProductLine: AKP` and `global.akp.mode: v2_only` (`apis/i
 |---|---|---|
 | `AKP` (default) | AKP | yes |
 | `TrustConsole` | AKP in `v2_only` serving the Trust Console, without KubeDB's console (kubedb-ui) | yes |
-| `KubePatch` | the patch console | no |
+| `KubePatch` | AKP in `v2_only` serving the patch console, without KubeDB's console (kubedb-ui) | yes |
 | `AKP_Plus` | AKP, the Trust Console and the patch console, behind one Casdoor sign-in | yes |
 
 Source: `charts/ace/templates/_helpers.tpl:312` (`ace.productLine`), `apis/installer/v1/console_types.go:46-58`.
 
-KubePatch does not run b3 web: ace refuses `platform-api`, `platform-ui` and `cluster-ui` there. TrustConsole runs it
-and refuses `kubedb-ui`. For example, `helm template ace charts/ace -f charts/ace/profiles/trustconsole.yaml --set
+TrustConsole and KubePatch run b3 web and refuse `kubedb-ui`. For example, `helm template ace charts/ace -f charts/ace/profiles/trustconsole.yaml --set
 kubedb-ui.enabled=true` fails with `ProductLine TrustConsole does not use kubedb-ui: set kubedb-ui.enabled to false`.
 
 The patch console's standalone hub is run from the `patch-console` image (`charts/patch-console-api/values.yaml:16`).
@@ -72,8 +70,7 @@ served by `b3 api`.
 | Line | Accepted `global.akp.mode` | Mode b3 runs |
 |---|---|---|
 | `AKP` | empty, `v1_only`, `dual`, `v2_only` | the one given |
-| `TrustConsole`, `AKP_Plus` | `v2_only` (required) | `v2_only`: one Casdoor sign-in for every product |
-| `KubePatch` | empty only | none (no b3) |
+| `TrustConsole`, `KubePatch`, `AKP_Plus` | `v2_only` (required) | `v2_only`: one Casdoor sign-in for every product |
 
 What each mode changes on the AKP line:
 
@@ -93,7 +90,8 @@ In `dual` and `v2_only`, ace requires `settings.iam.casdoor.endpoint`, `.organiz
 (`charts/ace/templates/validate.yaml:23-27`). `endpoint` has no default (`charts/ace/values.yaml:401`): with ace's own
 Casdoor it is `http://<release>-casdoor.<namespace>.svc:8000`.
 
-In `v2_only` ace redirects `/` to `/id/` (`/trust/` on `TrustConsole`, `charts/ace/templates/gateway/route-home.yaml`).
+In `v2_only` ace redirects `/` to `/id/` (`/trust/` on `TrustConsole`, `/patch/` on `KubePatch`,
+`charts/ace/templates/gateway/route-home.yaml`).
 The setup Job runs in every mode (`charts/ace/templates/platform/setup-job.yaml:1`, since #1442).
 
 **`AKP_Plus` requires `global.akp.mode: v2_only` to be set.** ace does not fill it in, because the sub-charts read
@@ -110,33 +108,30 @@ render (`charts/ace/templates/_helpers.tpl`, `ace.akpMode`).
 | Sub-chart | AKP | TrustConsole | KubePatch | AKP_Plus |
 |---|---|---|---|---|
 | casdoor | optional | needed | needed | needed |
-| openfga | optional | needed | refused | needed |
-| platform-api, platform-ui, cluster-ui | optional | needed | refused | needed |
+| openfga | optional | needed | refused (the patch console uses no OpenFGA) | needed |
+| platform-api, platform-ui, cluster-ui | optional | needed | needed | needed |
 | kubedb-ui | optional | refused | refused | optional |
-| grafana, perses, trickster, s3proxy, cadence, pgoutbox, outbox-syncer, platform-opscenter, postgres-alerts, redis-alerts | optional | optional | refused | optional |
+| grafana, perses, trickster, s3proxy, cadence, pgoutbox, outbox-syncer, platform-opscenter, postgres-alerts, redis-alerts | optional | optional | optional | optional |
 | trust-console-ui | optional | needed | refused | needed |
 | trust-console-api (standalone hub, development) | optional | refused | refused | refused |
 | patch-console-ui | optional | refused | needed | needed |
-| patch-console-api (standalone hub) | optional | refused | needed | refused |
+| patch-console-api (standalone hub, development) | optional | refused | refused | refused |
 
-pgoutbox and outbox-syncer are also refused in `v2_only`, so on TrustConsole and AKP_Plus.
+pgoutbox and outbox-syncer are also refused in `v2_only`, so on TrustConsole, KubePatch and AKP_Plus.
 
 ace's own templates are grouped in features (`ace.feature`, `charts/ace/templates/_helpers.tpl:332`):
 
-| Feature | AKP, TrustConsole, AKP_Plus | KubePatch |
-|---|---|---|
-| `db` (KubeDB Postgres, Pgpool, init script) | yes | yes |
-| `cache` (KubeDB Redis) | yes | no |
-| `cleaner`, `clusterBackup`, `consoleImporter`, `grafanaConfig`, `cadence`, `setupJob` | yes | no |
+every line has all of them: `db` (KubeDB Postgres, Pgpool, init script), `cache` (KubeDB Redis), `cleaner`,
+`clusterBackup`, `consoleImporter`, `grafanaConfig`, `cadence`, `setupJob`.
 
 `disableFeatures` turns a feature off on any line, for a cluster without the operator behind it.
 
 Casdoor and the consoles are routed on the Gateway only: with any of them on, ace requires `gateway.enabled`
 (`charts/ace/templates/validate.yaml:33-35`). The AKP routes (`route-main`, `ingress-main`, the AKP
-`BackendTrafficPolicy`) are rendered only on lines with AKP (`charts/ace/templates/gateway/route-main.yaml:1`).
+`BackendTrafficPolicy`) are rendered on every line (`charts/ace/templates/gateway/route-main.yaml:1`).
 
-Starting points: `charts/ace/profiles/kubepatch.yaml` (Casdoor and the Gateway on, no platform-*) and
-`charts/ace/profiles/trustconsole.yaml` (b3 web in `v2_only`, Casdoor, the Gateway, trust-console-ui). There is no
+Starting points: `charts/ace/profiles/kubepatch.yaml` (b3 web in `v2_only`, Casdoor, the Gateway, patch-console-ui)
+and `charts/ace/profiles/trustconsole.yaml` (b3 web in `v2_only`, Casdoor, the Gateway, trust-console-ui). There is no
 `AKP_Plus` profile.
 
 ## Casdoor in ace
@@ -214,9 +209,9 @@ as for the Trust Console:
   `X-Csrf-Token`, identity `host`. The UI reads the CSRF cookie, so `settings.platform.enableCSRFCookieHttpOnly` must be
   false; `validate.yaml` checks it.
 
-b3 serves the console only when its license has the `patchconsole-enterprise` feature. With `patch-console-api` on
-(KubePatch), `patch-console-ui.config` must be empty (`profiles/kubepatch.yaml`, `ace.sample.yaml`); `validate.yaml`
-fails on identity `host` with the hub.
+b3 serves the console only when its license has the `kubepatch-enterprise` feature. With `patch-console-api` on
+(AKP line only, development), `patch-console-ui.config` must be empty (`ace.sample.yaml`); `validate.yaml` fails on
+identity `host` with the hub.
 
 ## The consoles in ace
 
@@ -236,13 +231,12 @@ With `global.platform.hostType: domain` and `global.platform.host: ace.example.c
 | Product | URL | Why |
 |---|---|---|
 | AKP | `https://ace.example.com/` (`/id`, `/console`, `/api`, ...) | |
-| patch console | `https://ace.example.com/patch/` | b3 serves its API at `/patch/api`; with the standalone hub (KubePatch), its UI's nginx serves `/patch` and proxies `/patch/api` to the hub |
+| patch console | `https://ace.example.com/patch/` | b3 serves its API at `/patch/api`; with the standalone hub (AKP line, development), its UI's nginx serves `/patch` and proxies `/patch/api` to the hub |
 | Trust Console | `https://ace.example.com/trust/` | b3 serves its API at `/trust/api`; with the standalone hub (AKP line, development), `https://trust.ace.example.com/trust/`, as the hub's API prefix `/api` is AKP's too |
 | Casdoor | `https://casdoor.ace.example.com/` | it cannot live under a path |
 
-All are on the Gateway listener `https` (443). On `KubePatch`, `/` redirects to `/patch/`
-(`charts/ace/templates/gateway/route-patch-console.yaml:20-32`); on `TrustConsole`, `/` redirects to `/trust/`
-(`charts/ace/templates/gateway/route-home.yaml`); with the standalone hub, `trust.<host>/` redirects to `/trust/`
+All are on the Gateway listener `https` (443). On `KubePatch`, `/` redirects to `/patch/`; on `TrustConsole`, to
+`/trust/` (`charts/ace/templates/gateway/route-home.yaml`); with the standalone hub, `trust.<host>/` redirects to `/trust/`
 (`charts/ace/templates/gateway/route-trust-console.yaml:14-24`).
 Hosts: `charts/ace/templates/_helpers.tpl:362-368`.
 

@@ -15,13 +15,13 @@ How it differs from `ProductLine: KubePatch` in ace:
 
 | | `charts/kubepatch` (this demo) | ace, `ProductLine: KubePatch` |
 |---|---|---|
-| b3 web (b3, platform-ui, cluster-ui) | runs, in `v2_only` | not run; ace refuses it (`charts/ace/templates/validate.yaml:14`) |
-| Postgres | one Postgres 18 pod in the chart | ace's KubeDB Postgres; the hub shares b3's database |
+| b3 web (b3, platform-ui, cluster-ui) | runs, in `v2_only` | runs, in `v2_only` |
+| Patch console API | the `patch-console-api` hub | b3, at `/patch/api` (`kubepatch-enterprise` license) |
+| Postgres | one Postgres 18 pod in the chart | ace's KubeDB Postgres; b3 makes the console's own database |
 | Casdoor | templated in the chart | the `charts/casdoor` sub-chart |
 | Patch console URL | `https://<host>/patch` | `https://<host>/patch`, and `/` redirects there |
 
-Both use the same `patch-console-api` and `patch-console-ui` sub-charts (`charts/kubepatch/Chart.yaml`,
-`charts/ace/Chart.yaml`).
+Both use the same `patch-console-ui` sub-chart (`charts/kubepatch/Chart.yaml`, `charts/ace/Chart.yaml`).
 
 ## Layout
 
@@ -93,7 +93,7 @@ credentials, a self-signed certificate, the chart's Postgres and images without 
 
 These were found with the image commits pinned in `charts/kubepatch/profiles/k3s-test.yaml` (b3 `a3c72f5a32`, platform-ui
 `6e9d41b92c`, cluster-ui `eae279409c`). They concern AKP in `v2_only`, so they matter to ace's `AKP` line in `v2_only` and to
-`AKP_Plus`, not to ace's `KubePatch` line (no b3 web there). Whether later b3 and UI releases fix them is unverified.
+`AKP_Plus` and ace's `KubePatch` line. Whether later b3 and UI releases fix them is unverified.
 
 - **platform-ui and cluster-ui 3.1.0 do not work with b3 v2_only**: they call `GET /api/v1/user`, `/api/v1/branding`,
   `/api/v1/user/settings/*`, which v2_only does not mount (404), and land on `/id/404`. platform-ui `feat/iam-ui`

@@ -38,7 +38,7 @@ spec:
       requestRedirect:
         path:
           type: ReplaceFullPath
-          replaceFullPath: {{ if eq (include "ace.productLine" .) "TrustConsole" }}/trust/{{ else }}/id/{{ end }}
+          replaceFullPath: {{ if eq (include "ace.productLine" .) "TrustConsole" }}/trust/{{ else if eq (include "ace.productLine" .) "KubePatch" }}/patch/{{ else }}/id/{{ end }}
         statusCode: 302
     {{- else }}
     filters:
