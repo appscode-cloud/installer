@@ -162,11 +162,23 @@ cadence:
         secretKeyRef:
           name: ace-cadence-db
           key: POSTGRES_PWD
+    # Merged with the cadence chart default (fsGroup: 1000). The cadence chart sets no
+    # securityContext on the wait-for-schema init container, so it runs as this pod user.
+    podSecurityContext:
+      runAsNonRoot: true
+      runAsUser: 1000
+      runAsGroup: 1000
+      seccompProfile:
+        type: RuntimeDefault
   web:
     image:
       repository: docker.io/ubercadence/web
       tag: v4.0.11
       pullPolicy: IfNotPresent
+    # Merged with the cadence chart default (fsGroup: 1001); its container runs as UID 1001
+    podSecurityContext:
+      seccompProfile:
+        type: RuntimeDefault
     busybox:
       enabled: false
   # Store cadence data in the ace postgres database
@@ -212,9 +224,28 @@ cadence:
     serverJob:
       # Rendered by charts/ace/templates/cadence/schema-server-job.yaml as an Argo CD Sync hook instead
       enabled: false
+      # Merged with the cadence chart default (fsGroup: 1000)
+      podSecurityContext:
+        seccompProfile:
+          type: RuntimeDefault
 
 pgoutbox:
   enabled: false
+  podSecurityContext:
+    runAsNonRoot: true
+    seccompProfile:
+      type: RuntimeDefault
+  # The pgoutbox image runs as nobody and writes no files
+  securityContext:
+    runAsUser: 65534
+    runAsGroup: 65534
+    runAsNonRoot: true
+    readOnlyRootFilesystem: true
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop: ["ALL"]
+    seccompProfile:
+      type: RuntimeDefault
 
 outbox-syncer:
   enabled: false

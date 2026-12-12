@@ -39,6 +39,10 @@ type CadenceGlobalSpec struct {
 	// Env is added to every cadence server container. The ace chart uses it to
 	// hand the database password (POSTGRES_PWD) to the servers.
 	Env []core.EnvVar `json:"env"`
+	// PodSecurityContext of the cadence server pods and the schema job. The
+	// cadence chart sets no securityContext on the wait-for-schema init
+	// container, so it runs with this pod-level context.
+	PodSecurityContext *core.PodSecurityContext `json:"podSecurityContext,omitempty"`
 }
 
 type CadenceImageReference struct {
@@ -48,8 +52,9 @@ type CadenceImageReference struct {
 }
 
 type CadenceWebSpec struct {
-	Image   CadenceImageReference `json:"image"`
-	Busybox CadenceBusyboxSpec    `json:"busybox"`
+	Image              CadenceImageReference    `json:"image"`
+	PodSecurityContext *core.PodSecurityContext `json:"podSecurityContext,omitempty"`
+	Busybox            CadenceBusyboxSpec       `json:"busybox"`
 }
 
 // CadenceBusyboxSpec toggles the wait-frontend init container of the web
@@ -74,7 +79,8 @@ type CadenceSchemaSpec struct {
 // CadenceServerJobSpec disables the cadence chart's own schema Job; the ace
 // chart renders it as an Argo CD Sync hook instead.
 type CadenceServerJobSpec struct {
-	Enabled bool `json:"enabled"`
+	Enabled            bool                     `json:"enabled"`
+	PodSecurityContext *core.PodSecurityContext `json:"podSecurityContext,omitempty"`
 }
 
 type CadenceCheckSchemaSpec struct {
