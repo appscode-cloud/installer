@@ -171,6 +171,8 @@ func addKnownTypes(scheme *runtime.Scheme) error {
 		&TrustconsoleList{},
 		&Website{},
 		&WebsiteList{},
+		&WorkloadGuard{},
+		&WorkloadGuardList{},
 	)
 
 	scheme.AddKnownTypes(

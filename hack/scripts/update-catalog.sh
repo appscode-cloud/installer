@@ -58,6 +58,7 @@ feature_chart_exclusions=(
     service-gateway-presets
     service-provider
     stash-presets
+    workload-guard
     # kubedb/installer
     kubedb
     kubedb-opscenter
