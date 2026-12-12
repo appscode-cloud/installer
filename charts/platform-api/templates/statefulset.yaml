@@ -35,6 +35,8 @@ spec:
     spec:
       {{- include "appscode.imagePullSecrets" . | nindent 6 }}
       serviceAccountName: {{ include "appscode.serviceAccountName" . }}
+      {{- /* The token is mounted (volume sa-token) only where b3 runs, not in gotenberg. */}}
+      automountServiceAccountToken: false
       {{- if eq "true" ( include "distro.openshift" . ) }}
       securityContext:
         {{- toYaml (omit .Values.podSecurityContext "runAsUser" "runAsGroup" "fsGroup" "supplementalGroups") | nindent 8 }}
@@ -120,6 +122,9 @@ spec:
               mountPath: /data
             - name: config
               mountPath: /data/b3/conf
+            - name: sa-token
+              mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+              readOnly: true
             {{- if (include "settings.objstoreSecretName" .) }}
             - name: objstore-cred
               mountPath: {{ $infra.objstore.mountPath }}
@@ -136,11 +141,37 @@ spec:
             {{- toYaml . | nindent 12 }}
             {{- end }}
         - name: gotenberg
-          image: {{ include "gotenberg.registry" . }}/{{ .Values.gotenberg.repository }}:{{ .Values.gotenberg.tag | default .Chart.AppVersion }}
+          {{- if eq "true" ( include "distro.openshift" . ) }}
+          securityContext:
+            {{- toYaml (omit .Values.gotenberg.securityContext "runAsUser" "runAsGroup" "fsGroup" "supplementalGroups") | nindent 12 }}
+          {{- else }}
+          securityContext:
+            {{- toYaml .Values.gotenberg.securityContext | nindent 12 }}
+          {{- end }}
+          image: {{ include "gotenberg.registry" . }}/{{ .Values.gotenberg.repository }}:{{ .Values.gotenberg.tag | default .Chart.AppVersion }}{{ with .Values.gotenberg.digest }}@{{ . }}{{ end }}
           imagePullPolicy: {{ .Values.gotenberg.pullPolicy }}
+          {{- /* b3 only posts its own HTML to http://127.0.0.1:3000/forms/chromium/convert/html (routers/api/v2/billing/pdf.go): turn off the rest. */}}
+          args:
+            - gotenberg
+            - --api-bind-ip=127.0.0.1
+            - --api-disable-download-from
+            - --webhook-disable
+            - --libreoffice-disable-routes
+            - --pdf-disable-routes
+            - --pdf-disable-stages
+            - --chromium-disable-javascript
+            - --chromium-deny-private-ips
+            - --chromium-deny-public-ips
+          {{- /* Informational only: gotenberg listens on 127.0.0.1, so the port is not reachable from outside the pod. */}}
           ports:
             - containerPort: 3000
               protocol: TCP
+          {{- /* The root filesystem is read-only: Chromium does not start without a writable home. */}}
+          volumeMounts:
+            - name: gotenberg-tmp
+              mountPath: /tmp
+            - name: gotenberg-home
+              mountPath: /home/gotenberg
       initContainers:
         {{- with .Values.extraInitContainers }}
         {{- toYaml . | nindent 8 }}
@@ -204,7 +235,7 @@ spec:
 {{- end }}
 {{- if eq (dig "akp" "mode" "" (default dict .Values.global)) "v2_only" }}
         {{- /* b3 order in v2_only (b3 docs/iam-modes.md): tables, first site administrator. Each is safe to retry. `b3 dev` (NATS accounts, self-import) is ace's setup Job: its import runs only once `b3 api` serves. */}}
-        {{- $mounts := list (dict "name" "tmp" "mountPath" "/tmp") (dict "name" "data" "mountPath" "/data") (dict "name" "config" "mountPath" "/data/b3/conf") }}
+        {{- $mounts := list (dict "name" "tmp" "mountPath" "/tmp") (dict "name" "data" "mountPath" "/data") (dict "name" "config" "mountPath" "/data/b3/conf") (dict "name" "sa-token" "mountPath" "/var/run/secrets/kubernetes.io/serviceaccount" "readOnly" true) }}
         {{- if include "settings.objstoreSecretName" . }}{{ $mounts = append $mounts (dict "name" "objstore-cred" "mountPath" $infra.objstore.mountPath) }}{{ end }}
         {{- if include "settings.caProviderClass" . }}{{ $mounts = append $mounts (dict "name" "cacerts" "mountPath" "/etc/ssl/certs") }}{{ end }}
         {{- /* b3's [nats] *_CREDS paths; ace's setup Job mounts the same Secret there in the other modes. */}}
@@ -235,6 +266,29 @@ spec:
           emptyDir: {}
         - name: tmp
           emptyDir: {}
+        - name: gotenberg-tmp
+          emptyDir: {}
+        - name: gotenberg-home
+          emptyDir: {}
+        # What the ServiceAccount admission plugin adds to every container when automountServiceAccountToken is on.
+        - name: sa-token
+          projected:
+            defaultMode: 420
+            sources:
+            - serviceAccountToken:
+                path: token
+                expirationSeconds: 3607
+            - configMap:
+                name: kube-root-ca.crt
+                items:
+                - key: ca.crt
+                  path: ca.crt
+            - downwardAPI:
+                items:
+                - path: namespace
+                  fieldRef:
+                    apiVersion: v1
+                    fieldPath: metadata.namespace
         - name: config
           projected:
             sources:
