@@ -198,6 +198,8 @@ patchConsole:
       pullPolicy: IfNotPresent
 
 # Init containers that run before the chart's own (e.g. a wait for tables another workload makes in the database).
+# The pod does not automount the ServiceAccount token: only the b3 containers mount it (volume sa-token).
+# A container added here that needs the token must mount the volume sa-token at /var/run/secrets/kubernetes.io/serviceaccount.
 extraInitContainers: []
 
 # List of sources to populate environment variables in the container

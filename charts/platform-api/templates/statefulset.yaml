@@ -162,6 +162,7 @@ spec:
             - --chromium-disable-javascript
             - --chromium-deny-private-ips
             - --chromium-deny-public-ips
+          {{- /* Informational only: gotenberg listens on 127.0.0.1, so the port is not reachable from outside the pod. */}}
           ports:
             - containerPort: 3000
               protocol: TCP
@@ -269,7 +270,7 @@ spec:
           emptyDir: {}
         - name: gotenberg-home
           emptyDir: {}
-        # The volume the kubelet mounts in every container when automountServiceAccountToken is on.
+        # What the ServiceAccount admission plugin adds to every container when automountServiceAccountToken is on.
         - name: sa-token
           projected:
             defaultMode: 420
