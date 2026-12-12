@@ -1,0 +1,69 @@
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: {{ include "workload-guard.fullname" . }}
+  labels:
+    {{- include "workload-guard.labels" . | nindent 4 }}
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+      - key: kubernetes.io/metadata.name
+        operator: In
+        values:
+        {{- toYaml .Values.namespaces | nindent 8 }}
+    resourceRules:
+    - apiGroups: [""]
+      apiVersions: ["v1"]
+      operations: ["CREATE"]
+      resources: ["pods"]
+    - apiGroups: [""]
+      apiVersions: ["v1"]
+      operations: ["UPDATE"]
+      resources: ["pods/ephemeralcontainers"]
+    - apiGroups: ["apps"]
+      apiVersions: ["v1"]
+      operations: ["CREATE", "UPDATE"]
+      resources: ["deployments", "statefulsets", "daemonsets", "replicasets"]
+    - apiGroups: ["batch"]
+      apiVersions: ["v1"]
+      operations: ["CREATE", "UPDATE"]
+      resources: ["jobs", "cronjobs"]
+  variables:
+  - name: podSpec
+    expression: >-
+      object.kind == 'Pod' ? object.spec :
+      (object.kind == 'CronJob' ? object.spec.jobTemplate.spec.template.spec : object.spec.template.spec)
+  - name: serviceAccount
+    expression: >-
+      has(variables.podSpec.serviceAccountName) && variables.podSpec.serviceAccountName != ''
+      ? variables.podSpec.serviceAccountName : 'default'
+  - name: trustedGroup
+    expression: >-
+      has(request.userInfo.groups) && request.userInfo.groups.exists(g, g in {{ toJson .Values.trustedGroups }})
+  - name: trustedRequester
+    expression: >-
+      request.userInfo.username in {{ toJson .Values.trustedUsernames }} || variables.trustedGroup
+  validations:
+  - expression: variables.trustedRequester
+    messageExpression: >-
+      'pods and workloads in ' + request.namespace + ' may only be created or changed by their controllers; '
+      + request.userInfo.username + ' asked for ServiceAccount ' + variables.serviceAccount
+    reason: Forbidden
+  - expression: >-
+      object.kind != 'Pod' || (has(object.metadata.ownerReferences) && size(object.metadata.ownerReferences) > 0)
+      || variables.trustedGroup
+    messageExpression: "'pods without ownerReferences are not allowed in ' + request.namespace"
+    reason: Forbidden
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: {{ include "workload-guard.fullname" . }}
+  labels:
+    {{- include "workload-guard.labels" . | nindent 4 }}
+spec:
+  policyName: {{ include "workload-guard.fullname" . }}
+  validationActions:
+  {{- toYaml .Values.validationActions | nindent 2 }}

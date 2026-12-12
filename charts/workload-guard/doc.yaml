@@ -1,0 +1,18 @@
+project:
+  name: Workload Guard by AppsCode
+  shortName: Workload Guard
+  url: https://github.com/appscode-cloud
+  description: Admission policy for the namespaces of privileged controllers
+  app: a Workload Guard
+repository:
+  url: https://charts.appscode.com/stable/
+  name: appscode
+chart:
+  name: workload-guard
+  values: -- generate from values file --
+  valuesExample: -- generate from values file --
+prerequisites:
+- Kubernetes 1.30+
+release:
+  name: workload-guard
+  namespace: kubeops
