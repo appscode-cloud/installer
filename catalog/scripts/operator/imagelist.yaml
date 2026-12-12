@@ -16,7 +16,7 @@
 - ghcr.io/appscode/deploy-ui:0.3.6
 - ghcr.io/appscode/fileserver:v0.0.2
 - ghcr.io/appscode/gh-ci-webhook:v0.0.20
-- ghcr.io/appscode/gotenberg:8.25
+- ghcr.io/appscode/gotenberg:9.10.3@sha256:a7726e0f52a4344656031393f0f61fdf35cd28aaf697c7ac3aea9519d72d726e
 - ghcr.io/appscode/grafana:v2025.2.3
 - ghcr.io/appscode/inbox-server:postgres-latest
 - ghcr.io/appscode/inbox-ui:0.0.5
