@@ -1,0 +1,37 @@
+# Default values for workload-guard.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+
+nameOverride: ""
+fullnameOverride: ""
+
+# Namespaces of privileged controllers. Pods and workloads (Deployments, StatefulSets,
+# DaemonSets, ReplicaSets, Jobs, CronJobs) in them may only be created or changed by
+# trustedUsernames or trustedGroups, and bare pods (no ownerReferences) only by trustedGroups.
+namespaces:
+- kubeops
+- flux-system
+
+# The kube-controller-manager (one shared user, or one ServiceAccount per controller with
+# --use-service-account-credentials), the Flux helm-controller and the OCM work agent.
+# Check the warnings and the audit log for other legitimate requesters before using Deny.
+trustedUsernames:
+- system:kube-controller-manager
+- system:serviceaccount:kube-system:replicaset-controller
+- system:serviceaccount:kube-system:job-controller
+- system:serviceaccount:kube-system:cronjob-controller
+- system:serviceaccount:kube-system:statefulset-controller
+- system:serviceaccount:kube-system:daemon-set-controller
+- system:serviceaccount:kube-system:deployment-controller
+- system:serviceaccount:flux-system:helm-controller
+- system:serviceaccount:open-cluster-management-agent:klusterlet-work-sa
+
+# Groups that are always allowed (break glass)
+trustedGroups:
+- system:masters
+
+# Warn and Audit only report the requests the policy would reject.
+# Set to [Deny, Audit] to reject them.
+validationActions:
+- Warn
+- Audit

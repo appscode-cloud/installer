@@ -108,6 +108,16 @@ nats:
 nats-dns:
   enabled: false
 
+networkPolicy:
+  # NetworkPolicy for the NATS server pods, rendered when nats is enabled. The client (4222),
+  # WebSocket and metrics (7777) ports stay open; the cluster (6222) and monitoring (8222,
+  # no authentication) ports only accept the NATS pods. Needs a CNI that enforces NetworkPolicy.
+  nats:
+    enabled: true
+    # Extra ingress rules (networking.k8s.io/v1 NetworkPolicyIngressRule), for example to
+    # let a monitoring tool read 8222
+    extraIngress: []
+
 trickster:
   enabled: false
   ## configured in lib-selfhost

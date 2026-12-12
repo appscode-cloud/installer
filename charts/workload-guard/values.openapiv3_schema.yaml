@@ -1,0 +1,27 @@
+properties:
+  fullnameOverride:
+    type: string
+  nameOverride:
+    type: string
+  namespaces:
+    items:
+      type: string
+    type: array
+  trustedGroups:
+    items:
+      type: string
+    type: array
+  trustedUsernames:
+    items:
+      type: string
+    type: array
+  validationActions:
+    items:
+      type: string
+    type: array
+required:
+- namespaces
+- trustedGroups
+- trustedUsernames
+- validationActions
+type: object

@@ -1,0 +1,2 @@
+The ValidatingAdmissionPolicy {{ include "workload-guard.fullname" . }} runs with validationActions {{ toJson .Values.validationActions }}
+for pods and workloads in {{ join ", " .Values.namespaces }}.
