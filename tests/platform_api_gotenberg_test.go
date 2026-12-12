@@ -43,6 +43,9 @@ func Test_PlatformApiGotenbergLockdown(t *testing.T) {
 			"global": map[string]any{"akp": map[string]any{"mode": "v2_only"}},
 			"iam":    map[string]any{"bootstrapAdmin": map[string]any{"enabled": true}},
 		},
+		"openshift": {
+			"distro": map[string]any{"openshift": true},
+		},
 	} {
 		t.Run(name, func(t *testing.T) {
 			sts := renderPlatformApiStatefulSet(t, filepath.Join(dir, "charts", "platform-api"), vals)
@@ -72,7 +75,7 @@ func Test_PlatformApiGotenbergLockdown(t *testing.T) {
 			if i < 0 {
 				t.Fatal("container gotenberg not rendered")
 			}
-			checkGotenberg(t, pod.Containers[i])
+			checkGotenberg(t, pod.Containers[i], name == "openshift")
 		})
 	}
 }
@@ -84,11 +87,16 @@ func checkSATokenVolume(t *testing.T, volumes []core.Volume) {
 		t.Error("projected volume sa-token not rendered")
 		return
 	}
+	// 0644 and 3607 s are what the ServiceAccount admission plugin uses for kube-api-access-*.
+	if m := volumes[i].Projected.DefaultMode; m == nil || *m != 0o644 {
+		t.Errorf("sa-token defaultMode = %v, want 0644", m)
+	}
 	var token, ca, ns bool
 	for _, s := range volumes[i].Projected.Sources {
 		switch {
 		case s.ServiceAccountToken != nil:
-			token = s.ServiceAccountToken.Path == "token"
+			exp := s.ServiceAccountToken.ExpirationSeconds
+			token = s.ServiceAccountToken.Path == "token" && exp != nil && *exp == 3607
 		case s.ConfigMap != nil:
 			ca = s.ConfigMap.Name == "kube-root-ca.crt"
 		case s.DownwardAPI != nil:
@@ -100,7 +108,7 @@ func checkSATokenVolume(t *testing.T, volumes []core.Volume) {
 	}
 }
 
-func checkGotenberg(t *testing.T, c core.Container) {
+func checkGotenberg(t *testing.T, c core.Container, openshift bool) {
 	t.Helper()
 	if !strings.Contains(c.Image, "@sha256:") {
 		t.Errorf("gotenberg image %q is not pinned by digest", c.Image)
@@ -131,7 +139,8 @@ func checkGotenberg(t *testing.T, c core.Container) {
 		t.Error("gotenberg has no securityContext")
 	case sc.AllowPrivilegeEscalation == nil || *sc.AllowPrivilegeEscalation,
 		sc.RunAsNonRoot == nil || !*sc.RunAsNonRoot,
-		sc.RunAsUser == nil || *sc.RunAsUser == 0,
+		openshift != (sc.RunAsUser == nil), // OpenShift's SCC picks the user
+		sc.RunAsUser != nil && *sc.RunAsUser == 0,
 		sc.ReadOnlyRootFilesystem == nil || !*sc.ReadOnlyRootFilesystem,
 		sc.Capabilities == nil || !slices.Contains(sc.Capabilities.Drop, "ALL"),
 		sc.SeccompProfile == nil || sc.SeccompProfile.Type != core.SeccompProfileTypeRuntimeDefault:
