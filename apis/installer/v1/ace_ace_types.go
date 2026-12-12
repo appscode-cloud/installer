@@ -22,6 +22,7 @@ import (
 
 	openviz_installer "go.openviz.dev/installer/apis/installer/v1alpha1"
 	core "k8s.io/api/core/v1"
+	networking "k8s.io/api/networking/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	"kmodules.xyz/resource-metadata/apis/shared"
@@ -74,6 +75,7 @@ type AceSpec struct {
 	IngressDns        AceIngressDns        `json:"ingress-dns"`
 	Nats              AceNats              `json:"nats"`
 	NatsDns           AceNatsDns           `json:"nats-dns"`
+	NetworkPolicy     AceNetworkPolicy     `json:"networkPolicy"`
 	Trickster         AceTrickster         `json:"trickster"`
 	Openfga           AceOpenfga           `json:"openfga"`
 	Cadence           AceCadence           `json:"cadence"`
@@ -204,6 +206,21 @@ type AceNats struct {
 type AceNatsDns struct {
 	Enabled bool                    `json:"enabled"`
 	Spec    *dnsapi.ExternalDNSSpec `json:"spec,omitempty"`
+}
+
+// AceNetworkPolicy holds the NetworkPolicies rendered by the ace chart.
+type AceNetworkPolicy struct {
+	Nats AceNatsNetworkPolicy `json:"nats"`
+}
+
+// AceNatsNetworkPolicy limits ingress to the NATS server pods: the client,
+// WebSocket and metrics ports stay open, while the cluster and monitoring
+// ports only accept the NATS pods.
+type AceNatsNetworkPolicy struct {
+	Enabled bool `json:"enabled"`
+	// ExtraIngress rules are added to the policy as they are.
+	// +optional
+	ExtraIngress []networking.NetworkPolicyIngressRule `json:"extraIngress"`
 }
 
 type AceReloader struct {
