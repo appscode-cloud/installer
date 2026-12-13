@@ -40,22 +40,46 @@ KNOWN_VIOLATIONS=(
 
 ns=pss-check-$(date +%s)
 tmp=$(mktemp -d)
+created=""
 cleanup() {
     rm -rf "$tmp"
-    kubectl delete ns "$ns" --ignore-not-found --wait=false >/dev/null
+    if [ -n "$created" ]; then
+        kubectl delete ns "$ns" --ignore-not-found --wait=false >/dev/null
+    fi
 }
 trap cleanup EXIT
 
-kubectl create ns "$ns" >/dev/null
-kubectl label ns "$ns" pod-security.kubernetes.io/warn=restricted pod-security.kubernetes.io/warn-version=latest >/dev/null
+# pgoutbox is off by default and its security contexts are set by lib-selfhost
+# (GenerateAce); these are the values it generates outside OpenShift.
+cat >"$tmp/values.yaml" <<'VALUES'
+pgoutbox:
+  enabled: true
+  app:
+    configSecretName: pgoutbox-config
+  podSecurityContext:
+    runAsNonRoot: true
+    seccompProfile:
+      type: RuntimeDefault
+  securityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+      - ALL
+    readOnlyRootFilesystem: true
+    runAsGroup: 65534
+    runAsNonRoot: true
+    runAsUser: 65534
+    seccompProfile:
+      type: RuntimeDefault
+VALUES
 
+# A fresh helm has no repository for the cadence dependency (see update-chart-dependencies.sh).
+helm repo add cadence https://cadence-workflow.github.io/cadence-charts >/dev/null 2>&1 || true
 helm dependency build charts/ace >"$tmp/dep.log" 2>&1 || {
     cat "$tmp/dep.log"
     exit 1
 }
-helm template ace charts/ace --namespace "$ns" \
-    --set pgoutbox.enabled=true \
-    --set pgoutbox.app.configSecretName=pgoutbox-config >"$tmp/ace.yaml"
+helm template ace charts/ace --namespace "$ns" -f "$tmp/values.yaml" >"$tmp/ace.yaml"
 
 # Write each workload to its own file.
 awk -v dir="$tmp" '
@@ -65,6 +89,10 @@ awk -v dir="$tmp" '
     { doc = doc $0 "\n" }
     END { flush() }
 ' "$tmp/ace.yaml"
+
+kubectl create ns "$ns" >/dev/null
+created=1
+kubectl label ns "$ns" pod-security.kubernetes.io/warn=restricted pod-security.kubernetes.io/warn-version=latest >/dev/null
 
 failed=0
 checked=0
