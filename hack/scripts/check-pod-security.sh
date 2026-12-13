@@ -49,8 +49,9 @@ cleanup() {
 }
 trap cleanup EXIT
 
-# pgoutbox is off by default and its security contexts are set by lib-selfhost
-# (GenerateAce); these are the values it generates outside OpenShift.
+# pgoutbox is off by default and its security contexts are set by lib-selfhost;
+# these are the values it generates outside OpenShift. Keep them in sync with
+# pgoutboxSecurityContexts in lib-selfhost (lib/installer.go).
 cat >"$tmp/values.yaml" <<'VALUES'
 pgoutbox:
   enabled: true
