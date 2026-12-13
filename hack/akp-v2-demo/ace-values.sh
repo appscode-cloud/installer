@@ -35,8 +35,8 @@ mkdir -p "$(dirname "$OUT")"
 cred=$(kubectl -n "$NS" get secret "$PREREQS-credentials" -o json)
 nats=$(kubectl -n "$NS" get secret "$PREREQS-nats-creds" -o json)
 
-CRED="$cred" NATS="$nats" python3 -I - >"$OUT" <<'PY'
-import base64, hashlib, json, os
+CRED="$cred" NATS="$nats" NS="$NS" PREREQS="$PREREQS" python3 -I - >"$OUT" <<'PY'
+import base64, hashlib, json, os, urllib.parse
 
 def secret(env):
     d = json.loads(os.environ[env])["data"]
@@ -61,6 +61,8 @@ out = {
         },
     },
     "perses": {"config": {"database": {"sql": {"password": c("akp-db-password")}}}},
+    "openfga": {"datastoreURI": "postgres://akp:%s@%s-postgres.%s.svc:5432/openfga?sslmode=disable" % (
+        urllib.parse.quote(c("akp-db-password"), safe=""), os.environ["PREREQS"], os.environ["NS"])},
     # The NATS server of ace's nats chart, in operator mode: the operator, the system account and its JWT.
     "nats": {"auth": {"enabled": True, "resolver": {
         "type": "full",

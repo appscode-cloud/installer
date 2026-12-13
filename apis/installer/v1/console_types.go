@@ -94,12 +94,11 @@ func (p ProductLine) Components() (need, refuse []string) {
 	switch p {
 	case ProductLineTrustConsole:
 		// b3 serves the console: trust-console-api is the standalone hub, for development on the AKP line only.
-		return join([]string{"casdoor", "openfga", "trust-console-ui"}, web), join([]string{"kubedb-ui", "trust-console-api"}, patch)
+		return join([]string{"casdoor", "trust-console-ui"}, web), join([]string{"kubedb-ui", "trust-console-api"}, patch)
 	case ProductLineKubePatch:
-		// The patch console needs no OpenFGA, unlike the Trust Console.
-		return join([]string{"casdoor", "patch-console-ui"}, web), join([]string{"kubedb-ui", "patch-console-api", "openfga"}, trust)
+		return join([]string{"casdoor", "patch-console-ui"}, web), join([]string{"kubedb-ui", "patch-console-api"}, trust)
 	case ProductLineAKPPlus:
-		return join([]string{"casdoor", "openfga", "trust-console-ui", "patch-console-ui"}, web), []string{"trust-console-api", "patch-console-api"}
+		return join([]string{"casdoor", "trust-console-ui", "patch-console-ui"}, web), []string{"trust-console-api", "patch-console-api"}
 	default:
 		return nil, nil
 	}

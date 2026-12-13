@@ -133,6 +133,13 @@ s3proxy:
 openfga:
   enabled: false
   datastoreURI: ""
+  # templates/openfga/create-db-job.yaml: creates the openfga database on settings.db's server if it is missing.
+  dbInit:
+    image:
+      registry: appscode-images
+      repository: postgres
+      tag: 18.3-bookworm
+      pullPolicy: IfNotPresent
   ## configured in lib-selfhost
   # securityContext: # +doc-gen:break
   #   allowPrivilegeEscalation: false

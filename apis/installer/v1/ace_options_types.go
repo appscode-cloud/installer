@@ -82,7 +82,7 @@ type AceOptionsSpec struct {
 	Nats                 AceOptionsNatsSettings          `json:"nats"`
 	Trickster            AceOptionsComponentSpec         `json:"trickster"`
 	Regcache             AceOptionsComponentSpec         `json:"regcache"`
-	Openfga              AceOptionsComponentSpec         `json:"openfga"`
+	Openfga              AceOptionsOpenfgaSettings       `json:"openfga"`
 	Cadence              AceOptionsComponentSpec         `json:"cadence"`
 	PgOutbox             AceOptionsComponentSpec         `json:"pgoutbox"`
 	OutboxSyncer         AceOptionsComponentSpec         `json:"outbox-syncer"`
@@ -256,6 +256,13 @@ type AceOptionsNatsSettings struct {
 	//+optional
 	Resources    core.ResourceRequirements `json:"resources"`
 	NodeSelector map[string]string         `json:"nodeSelector"`
+}
+
+type AceOptionsOpenfgaSettings struct {
+	//+optional
+	Resources core.ResourceRequirements `json:"resources"`
+	// +optional
+	NodeSelector map[string]string `json:"nodeSelector"`
 }
 
 type AceOptionsMonitoring struct {

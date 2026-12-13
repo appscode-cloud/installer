@@ -108,7 +108,6 @@ render (`charts/ace/templates/_helpers.tpl`, `ace.akpMode`).
 | Sub-chart | AKP | TrustConsole | KubePatch | AKP_Plus |
 |---|---|---|---|---|
 | casdoor | optional | needed | needed | needed |
-| openfga | optional | needed | refused (the patch console uses no OpenFGA) | needed |
 | platform-api, platform-ui, cluster-ui | optional | needed | needed | needed |
 | kubedb-ui | optional | refused | refused | optional |
 | grafana, perses, trickster, s3proxy, cadence, pgoutbox, outbox-syncer, platform-opscenter, postgres-alerts, redis-alerts | optional | optional | optional | optional |
@@ -118,6 +117,11 @@ render (`charts/ace/templates/_helpers.tpl`, `ace.akpMode`).
 | patch-console-api (standalone hub, development) | optional | refused | refused | refused |
 
 pgoutbox and outbox-syncer are also refused in `v2_only`, so on TrustConsole, KubePatch and AKP_Plus.
+
+OpenFGA and NATS are not in the table: like NATS, OpenFGA is on for every line and mode (b3 asks it for every
+authorization decision), so it has no switch in AceOptions and `validate.yaml` does not check it. An install that
+turns it on later gets its `openfga` database from the `<release>-openfga-create-db` hook
+(`charts/ace/templates/openfga/create-db-job.yaml`).
 
 ace's own templates are grouped in features (`ace.feature`, `charts/ace/templates/_helpers.tpl:332`):
 

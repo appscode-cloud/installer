@@ -12337,6 +12337,27 @@ properties:
         type: object
       datastoreURI:
         type: string
+      dbInit:
+        properties:
+          image:
+            properties:
+              pullPolicy:
+                type: string
+              registry:
+                type: string
+              repository:
+                type: string
+              tag:
+                type: string
+            required:
+            - pullPolicy
+            - registry
+            - repository
+            - tag
+            type: object
+        required:
+        - image
+        type: object
       enabled:
         type: boolean
       experimentals:

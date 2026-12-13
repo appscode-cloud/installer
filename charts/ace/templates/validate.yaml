@@ -2,7 +2,7 @@
 {{- $pl := include "ace.productLine" . -}}
 {{- $mode := include "ace.akpMode" . -}}
 {{- $on := dict -}}
-{{- range $c := list "platform-ui" "cluster-ui" "kubedb-ui" "platform-api" "grafana" "perses" "trickster" "s3proxy" "openfga" "cadence" "pgoutbox" "outbox-syncer" "platform-opscenter" "postgres-alerts" "redis-alerts" "patch-console-api" "patch-console-ui" "trust-console-api" "trust-console-ui" "casdoor" -}}
+{{- range $c := list "platform-ui" "cluster-ui" "kubedb-ui" "platform-api" "grafana" "perses" "trickster" "s3proxy" "cadence" "pgoutbox" "outbox-syncer" "platform-opscenter" "postgres-alerts" "redis-alerts" "patch-console-api" "patch-console-ui" "trust-console-api" "trust-console-ui" "casdoor" -}}
 {{- if (default dict (index $.Values $c)).enabled }}{{ $_ := set $on $c true }}{{ end -}}
 {{- end -}}
 {{- $web := list "platform-api" "platform-ui" "cluster-ui" -}}
@@ -10,9 +10,9 @@
 {{- $patch := list "patch-console-api" "patch-console-ui" -}}
 {{- $line := dict
   "AKP" (dict "need" (list) "refuse" (list))
-  "TrustConsole" (dict "need" (concat (list "casdoor" "openfga" "trust-console-ui") $web) "refuse" (concat (list "kubedb-ui" "trust-console-api") $patch))
-  "KubePatch" (dict "need" (concat (list "casdoor" "patch-console-ui") $web) "refuse" (concat (list "kubedb-ui" "patch-console-api" "openfga") $trust))
-  "AKP_Plus" (dict "need" (concat (list "casdoor" "openfga" "trust-console-ui" "patch-console-ui") $web) "refuse" (list "trust-console-api" "patch-console-api"))
+  "TrustConsole" (dict "need" (concat (list "casdoor" "trust-console-ui") $web) "refuse" (concat (list "kubedb-ui" "trust-console-api") $patch))
+  "KubePatch" (dict "need" (concat (list "casdoor" "patch-console-ui") $web) "refuse" (concat (list "kubedb-ui" "patch-console-api") $trust))
+  "AKP_Plus" (dict "need" (concat (list "casdoor" "trust-console-ui" "patch-console-ui") $web) "refuse" (list "trust-console-api" "patch-console-api"))
 -}}
 {{- range $c := (get $line $pl).need -}}
 {{- if not (hasKey $on $c) }}{{ fail (printf "ProductLine %s needs %s.enabled" $pl $c) }}{{ end -}}
