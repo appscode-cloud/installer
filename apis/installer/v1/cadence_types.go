@@ -39,9 +39,10 @@ type CadenceGlobalSpec struct {
 	// Env is added to every cadence server container. The ace chart uses it to
 	// hand the database password (POSTGRES_PWD) to the servers.
 	Env []core.EnvVar `json:"env"`
-	// PodSecurityContext of the cadence server pods and the schema job. The
-	// cadence chart sets no securityContext on the wait-for-schema init
-	// container, so it runs with this pod-level context.
+	// PodSecurityContext of the cadence server pods (frontend, matching,
+	// history and worker). The cadence chart sets no securityContext on their
+	// wait-for-schema init container, so it runs with this pod-level context.
+	// The schema job does not use it: it has schema.serverJob.podSecurityContext.
 	PodSecurityContext *core.PodSecurityContext `json:"podSecurityContext,omitempty"`
 }
 

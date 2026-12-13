@@ -231,21 +231,22 @@ cadence:
 
 pgoutbox:
   enabled: false
-  podSecurityContext:
-    runAsNonRoot: true
-    seccompProfile:
-      type: RuntimeDefault
-  # The pgoutbox image runs as nobody and writes no files
-  securityContext:
-    runAsUser: 65534
-    runAsGroup: 65534
-    runAsNonRoot: true
-    readOnlyRootFilesystem: true
-    allowPrivilegeEscalation: false
-    capabilities:
-      drop: ["ALL"]
-    seccompProfile:
-      type: RuntimeDefault
+  ## configured in lib-selfhost
+  # podSecurityContext: # +doc-gen:break
+  #   runAsNonRoot: true
+  #   seccompProfile:
+  #     type: RuntimeDefault
+  # securityContext: # +doc-gen:break
+  #   allowPrivilegeEscalation: false
+  #   capabilities:
+  #     drop:
+  #     - ALL
+  #   readOnlyRootFilesystem: true
+  #   runAsGroup: 65534
+  #   runAsNonRoot: true
+  #   runAsUser: 65534
+  #   seccompProfile:
+  #     type: RuntimeDefault
 
 outbox-syncer:
   enabled: false
