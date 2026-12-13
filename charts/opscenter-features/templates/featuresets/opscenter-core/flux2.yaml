@@ -34,6 +34,8 @@ imageReflectionController:
   create: false
 kustomizeController:
   create: false
+  labels:
+    ace.appscode.com/managed: "true"
 notificationController:
   create: true
   labels:
