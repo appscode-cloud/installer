@@ -14,10 +14,11 @@ spec:
         values:
         {{- toYaml .Values.namespaces | nindent 8 }}
     resourceRules:
+    # Container images of a running pod can be changed, so pod updates are matched too.
     - apiGroups: [""]
       apiVersions: ["v1"]
-      operations: ["CREATE"]
-      resources: ["pods"]
+      operations: ["CREATE", "UPDATE"]
+      resources: ["pods", "replicationcontrollers"]
     - apiGroups: [""]
       apiVersions: ["v1"]
       operations: ["UPDATE"]
@@ -35,6 +36,15 @@ spec:
     expression: >-
       object.kind == 'Pod' ? object.spec :
       (object.kind == 'CronJob' ? object.spec.jobTemplate.spec.template.spec : object.spec.template.spec)
+  # Updates that leave the pod spec alone (labels, annotations, finalizers and
+  # ownerReferences, e.g. by the garbage collector, scaling, or a restartedAt
+  # annotation on the template) are not checked.
+  - name: specChanged
+    expression: >-
+      request.operation != 'UPDATE' ||
+      (oldObject.kind == 'Pod' ? oldObject.spec :
+      (oldObject.kind == 'CronJob' ? oldObject.spec.jobTemplate.spec.template.spec : oldObject.spec.template.spec))
+      != variables.podSpec
   - name: serviceAccount
     expression: >-
       has(variables.podSpec.serviceAccountName) && variables.podSpec.serviceAccountName != ''
@@ -46,13 +56,16 @@ spec:
     expression: >-
       request.userInfo.username in {{ toJson .Values.trustedUsernames }} || variables.trustedGroup
   validations:
-  - expression: variables.trustedRequester
+  - expression: "!variables.specChanged || variables.trustedRequester"
     messageExpression: >-
       'pods and workloads in ' + request.namespace + ' may only be created or changed by their controllers; '
       + request.userInfo.username + ' asked for ServiceAccount ' + variables.serviceAccount
     reason: Forbidden
+  # ownerReferences are set by the client, so this only keeps trusted requesters
+  # (the controllers) from creating bare pods; it is not a control by itself.
   - expression: >-
-      object.kind != 'Pod' || (has(object.metadata.ownerReferences) && size(object.metadata.ownerReferences) > 0)
+      !variables.specChanged || object.kind != 'Pod'
+      || (has(object.metadata.ownerReferences) && size(object.metadata.ownerReferences) > 0)
       || variables.trustedGroup
     messageExpression: "'pods without ownerReferences are not allowed in ' + request.namespace"
     reason: Forbidden

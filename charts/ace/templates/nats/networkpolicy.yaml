@@ -1,6 +1,9 @@
 {{- if and .Values.nats.enabled .Values.networkPolicy.nats.enabled }}
 {{- $nats := .Subcharts.nats }}
 {{- $v := $nats.Values }}
+{{- if $v.networkPolicy.enabled }}
+{{- fail (printf "set either networkPolicy.nats.enabled or nats.networkPolicy.enabled, not both: both render the NetworkPolicy %s" (include "nats.fullname" $nats)) }}
+{{- end }}
 {{- /*
   Ingress to the NATS server pods. Clients authenticate with NATS credentials and
   connect from in-cluster services and, through the gateway, from spokes and
@@ -8,12 +11,14 @@
   metrics port for Prometheus. The cluster port and the monitoring port, which
   has no authentication, only accept the NATS pods. The kubelet's probes on the
   monitoring port come from the node, which NetworkPolicy always allows.
+  Only these ports are listed: leafnodes, gateways, MQTT and profiling, which
+  ace does not enable, would be blocked unless added with extraIngress.
 */}}
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: {{ include "nats.fullname" $nats }}
-  namespace: {{ .Release.Namespace }}
+  namespace: {{ include "nats.namespace" $nats }}
   labels:
     {{- include "ace.labels" . | nindent 4 }}
 spec:
