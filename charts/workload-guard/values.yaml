@@ -6,8 +6,9 @@ nameOverride: ""
 fullnameOverride: ""
 
 # Namespaces of privileged controllers. Pods and workloads (Deployments, StatefulSets,
-# DaemonSets, ReplicaSets, Jobs, CronJobs) in them may only be created or changed by
-# trustedUsernames or trustedGroups, and bare pods (no ownerReferences) only by trustedGroups.
+# DaemonSets, ReplicaSets, ReplicationControllers, Jobs, CronJobs) in them may only be created,
+# or have their pod spec changed, by trustedUsernames or trustedGroups, and bare pods
+# (no ownerReferences) only by trustedGroups.
 namespaces:
 - kubeops
 - flux-system
@@ -15,6 +16,8 @@ namespaces:
 # The kube-controller-manager (one shared user, or one ServiceAccount per controller with
 # --use-service-account-credentials), the Flux helm-controller and the OCM work agent.
 # Check the warnings and the audit log for other legitimate requesters before using Deny.
+# Trusting helm-controller lets anyone who can create a HelmRelease that installs into these
+# namespaces through, unless Flux runs with --default-service-account (multi-tenancy lockdown).
 trustedUsernames:
 - system:kube-controller-manager
 - system:serviceaccount:kube-system:replicaset-controller
@@ -26,12 +29,17 @@ trustedUsernames:
 - system:serviceaccount:flux-system:helm-controller
 - system:serviceaccount:open-cluster-management-agent:klusterlet-work-sa
 
-# Groups that are always allowed (break glass)
+# Groups that are always allowed (break glass). system:masters holds the cluster admins only on
+# some distributions: kubeadm 1.29+ admin.conf uses kubeadm:cluster-admins (only
+# super-admin.conf is in system:masters), and EKS, GKE and AKS admins are normally not in it.
+# Add the admin group of your distribution before using Deny.
 trustedGroups:
 - system:masters
 
-# Warn and Audit only report the requests the policy would reject.
-# Set to [Deny, Audit] to reject them.
+# Warn and Audit only report the requests the policy would reject. Set to [Deny, Audit] to
+# reject them, after checking that (1) the warnings and audit log show no other legitimate
+# requester, (2) trustedGroups holds your cluster admins and (3) HelmRelease creation for these
+# namespaces is restricted (see trustedUsernames).
 validationActions:
 - Warn
 - Audit

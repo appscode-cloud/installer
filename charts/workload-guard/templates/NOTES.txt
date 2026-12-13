@@ -1,2 +1,14 @@
 The ValidatingAdmissionPolicy {{ include "workload-guard.fullname" . }} runs with validationActions {{ toJson .Values.validationActions }}
 for pods and workloads in {{ join ", " .Values.namespaces }}.
+{{- if has "Deny" .Values.validationActions }}
+
+Deny is on. Requests that create pods or workloads there, or change their pod spec, are
+rejected unless they come from trustedUsernames or the groups {{ toJson .Values.trustedGroups }}.
+Check that trustedGroups holds your cluster admins (kubeadm 1.29+: kubeadm:cluster-admins;
+EKS/GKE/AKS: your admin group), or they cannot fix these workloads by hand.
+{{- else }}
+
+Before switching to [Deny, Audit]: check the warnings and audit log for other legitimate
+requesters, add your cluster admin group to trustedGroups (system:masters is not it on
+kubeadm 1.29+, EKS, GKE or AKS), and restrict who can create HelmReleases for these namespaces.
+{{- end }}
