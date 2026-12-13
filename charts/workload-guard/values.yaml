@@ -9,7 +9,7 @@ fullnameOverride: ""
 # DaemonSets, ReplicaSets, ReplicationControllers, Jobs, CronJobs) in them may only be created,
 # or have their pod spec changed, by trustedUsernames or trustedGroups, and bare pods
 # (no ownerReferences) only by trustedGroups.
-namespaces:
+namespaces: # +doc-gen:break
 - kubeops
 - flux-system
 
@@ -18,7 +18,7 @@ namespaces:
 # Check the warnings and the audit log for other legitimate requesters before using Deny.
 # Trusting helm-controller lets anyone who can create a HelmRelease that installs into these
 # namespaces through, unless Flux runs with --default-service-account (multi-tenancy lockdown).
-trustedUsernames:
+trustedUsernames: # +doc-gen:break
 - system:kube-controller-manager
 - system:serviceaccount:kube-system:replicaset-controller
 - system:serviceaccount:kube-system:job-controller
@@ -33,13 +33,13 @@ trustedUsernames:
 # some distributions: kubeadm 1.29+ admin.conf uses kubeadm:cluster-admins (only
 # super-admin.conf is in system:masters), and EKS, GKE and AKS admins are normally not in it.
 # Add the admin group of your distribution before using Deny.
-trustedGroups:
+trustedGroups: # +doc-gen:break
 - system:masters
 
 # Warn and Audit only report the requests the policy would reject. Set to [Deny, Audit] to
 # reject them, after checking that (1) the warnings and audit log show no other legitimate
 # requester, (2) trustedGroups holds your cluster admins and (3) HelmRelease creation for these
 # namespaces is restricted (see trustedUsernames).
-validationActions:
+validationActions: # +doc-gen:break
 - Warn
 - Audit
