@@ -9,7 +9,8 @@ the installer path. The installer path is the `ace` chart with `ProductLine: Kub
 The demo puts the patch console (hub and UI) and **AKP v2** on **one host**. "AKP v2" here means b3 running
 `[iam] MODE = v2_only` with platform-ui and cluster-ui; it is AKP in mode `v2_only`, not a product line. One Casdoor, with
 one application per product, signs people in. NATS runs in operator mode, as b3 needs it. The chart does not depend on
-the `ace` chart: no KubeDB, OpenFGA, Redis, Cadence or setup Job.
+the `ace` chart: no KubeDB, Redis, Cadence or setup Job. It runs no OpenFGA either, which ace installs on every product
+line, KubePatch included, like NATS.
 
 How it differs from `ProductLine: KubePatch` in ace:
 
@@ -119,7 +120,8 @@ These were found with the image commits pinned in `charts/kubepatch/profiles/k3s
 ## Choices of the demo chart
 
 - **Not ace.** When the demo was made, ace had neither a Casdoor nor a way to run without KubeDB; in v2_only none of
-  KubeDB, Redis, Cadence, OpenFGA or the setup Job is needed. Cadence is not run (`b3.worker.enabled` is off): `b3 worker`
+  KubeDB, Redis, Cadence or the setup Job is needed. OpenFGA was not needed then either; ace now installs it on every
+  line, like NATS, and this chart does not. Cadence is not run (`b3.worker.enabled` is off): `b3 worker`
   workflows do not run. ace now has both (`charts/casdoor`, `disableFeatures`); the demo chart stays as it is.
 - **b3 is templated here**, not taken from `charts/platform-api` (that chart probed `/api/v1/version` at the time; it now
   has `v2_only` probes, see `docs/akp-v2-demo.md`).

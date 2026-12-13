@@ -4,7 +4,8 @@
 
 # Kubepatch is the patch console (hub + UI) and AKP v2 (b3 in `[iam] MODE = v2_only`, with
 # platform-ui and cluster-ui), served from ONE host. One Casdoor, with an application per
-# product, signs people in. The chart needs no ace chart, OpenFGA, Redis or Cadence.
+# product, signs people in. The chart needs no ace chart, Redis or Cadence. It runs no OpenFGA,
+# which ace installs on every product line, like NATS.
 #
 # Production: set `production: true`, give every Secret as an existing one and pin every image
 # by digest (see `production` below).

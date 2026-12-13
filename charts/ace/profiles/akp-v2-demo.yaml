@@ -143,6 +143,16 @@ platform-api:
       runAsNonRoot: true
       runAsUser: 999
 
+# OpenFGA keeps its tuples in the database openfga, made by akp-prereqs. datastoreURI: ace-values.sh.
+openfga:
+  enabled: true
+  datastore:
+    engine: postgres
+    uriSecret: ace-openfga-config
+  migrate:
+    hook:
+      enable: true
+
 # NATS in operator mode with JetStream (the operator, the system account and its JWTs are ace-values.sh's).
 nats:
   enabled: true
@@ -171,6 +181,8 @@ settings:
     databaseName: akp
     auth:
       username: akp
+  openfga:
+    apiURL: http://ace-openfga.akp.svc:8080
   iam:
     publicPath: /iam
     casdoor:

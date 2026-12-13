@@ -1902,8 +1902,6 @@ properties:
     type: object
   openfga:
     properties:
-      enabled:
-        type: boolean
       nodeSelector:
         additionalProperties:
           type: string
@@ -1980,8 +1978,6 @@ properties:
               More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/'
             type: object
         type: object
-    required:
-      - enabled
     type: object
   outbox-syncer:
     properties:

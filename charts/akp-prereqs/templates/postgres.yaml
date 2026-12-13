@@ -26,6 +26,7 @@ data:
     # Cadence (`b3 worker`'s workflows, the cluster import) keeps its data next to b3's, as the owner of that database.
     mkdb cadence {{ $pg.databases.akp.user }}
     mkdb cadence_visibility {{ $pg.databases.akp.user }}
+    mkdb openfga {{ $pg.databases.akp.user }}
     mk {{ $pg.databases.casdoor.user }} {{ $pg.databases.casdoor.name }} "$CASDOOR_DB_PASSWORD"
 ---
 apiVersion: v1

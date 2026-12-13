@@ -1,0 +1,75 @@
+{{- if and .Values.openfga.enabled (eq (dig "datastore" "engine" "" .Values.openfga) "postgres") }}
+{{- /*
+  templates/db/init-script.yaml creates the openfga database only at ace-db's first start, so an install that turns
+  OpenFGA on later has none. This hook creates it if missing, before the openfga chart's migrate hook (weight -5).
+*/}}
+{{- $img := .Values.openfga.dbInit.image }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "ace.fullname" . }}-openfga-create-db
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "ace.offshootLabels" . | nindent 4 }}
+  annotations:
+    "helm.sh/hook-weight": "-10"
+    "helm.sh/hook": post-install,post-upgrade,post-rollback
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 3
+  activeDeadlineSeconds: 1800
+  template:
+    spec:
+      {{- include "appscode.imagePullSecrets" . | nindent 6 }}
+      automountServiceAccountToken: false
+      {{- if eq "true" ( include "distro.openshift" . ) }}
+      securityContext:
+        {{- toYaml (omit .Values.podSecurityContext "runAsUser" "runAsGroup" "fsGroup" "supplementalGroups") | nindent 8 }}
+      {{- else }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: create-db
+          {{- if eq "true" ( include "distro.openshift" . ) }}
+          securityContext:
+            {{- toYaml (omit .Values.securityContext "runAsUser" "runAsGroup" "fsGroup" "supplementalGroups") | nindent 12 }}
+          {{- else }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          {{- end }}
+          image: "{{ list .Values.global.registryFQDN (default $img.registry .Values.global.registry) | compact | join "/" }}/{{ $img.repository }}:{{ $img.tag }}"
+          imagePullPolicy: {{ $img.pullPolicy }}
+          env:
+            - name: SERVER_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "ace.fullname" . }}-openfga-config
+                  key: server-url
+          command:
+            - sh
+            - -c
+            - |
+              until psql "$SERVER_URL" -c 'SELECT 1' >/dev/null; do
+                echo "waiting for the database server"
+                sleep 2
+              done
+              psql "$SERVER_URL" -v ON_ERROR_STOP=1 -v db=openfga <<'SQL'
+              SELECT format('CREATE DATABASE %I', :'db') WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = :'db')\gexec
+              SQL
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      restartPolicy: Never
+{{- end }}

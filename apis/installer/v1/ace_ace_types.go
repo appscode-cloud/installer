@@ -219,7 +219,13 @@ type AceTrickster struct {
 type AceOpenfga struct {
 	Enabled      bool   `json:"enabled"`
 	DatastoreURI string `json:"datastoreURI"`
+	// +optional
+	DbInit       *AceOpenfgaDbInit `json:"dbInit,omitempty"`
 	*OpenfgaSpec `json:",inline,omitempty"`
+}
+
+type AceOpenfgaDbInit struct {
+	Image ImageReference `json:"image"`
 }
 
 type AceCadence struct {

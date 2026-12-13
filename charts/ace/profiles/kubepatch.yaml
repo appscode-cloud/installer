@@ -30,6 +30,8 @@ casdoor:
   adminPassword: CHANGE-ME
   organization:
     name: kubepatch
+openfga:
+  enabled: true
 nats:
   enabled: true
 platform-api:
@@ -44,6 +46,8 @@ cluster-ui:
 patch-console-ui:
   enabled: true
 settings:
+  openfga:
+    apiURL: http://ace-openfga.ace.svc:8080
   iam:
     casdoor:
       endpoint: http://ace-casdoor.ace.svc:8000

@@ -8,4 +8,5 @@ metadata:
     {{- include "ace.offshootLabels" . | nindent 4 }}
 stringData:
   uri: '{{ .Values.openfga.datastoreURI }}'
+  server-url: {{ include "ace.trustConsoleServerUrl" . | quote }}
 {{- end }}

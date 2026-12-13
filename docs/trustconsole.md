@@ -23,7 +23,7 @@ How it differs from `ProductLine: TrustConsole` in ace:
 | Console API | the standalone hub (`trust-console-api`) | b3 (`[trust_console]`, under a `trustconsole-enterprise` license); `trust-console-api` refused |
 | Console database | its own database `trustconsole` | its own database `trust_console` on ace's Postgres |
 | Valkey | a Valkey Deployment in the chart | none (b3 embeds the console without it) |
-| OpenFGA | an OpenFGA Deployment in the chart | ace's `openfga` sub-chart (the console's own store) |
+| OpenFGA | an OpenFGA Deployment in the chart | ace's `openfga` sub-chart, on every product line like NATS (the console keeps its own store in it) |
 | Casdoor | templated in the chart | the `charts/casdoor` sub-chart |
 | Where the console is | its own host, listener 443 (or `routing.gateway.listenerPort`) | AKP's host, `/trust/` and `/trust/api` |
 
