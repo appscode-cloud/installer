@@ -438,6 +438,11 @@ properties:
             x-kubernetes-list-type: atomic
         type: object
     type: object
+  dbaccess:
+    properties:
+      clientCASecret:
+        type: string
+    type: object
   distro:
     properties:
       openshift:

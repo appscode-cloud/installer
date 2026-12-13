@@ -106,6 +106,13 @@ helmrepo:
   # Namespace of the helmrepo for ui charts
   namespace: ""
 
+# Databases the Trust Console manages (bindings annotated
+# catalog.appscode.com/dbaccess-managed-by: trust-console)
+dbaccess:
+  # Secret (namespace/name) whose ca.crt their Gateways validate client
+  # certificates against; empty: the gateway CA (TENANT-gw-ca in the gateway namespace)
+  clientCASecret: ""
+
 platform:
   baseURL: ""
   caBundle: ""

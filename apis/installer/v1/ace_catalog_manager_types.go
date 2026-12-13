@@ -85,6 +85,8 @@ type CatalogManagerSpec struct {
 	Distro shared.DistroSpec `json:"distro"`
 	// +optional
 	ReservedPorts string `json:"reservedPorts,omitempty"`
+	// +optional
+	Dbaccess CatalogManagerDbaccessSpec `json:"dbaccess"`
 }
 
 type CatalogManagerGatewaySpec struct {
@@ -93,6 +95,16 @@ type CatalogManagerGatewaySpec struct {
 	PortRange     string          `json:"portRange"`
 	NodeportRange string          `json:"nodeportRange"`
 	TlsSecretRef  ObjectReference `json:"tlsSecretRef"`
+}
+
+// CatalogManagerDbaccessSpec configures the bindings the Trust Console manages
+// (annotation catalog.appscode.com/dbaccess-managed-by: trust-console): their Gateways
+// accept only client certificates signed by this CA, the ones the console issues per session.
+type CatalogManagerDbaccessSpec struct {
+	// ClientCASecret is the Secret, "namespace/name", whose ca.crt those Gateways validate
+	// client certificates against. Empty: the gateway CA, TENANT-gw-ca in the gateway namespace.
+	// +optional
+	ClientCASecret string `json:"clientCASecret"`
 }
 
 type CatalogManagerKedaSpec struct {
