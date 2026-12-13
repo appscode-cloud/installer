@@ -36,15 +36,41 @@ spec:
     expression: >-
       object.kind == 'Pod' ? object.spec :
       (object.kind == 'CronJob' ? object.spec.jobTemplate.spec.template.spec : object.spec.template.spec)
-  # Updates that leave the pod spec alone (labels, annotations, finalizers and
-  # ownerReferences, e.g. by the garbage collector, scaling, or a restartedAt
-  # annotation on the template) are not checked.
+  # The pod template of a workload, and of the old object on UPDATE (not used for Pods).
+  - name: template
+    expression: >-
+      object.kind == 'CronJob' ? object.spec.jobTemplate.spec.template : object.spec.template
+  - name: oldTemplate
+    expression: >-
+      oldObject.kind == 'CronJob' ? oldObject.spec.jobTemplate.spec.template : oldObject.spec.template
+  - name: templateLabelsChanged
+    expression: >-
+      variables.template.?metadata.?labels.orValue({}) != variables.oldTemplate.?metadata.?labels.orValue({})
+  # Template annotations can change the pod (sidecar injection, AppArmor), so they
+  # count, except kubectl's restartedAt, which only rolls the pods.
+  - name: templateAnnotations
+    expression: >-
+      variables.template.?metadata.?annotations.orValue({})
+  - name: oldTemplateAnnotations
+    expression: >-
+      variables.oldTemplate.?metadata.?annotations.orValue({})
+  - name: templateAnnotationsChanged
+    expression: >-
+      variables.templateAnnotations.filter(k, k != 'kubectl.kubernetes.io/restartedAt').size() !=
+      variables.oldTemplateAnnotations.filter(k, k != 'kubectl.kubernetes.io/restartedAt').size() ||
+      variables.templateAnnotations.exists(k, k != 'kubectl.kubernetes.io/restartedAt' &&
+      (!(k in variables.oldTemplateAnnotations) || variables.oldTemplateAnnotations[k] != variables.templateAnnotations[k]))
+  # An UPDATE is checked only if it changes the pod spec or, for a workload, the
+  # pod template's labels or annotations. Other updates (the object's own labels,
+  # annotations, finalizers and ownerReferences, e.g. by the garbage collector,
+  # scaling, or a restartedAt rollout) are not checked.
   - name: specChanged
     expression: >-
       request.operation != 'UPDATE' ||
       (oldObject.kind == 'Pod' ? oldObject.spec :
       (oldObject.kind == 'CronJob' ? oldObject.spec.jobTemplate.spec.template.spec : oldObject.spec.template.spec))
-      != variables.podSpec
+      != variables.podSpec ||
+      (object.kind != 'Pod' && (variables.templateLabelsChanged || variables.templateAnnotationsChanged))
   - name: serviceAccount
     expression: >-
       has(variables.podSpec.serviceAccountName) && variables.podSpec.serviceAccountName != ''
