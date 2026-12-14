@@ -438,6 +438,37 @@ properties:
             x-kubernetes-list-type: atomic
         type: object
     type: object
+  agents:
+    properties:
+      account:
+        type: string
+      ca:
+        properties:
+          existingSecret:
+            type: string
+          key:
+            type: string
+        type: object
+      chart:
+        type: string
+      homeCluster:
+        type: string
+      namespace:
+        type: string
+      natsURLs:
+        items:
+          type: string
+        type: array
+      signingKey:
+        properties:
+          accountKey:
+            type: string
+          existingSecret:
+            type: string
+          key:
+            type: string
+        type: object
+    type: object
   appPrefix:
     type: string
   casdoor:
@@ -488,6 +519,23 @@ properties:
         type: string
     required:
     - secretKey
+    type: object
+  evidence:
+    properties:
+      signingKey:
+        properties:
+          vault:
+            properties:
+              appBinding:
+                type: string
+              namespace:
+                type: string
+              path:
+                type: string
+              role:
+                type: string
+            type: object
+        type: object
     type: object
   extraEnv:
     items:
@@ -620,6 +668,25 @@ properties:
     type: array
   nameOverride:
     type: string
+  nats:
+    properties:
+      ca:
+        properties:
+          existingSecret:
+            type: string
+          key:
+            type: string
+        type: object
+      credentials:
+        properties:
+          existingSecret:
+            type: string
+          key:
+            type: string
+        type: object
+      url:
+        type: string
+    type: object
   nodeSelector:
     additionalProperties:
       type: string
