@@ -279,6 +279,7 @@ $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-t
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-thanos-operator-v2026.6.2.tar $IMAGE_REGISTRY/appscode-charts/thanos-operator:v2026.6.2
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-topolvm-15.0.0.tar $IMAGE_REGISTRY/appscode-charts/topolvm:15.0.0
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-trivy-operator-0.38.1.tar $IMAGE_REGISTRY/appscode-charts/trivy-operator:0.38.1
+$CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-trust-console-agent-0.1.0.tar $IMAGE_REGISTRY/appscode-charts/trust-console-agent:0.1.0
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-uibytebuildersdev-component-alert-v0.12.0.tar $IMAGE_REGISTRY/appscode-charts/uibytebuildersdev-component-alert:v0.12.0
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-uibytebuildersdev-component-backup-option-v0.12.0.tar $IMAGE_REGISTRY/appscode-charts/uibytebuildersdev-component-backup-option:v0.12.0
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-uibytebuildersdev-component-backupconfiguration-v0.12.0.tar $IMAGE_REGISTRY/appscode-charts/uibytebuildersdev-component-backupconfiguration:v0.12.0

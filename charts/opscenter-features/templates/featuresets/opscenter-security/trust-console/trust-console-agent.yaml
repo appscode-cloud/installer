@@ -1,0 +1,74 @@
+{{- /*
+  The agent runs the trust-console image (one binary is hub and agent). Writes stay on: the console sets databases up,
+  applies DAM policies and makes grants through the agent, and nothing else changes the cluster for it. The direct
+  actuator (patching unmanaged Postgres StatefulSets), provisioning (making them) and the licence admission webhook
+  (which needs cert-manager) are off until someone turns them on for this cluster.
+*/ -}}
+{{ $defaults := printf `
+image:
+  registry: %s
+  repository: appscode/trust-console
+bootstrapSecret: trust-console-agent-bootstrap
+writes:
+  enabled: true
+  directActuator: false
+  provisioning: false
+admission:
+  enabled: false
+`
+  (include "registry.ghcr" $)
+  | fromYaml }}
+
+{{ $vals := dig "trust-console-agent" "values" (dict) .Values.helm.releases }}
+{{ $vals = mergeOverwrite $defaults $vals }}
+
+apiVersion: ui.k8s.appscode.com/v1alpha1
+kind: Feature
+metadata:
+  name: trust-console-agent
+  labels:
+    app.kubernetes.io/part-of: opscenter-security
+spec:
+  title: Trust Console Agent
+  description: |
+    Agent that connects this cluster to the Trust Console: it reports the cluster's databases, gateways, backups and
+    access, carries their audit records to the console, and applies the console's database set-ups, policies and grants.
+  icons:
+  - src: https://cdn.appscode.com/k8s/icons/menu/cluster.svg
+    type: image/svg+xml
+  featureSet: opscenter-security
+  featureBlock: trust-console-agent
+  recommended: false
+  {{- /* The agent finds KubeDB, KubeStash, KubeVault and catalog-manager's kinds when they are installed and skips
+         them when they are not; only the admission webhook's serving certificate needs something installed first. */}}
+  {{- if dig "admission" "enabled" false $vals }}
+  requirements:
+    features:
+      - cert-manager
+  {{- end }}
+  readinessChecks:
+    workloads:
+      - group: apps
+        version: v1
+        kind: StatefulSet
+        selector:
+          app.kubernetes.io/name: trust-console-agent
+  chart:
+    name: trust-console-agent
+    namespace: trust-console-agent
+    createNamespace: {{ $.Values.helm.createNamespace }}
+    version: {{ dig "trust-console-agent" "version" "" $.Values.helm.releases }}
+    sourceRef:
+      kind: HelmRepository
+      name: appscode-charts-oci
+      namespace: {{ .Release.Namespace }}
+  # The bootstrap is not a chart value: the agent reads it at run time from the Secret `bootstrapSecret` in its own
+  # namespace, waits for it, and restarts when it changes. Enrolling the cluster in the Trust Console (Clusters >
+  # Enroll, or ClusterService/EnrollCluster) answers with that Secret's manifest, `trust-console-agent-bootstrap` in
+  # namespace `trust-console-agent`: the console's NATS addresses, the CA they are served with and a 24-hour
+  # enroll-only credential. AKP, or the person enrolling, applies it in this cluster before or after enabling this
+  # Feature; until it is there the agent is not ready. The credential never passes through Helm values, the
+  # HelmRelease or Flux.
+{{- with $vals }}
+  {{- dict "values" . | toYaml | nindent 2 }}
+{{- end }}
