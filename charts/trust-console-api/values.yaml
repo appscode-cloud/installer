@@ -136,8 +136,9 @@ agents:
   ca:
     existingSecret: ""
     key: ca.crt
-  # The namespace the agent chart is installed in, for the bootstrap Secret. Empty: `trust-console-agent`.
-  namespace: ""
+  # The namespace the agent chart is installed in, for the bootstrap Secret: `kubeops`, where the opscenter Feature
+  # `trust-console-agent` installs it. Empty: the agent chart's own default, `trust-console-agent`.
+  namespace: kubeops
   # The agent chart's reference the enroll answer's helm command installs, e.g.
   # `oci://ghcr.io/appscode-charts/trust-console-agent`. Empty: the chart's path in a trust-console checkout.
   chart: ""

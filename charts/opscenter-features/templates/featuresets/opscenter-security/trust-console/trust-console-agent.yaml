@@ -55,7 +55,7 @@ spec:
           app.kubernetes.io/name: trust-console-agent
   chart:
     name: trust-console-agent
-    namespace: trust-console-agent
+    namespace: kubeops
     createNamespace: {{ $.Values.helm.createNamespace }}
     version: {{ dig "trust-console-agent" "version" "" $.Values.helm.releases }}
     sourceRef:
@@ -65,7 +65,7 @@ spec:
   # The bootstrap is not a chart value: the agent reads it at run time from the Secret `bootstrapSecret` in its own
   # namespace, waits for it, and restarts when it changes. Enrolling the cluster in the Trust Console (Clusters >
   # Enroll, or ClusterService/EnrollCluster) answers with that Secret's manifest, `trust-console-agent-bootstrap` in
-  # namespace `trust-console-agent`: the console's NATS addresses, the CA they are served with and a 24-hour
+  # namespace `kubeops`: the console's NATS addresses, the CA they are served with and a 24-hour
   # enroll-only credential. AKP, or the person enrolling, applies it in this cluster before or after enabling this
   # Feature; until it is there the agent is not ready. The credential never passes through Helm values, the
   # HelmRelease or Flux.

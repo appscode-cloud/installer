@@ -74,7 +74,7 @@ A cluster with databases runs the `trust-console-agent` chart (the opscenter-sec
 agent dials out to `wss://<trustConsole.host>/nats`, which the Trust Console's route sends to the NATS WebSocket listener
 (`trust-console-api.agents.natsURLs`), and trusts the CA in `<release>-trust-console-api-agent-ca`: the self-signed
 certificate with `tls.mode: selfSigned`, otherwise `trustConsole.agentCA` (empty: the system roots). Enroll the cluster in
-the console (Clusters > Enroll) and apply the Secret it answers with in the cluster's `trust-console-agent` namespace.
+the console (Clusters > Enroll) and apply the Secret it answers with in the cluster's `kubeops` namespace.
 
 The sub-chart's `nats` and `agents` values are rendered with `tpl` and name this chart's objects by release. With
 `nats.enabled: false` empty them (or point them at your NATS); with `fullnameOverride` set `trust-console-api.nats.url`
