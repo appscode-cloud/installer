@@ -264,6 +264,10 @@ type TrustconsoleTrustConsole struct {
 	// Host the browser reaches the console at. Empty: trust.<global.platform.host>. Set trust-console-api.publicUrl too.
 	// +optional
 	Host string `json:"host"`
+	// The CA (PEM) the enrolled clusters' agents trust for wss://<host>/nats. Empty: the self-signed certificate with
+	// tls.mode selfSigned, otherwise the system roots.
+	// +optional
+	AgentCA string `json:"agentCA"`
 }
 
 // TrustconsoleTrustConsoleApi is the part of the trust-console-api sub-chart the umbrella sets; see that chart for
@@ -273,8 +277,38 @@ type TrustconsoleTrustConsoleApi struct {
 	Image   TrustconsoleSubChartImage   `json:"image"`
 	Org     string                      `json:"org"`
 	Casdoor TrustconsoleSubChartCasdoor `json:"casdoor"`
+	// The hub on this chart's NATS; the sub-chart renders the strings with tpl.
+	// +optional
+	NATS TrustconsoleSubChartNATS `json:"nats"`
+	// +optional
+	Agents TrustconsoleSubChartAgents `json:"agents"`
 	// +optional
 	ExtraEnv []core.EnvVar `json:"extraEnv"`
+}
+
+// TrustconsoleSubChartNATS is the part of trust-console-api's nats the umbrella sets.
+type TrustconsoleSubChartNATS struct {
+	// +optional
+	URL string `json:"url"`
+	// +optional
+	Credentials TrustconsoleSubChartSecret `json:"credentials"`
+}
+
+// TrustconsoleSubChartAgents is the part of trust-console-api's agents the umbrella sets.
+type TrustconsoleSubChartAgents struct {
+	// +optional
+	NatsURLs []string `json:"natsURLs"`
+	// +optional
+	CA TrustconsoleSubChartSecret `json:"ca"`
+	// +optional
+	Chart string `json:"chart"`
+	// +optional
+	SigningKey TrustconsoleSubChartSecret `json:"signingKey"`
+}
+
+type TrustconsoleSubChartSecret struct {
+	// +optional
+	ExistingSecret string `json:"existingSecret"`
 }
 
 type TrustconsoleSubChartCasdoor struct {

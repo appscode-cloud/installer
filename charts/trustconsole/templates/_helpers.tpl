@@ -84,6 +84,17 @@ imagePullSecrets:
 {{- printf "nats://%s-nats.%s.svc:4222" (include "trustconsole.fullname" .) .Release.Namespace -}}
 {{- end -}}
 
+{{/*
+  The trust-console-api sub-chart's NATS objects. Its values name them through tpl (they are rendered in its context,
+  where this chart's values are not), so the names depend on the release only.
+*/}}
+{{- define "trustconsole.hubNatsSecret" -}}{{ printf "%s-trust-console-api-nats" .Release.Name }}{{- end -}}
+{{- define "trustconsole.hubAgentCASecret" -}}{{ printf "%s-trust-console-api-agent-ca" .Release.Name }}{{- end -}}
+{{/* trustconsole.natsUrl as the sub-chart can render it: without fullnameOverride, which it cannot read. */}}
+{{- define "trustconsole.natsUrlForHub" -}}
+{{- include "trustconsole.natsUrl" (dict "Values" (dict "fullnameOverride" "") "Release" .Release) -}}
+{{- end -}}
+
 {{- define "trustconsole.credentialsSecret" -}}
 {{/* The trust-console-api sub-chart names it the same way: global.credentials.secretName, or <release>-credentials. */}}
 {{- default (printf "%s-credentials" .Release.Name) .Values.credentials.existingSecret -}}

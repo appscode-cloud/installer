@@ -251,6 +251,9 @@ trustConsole:
   # Host the browser reaches the console at. Empty: `trust.<global.platform.host>`. When you set it, set
   # `trust-console-api.publicUrl` to its URL too: the sub-chart cannot read this value.
   host: ""
+  # The CA (PEM) the enrolled clusters' agents trust for `wss://<host>/nats`: the CA of the gateway's HTTPS
+  # certificate. Empty: with `tls.mode: selfSigned` the chart's own certificate, otherwise the system roots.
+  agentCA: ""
 
 # ---- OpenFGA: the hub authorizes every request through it and will not start without it ----
 openfga:
@@ -304,9 +307,25 @@ trust-console-api:
     clientId: trust-console
     # Must be `casdoor.admin.username`.
     bootstrapAdmins: admin
-  # Extra environment for the hub, e.g. NATS_URL, CADENCE_HOST_PORT, EVIDENCE_BUCKET_URL: the hub starts
-  # without them and the features behind them stay off. NATS_URL needs a server without operator mode:
-  # the hub opens its NATS connection without credentials.
+  # The hub on this chart's NATS (`nats.enabled`), as a user of its own account `trust-console`, which the NATS keys
+  # Job makes beside b3's and writes to `<release>-trust-console-api-nats` (user.creds, signing.nk, account.pub). The
+  # sub-chart renders these strings with tpl. With `nats.enabled: false` empty them, or point them at your own NATS.
+  nats:
+    url: '{{ include "trustconsole.natsUrlForHub" . }}'
+    credentials:
+      existingSecret: '{{ include "trustconsole.hubNatsSecret" . }}'
+  # Enrolled clusters: each runs the trust-console-agent chart, which dials out to `wss://<trustConsole.host>/nats`
+  # (routed to this chart's NATS) and trusts `<release>-trust-console-api-agent-ca` (see trustConsole.agentCA).
+  agents:
+    natsURLs:
+    - '{{ include "trust-console-api.publicUrl" . | trimSuffix "/" | replace "https://" "wss://" }}/nats'
+    ca:
+      existingSecret: '{{ include "trustconsole.hubAgentCASecret" . }}'
+    chart: oci://ghcr.io/appscode-charts/trust-console-agent
+    signingKey:
+      existingSecret: '{{ include "trustconsole.hubNatsSecret" . }}'
+  # Extra environment for the hub, e.g. CADENCE_HOST_PORT, EVIDENCE_BUCKET_URL: the hub starts without them and the
+  # features behind them stay off.
   extraEnv: []
 
 trust-console-ui:

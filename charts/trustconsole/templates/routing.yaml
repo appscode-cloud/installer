@@ -175,6 +175,18 @@ spec:
       kind: Service
       name: {{ .Release.Name }}-trust-console-ui
       port: 80
+  {{- if .Values.nats.enabled }}
+  # The enrolled clusters' agents dial out to the console's NATS here, over WebSocket (trust-console-api.agents.natsURLs).
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /nats
+    backendRefs:
+    - group: ""
+      kind: Service
+      name: {{ $fn }}-nats
+      port: 8080
+  {{- end }}
 {{- end }}
 {{- if $gw.backendTrafficPolicy }}
 ---
@@ -291,5 +303,14 @@ spec:
             name: {{ .Release.Name }}-trust-console-ui
             port:
               number: 80
+      {{- if .Values.nats.enabled }}
+      - path: /nats
+        pathType: Prefix
+        backend:
+          service:
+            name: {{ $fn }}-nats
+            port:
+              number: 8080
+      {{- end }}
   {{- end }}
 {{- end }}

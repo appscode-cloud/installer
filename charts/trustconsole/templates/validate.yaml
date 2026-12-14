@@ -31,3 +31,12 @@
 {{- if and .Values.trustConsole.host (not $api.publicUrl) }}{{ fail "trustConsole.host is set: set trust-console-api.publicUrl to its URL too" }}{{ end }}
 {{- if and (not .Values.openfga.enabled) (not $api.openfga.apiUrl) }}{{ fail "openfga.enabled is false: set trust-console-api.openfga.apiUrl" }}{{ end }}
 {{- if and (not .Values.valkey.enabled) (not $api.valkey.addr) }}{{ fail "valkey.enabled is false: set trust-console-api.valkey.addr" }}{{ end }}
+{{- /* The hub's NATS values name this chart's NATS objects (values.yaml): they must exist, and agree with its NATS Service. */ -}}
+{{- if $api.enabled }}
+{{- $ours := include "trustconsole.hubNatsSecret" . }}
+{{- $usesOurs := or (eq (tpl (toString $api.nats.credentials.existingSecret) $) $ours) (eq (tpl (toString $api.agents.signingKey.existingSecret) $) $ours) (eq (tpl (toString $api.agents.ca.existingSecret) $) (include "trustconsole.hubAgentCASecret" .)) }}
+{{- if and (not .Values.nats.enabled) $usesOurs }}{{ fail "nats.enabled is false: set trust-console-api.nats and trust-console-api.agents to your own NATS, or empty them" }}{{ end }}
+{{- if and .Values.nats.enabled (eq (tpl (toString $api.nats.credentials.existingSecret) $) $ours) (ne (tpl (toString $api.nats.url) $) (include "trustconsole.natsUrl" .)) }}
+{{ fail (printf "trust-console-api.nats.url must be this chart's NATS, %s (set it when fullnameOverride is set)" (include "trustconsole.natsUrl" .)) }}
+{{- end }}
+{{- end }}

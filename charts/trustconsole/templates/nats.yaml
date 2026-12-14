@@ -3,11 +3,14 @@
 {{- $ns := .Release.Namespace }}
 {{- $credsName := printf "%s-nats-creds" $fn }}
 {{- $serverName := printf "%s-nats-server" $fn }}
+{{- $hubName := ternary (include "trustconsole.hubNatsSecret" .) "" (index .Values "trust-console-api" "enabled") }}
 {{- /*
   NATS runs in operator mode: b3 keeps an account per person and the admin connection it opens at start needs
   an operator, a system account and an admin account. nsc makes them once, in a hook Job that writes two Secrets
-  through the API (the seeds never touch the chart, the values or the logs). Those Secrets are not Helm's, so they
-  stay on uninstall: hack/trustconsole/teardown.sh removes them.
+  through the API (the seeds never touch the chart, the values or the logs). With the Trust Console hub on, the Job
+  also makes the hub's own account (`trust-console`, JetStream on) with a signing key, which the hub signs its
+  agents' credentials with, and a hub user of it, into a third Secret. Those Secrets are not Helm's, so they stay on
+  uninstall: hack/trustconsole/teardown.sh removes them.
 */}}
 apiVersion: v1
 kind: ServiceAccount
@@ -38,8 +41,19 @@ rules:
   verbs: ["create"]
 - apiGroups: [""]
   resources: ["secrets"]
-  resourceNames: [{{ $credsName | quote }}, {{ $serverName | quote }}]
+  resourceNames: [{{ $credsName | quote }}{{ with $hubName }}, {{ . | quote }}{{ end }}]
   verbs: ["get"]
+- apiGroups: [""]
+  resources: ["secrets"]
+  resourceNames: [{{ $serverName | quote }}]
+  verbs: ["get"{{ if $hubName }}, "patch"{{ end }}]
+{{- with $hubName }}
+# A Secret of the hub's account left by a run that made a new operator is replaced: it names the old one.
+- apiGroups: [""]
+  resources: ["secrets"]
+  resourceNames: [{{ . | quote }}]
+  verbs: ["update"]
+{{- end }}
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
@@ -99,15 +113,15 @@ spec:
           SA=/var/run/secrets/kubernetes.io/serviceaccount
           API=https://kubernetes.default.svc/api/v1/namespaces/$NS/secrets
           k() { curl -sS --cacert $SA/ca.crt -H "Authorization: Bearer $(cat $SA/token)" "$@"; }
-          if [ "$(k -o /dev/null -w '%{http_code}' $API/$CREDS)" = 200 ]; then echo "the NATS identities exist: nothing to do"; exit 0; fi
+          have() { [ "$(k -o /dev/null -w '%{http_code}' $API/$1)" = 200 ]; }
+          HAVE_CREDS=0; have $CREDS && HAVE_CREDS=1
+          # HUB is empty when the Trust Console hub is off: no account of its own.
+          HAVE_HUB=1; [ -n "$HUB" ] && { HAVE_HUB=0; have $HUB && HAVE_HUB=1; }
+          if [ $HAVE_CREDS = 1 ] && [ $HAVE_HUB = 1 ]; then echo "the NATS identities exist: nothing to do"; exit 0; fi
 
-          rm -rf /tmp/nsc /tmp/nkeys /tmp/cfg /tmp/data /tmp/out
+          rm -rf /tmp/nsc /tmp/nkeys /tmp/cfg /tmp/data /tmp/out /tmp/in
           export HOME=/tmp NSC_HOME=/tmp/nsc NKEYS_PATH=/tmp/nkeys XDG_CONFIG_HOME=/tmp/cfg XDG_DATA_HOME=/tmp/data
-          nsc add operator --name trustconsole --sys >/dev/null
-          nsc add account --name ADMIN >/dev/null
-          nsc edit account --name ADMIN --js-mem-storage -1 --js-disk-storage -1 --js-streams -1 --js-consumer -1 >/dev/null
-          nsc add user --name admin --account ADMIN >/dev/null
-
+          mkdir -p /tmp/out /tmp/in
           seed() { find /tmp/nkeys/keys/$1 -name "$2.nk" | head -n 1 | xargs cat; }
           # The .creds layout b3 reads (the JWT and the seed of the key that signs), for an operator, an account or a user.
           creds() { # kind(OPERATOR|ACCOUNT|USER) jwt seed
@@ -115,6 +129,78 @@ spec:
             printf -- '************************* IMPORTANT *************************\nNKEY Seed printed below can be used to sign and prove identity.\nNKEYs are sensitive and should be treated as secrets.\n\n'
             printf -- '-----BEGIN %s NKEY SEED-----\n%s\n------END %s NKEY SEED------\n\n*************************************************************\n' "$1" "$3" "$1"
           }
+          b64() { base64 -w0 "$1"; }
+          write() { # POST|PUT name file...: a Secret of the files; prints the HTTP status
+            method=$1 name=$2; shift 2
+            url=$API; [ "$method" = PUT ] && url=$API/$name
+            data=""
+            for f in "$@"; do data="$data\"$(basename $f)\":\"$(b64 $f)\","; done
+            printf '{"apiVersion":"v1","kind":"Secret","metadata":{"name":"%s","labels":{"app.kubernetes.io/part-of":"trustconsole"}},"data":{%s}}' "$name" "${data%,}" |
+              k -o /tmp/resp -w '%{http_code}' -X $method -H 'Content-Type: application/json' -d @- $url
+          }
+          post() { write POST "$@"; }
+
+          SIGN=""
+          if [ $HAVE_CREDS = 0 ]; then
+            nsc add operator --name trustconsole --sys >/dev/null
+            nsc add account --name ADMIN >/dev/null
+            nsc edit account --name ADMIN --js-mem-storage -1 --js-disk-storage -1 --js-streams -1 --js-consumer -1 >/dev/null
+            nsc add user --name admin --account ADMIN >/dev/null
+          else
+            # The operator exists (b3's accounts are signed by it): sign the hub's account with the same key. The
+            # Secret's values go to files only, never to the log.
+            k $API/$CREDS -o /tmp/in/creds.json
+            for f in Operator.creds Operator.jwt sys.creds; do jq -r --arg f $f '.data[$f]' /tmp/in/creds.json | base64 -d > /tmp/in/$f; done
+            rm /tmp/in/creds.json
+            nsc add operator -u /tmp/in/Operator.jwt >/dev/null
+            grep -E '^SO' /tmp/in/Operator.creds > /tmp/in/operator.nk
+            SIGN="-K /tmp/in/operator.nk"
+          fi
+
+          if [ -n "$HUB" ] && { [ $HAVE_HUB = 0 ] || [ $HAVE_CREDS = 0 ]; }; then
+            # The hub's account: JetStream on, a signing key the hub signs its agents' credentials with (it never
+            # holds the account's own key), and the hub's user, signed by that key.
+            nsc add account --name trust-console $SIGN >/dev/null
+            nsc edit account --name trust-console --js-mem-storage -1 --js-disk-storage -1 --js-streams -1 --js-consumer -1 --sk generate $SIGN >/dev/null
+            SK_PUB=$(nsc describe account trust-console --field nats.signing_keys | jq -r '.[0]')
+            nsc add user --name trust-console-hub --account trust-console -K $SK_PUB >/dev/null
+            HUB_PUB=$(nsc describe account trust-console --field sub | tr -d '"')
+            HUB_JWT=$(nsc describe account trust-console --raw)
+            HUBUSER_PUB=$(nsc describe user trust-console-hub --account trust-console --field sub | tr -d '"')
+            HUBUSER_JWT=$(nsc describe user trust-console-hub --account trust-console --raw)
+            creds USER "$HUBUSER_JWT" "$(seed U $HUBUSER_PUB)" > /tmp/out/user.creds
+            seed A $SK_PUB > /tmp/out/signing.nk
+            printf %s "$HUB_PUB" > /tmp/out/account.pub
+            printf %s "$HUB_JWT" > /tmp/out/account.jwt
+          fi
+
+          if [ $HAVE_CREDS = 1 ]; then
+            # NATS runs already: give it the hub's account (the system account's user pushes it to the resolver, which
+            # keeps it on disk), and add it to the configuration's preload too, for a server that starts on an empty
+            # disk. Then the hub's Secret, whose presence a later run finds.
+            i=0
+            until nats --server "$NATS_URL" --creds /tmp/in/sys.creds request '$SYS.REQ.CLAIMS.UPDATE' "$HUB_JWT" --timeout 5s >/tmp/push 2>/tmp/push.log \
+              && jq -e '.data.code == 200' /tmp/push >/dev/null 2>&1; do
+              i=$((i+1)); [ $i -lt 30 ] || { echo "pushing the hub's account to NATS at $NATS_URL failed:"; cat /tmp/push.log /tmp/push; exit 1; }
+              sleep 5
+            done
+            echo "the hub's account $HUB_PUB is on the NATS server"
+            have $SERVER || { echo "$SERVER is missing: this NATS was never configured by this Job"; exit 1; }
+            k $API/$SERVER -o /tmp/in/server.json
+            jq -r '.data["nats.conf"]' /tmp/in/server.json | base64 -d > /tmp/in/nats.conf
+            if ! grep -q "$HUB_PUB" /tmp/in/nats.conf; then
+              awk -v line="  $HUB_PUB: $HUB_JWT" '{ print } /^resolver_preload: \{/ { print line }' /tmp/in/nats.conf > /tmp/out/nats.conf
+              grep -q "$HUB_PUB" /tmp/out/nats.conf || { echo "no resolver_preload in $SERVER's nats.conf"; exit 1; }
+              printf '{"data":{"nats.conf":"%s"}}' "$(b64 /tmp/out/nats.conf)" |
+                k -o /tmp/resp -w '%{http_code}' -X PATCH -H 'Content-Type: application/merge-patch+json' -d @- $API/$SERVER > /tmp/code
+              [ "$(cat /tmp/code)" = 200 ] || { echo "patching $SERVER: HTTP $(cat /tmp/code)"; cat /tmp/resp; exit 1; }
+            fi
+            code=$(post $HUB /tmp/out/user.creds /tmp/out/signing.nk /tmp/out/account.pub /tmp/out/account.jwt)
+            [ "$code" = 201 ] || { echo "creating $HUB: HTTP $code"; cat /tmp/resp; exit 1; }
+            echo "the hub's NATS identity made"
+            exit 0
+          fi
+
           OP_JWT=$(nsc describe operator --raw)
           OP_PUB=$(nsc describe operator --field sub | tr -d '"')
           SYS_JWT=$(nsc describe account SYS --raw)
@@ -125,7 +211,6 @@ spec:
           SYSUSER_PUB=$(nsc describe user sys --account SYS --field sub | tr -d '"')
           USER_JWT=$(nsc describe user admin --account ADMIN --raw)
           SYSUSER_JWT=$(nsc describe user sys --account SYS --raw)
-          mkdir -p /tmp/out
           creds OPERATOR "$OP_JWT" "$(seed O $OP_PUB)" > /tmp/out/Operator.creds
           creds ACCOUNT "$SYS_JWT" "$(seed A $SYS_PUB)" > /tmp/out/SYS.creds
           creds USER "$SYSUSER_JWT" "$(seed U $SYSUSER_PUB)" > /tmp/out/sys.creds
@@ -133,6 +218,9 @@ spec:
           creds USER "$USER_JWT" "$(seed U $USER_PUB)" > /tmp/out/admin.creds
           printf %s "$OP_JWT" > /tmp/out/Operator.jwt
           printf %s "$SYS_JWT" > /tmp/out/SYS.jwt
+          # The hub's account is preloaded with the system account's: the hub connects as soon as NATS is up.
+          PRELOAD_HUB=""
+          [ -n "$HUB" ] && PRELOAD_HUB="  $HUB_PUB: $HUB_JWT"
           cat > /tmp/out/nats.conf <<CONF
           port: 4222
           http: 8222
@@ -155,19 +243,20 @@ spec:
           }
           resolver_preload: {
             $SYS_PUB: $SYS_JWT
+          $PRELOAD_HUB
           }
           CONF
-          b64() { base64 -w0 "$1"; }
-          post() { # name file...
-            name=$1; shift
-            data=""
-            for f in "$@"; do data="$data\"$(basename $f)\":\"$(b64 $f)\","; done
-            printf '{"apiVersion":"v1","kind":"Secret","metadata":{"name":"%s","labels":{"app.kubernetes.io/part-of":"trustconsole"}},"data":{%s}}' "$name" "${data%,}" |
-              k -o /tmp/resp -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d @- $API
-          }
-          # The server's Secret goes second: its presence is what a second run finds, after the credentials are in.
+          # The server's Secret goes last: its presence is what a second run finds, after the credentials are in.
           code=$(post $CREDS /tmp/out/Operator.creds /tmp/out/SYS.creds /tmp/out/sys.creds /tmp/out/ADMIN.creds /tmp/out/admin.creds /tmp/out/Operator.jwt /tmp/out/SYS.jwt)
           [ "$code" = 201 ] || { echo "creating $CREDS: HTTP $code"; cat /tmp/resp; exit 1; }
+          if [ -n "$HUB" ]; then
+            if [ $HAVE_HUB = 1 ]; then
+              code=$(write PUT $HUB /tmp/out/user.creds /tmp/out/signing.nk /tmp/out/account.pub /tmp/out/account.jwt); want=200
+            else
+              code=$(post $HUB /tmp/out/user.creds /tmp/out/signing.nk /tmp/out/account.pub /tmp/out/account.jwt); want=201
+            fi
+            [ "$code" = $want ] || { echo "writing $HUB: HTTP $code"; cat /tmp/resp; exit 1; }
+          fi
           code=$(post $SERVER /tmp/out/nats.conf /tmp/out/Operator.jwt)
           [ "$code" = 201 ] || { echo "creating $SERVER: HTTP $code"; cat /tmp/resp; exit 1; }
           echo "NATS identities made"
@@ -176,6 +265,8 @@ spec:
         - { name: CREDS, value: {{ $credsName | quote }} }
         - { name: SERVER, value: {{ $serverName | quote }} }
         - { name: SERVER_NAME, value: {{ printf "%s-nats" $fn | quote }} }
+        - { name: HUB, value: {{ $hubName | quote }} }
+        - { name: NATS_URL, value: {{ include "trustconsole.natsUrl" . | quote }} }
         securityContext:
           allowPrivilegeEscalation: false
           capabilities:

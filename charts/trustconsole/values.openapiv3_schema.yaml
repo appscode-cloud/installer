@@ -858,6 +858,25 @@ properties:
     type: object
   trust-console-api:
     properties:
+      agents:
+        properties:
+          ca:
+            properties:
+              existingSecret:
+                type: string
+            type: object
+          chart:
+            type: string
+          natsURLs:
+            items:
+              type: string
+            type: array
+          signingKey:
+            properties:
+              existingSecret:
+                type: string
+            type: object
+        type: object
       casdoor:
         properties:
           application:
@@ -964,6 +983,16 @@ properties:
           tag:
             type: string
         type: object
+      nats:
+        properties:
+          credentials:
+            properties:
+              existingSecret:
+                type: string
+            type: object
+          url:
+            type: string
+        type: object
       org:
         type: string
     required:
@@ -987,6 +1016,8 @@ properties:
     type: object
   trustConsole:
     properties:
+      agentCA:
+        type: string
       host:
         type: string
     type: object
