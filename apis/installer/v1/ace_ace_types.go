@@ -128,6 +128,13 @@ type AcePatchConsoleUi struct {
 	Enabled bool `json:"enabled"`
 	// +optional
 	Config PatchConsoleUiConfig `json:"config"`
+	// The keys below are the subchart's own, set by the installer; kept off values.yaml so it round-trips.
+	// +optional
+	RegistryFQDN string `json:"registryFQDN,omitempty"`
+	// +optional
+	Resources core.ResourceRequirements `json:"resources,omitzero"`
+	// +optional
+	NodeSelector map[string]string `json:"nodeSelector,omitempty"`
 }
 
 type AceTrustConsoleApi struct {
@@ -139,15 +146,49 @@ type AceTrustConsoleUi struct {
 	Enabled bool `json:"enabled"`
 	// +optional
 	Config TrustConsoleUiConfig `json:"config"`
+	// The keys below are the subchart's own, set by the installer; kept off values.yaml so it round-trips.
+	// +optional
+	RegistryFQDN string `json:"registryFQDN,omitempty"`
+	// +optional
+	Resources core.ResourceRequirements `json:"resources,omitzero"`
+	// +optional
+	NodeSelector map[string]string `json:"nodeSelector,omitempty"`
 }
 
 type AceCasdoor struct {
 	Enabled  bool               `json:"enabled"`
 	Database AceCasdoorDatabase `json:"database"`
+	// The keys below are the subchart's own, set by the installer; kept off values.yaml so it round-trips.
+	// +optional
+	RegistryFQDN string `json:"registryFQDN,omitempty"`
+	// +optional
+	Resources core.ResourceRequirements `json:"resources,omitzero"`
+	// +optional
+	NodeSelector map[string]string `json:"nodeSelector,omitempty"`
+	// +optional
+	PublicURL string `json:"publicUrl,omitempty"`
+	// +optional
+	AdminPassword string `json:"adminPassword,omitempty"`
+	// +optional
+	Organization CasdoorOrganization `json:"organization,omitzero"`
+	// +optional
+	Applications []CasdoorApplication `json:"applications,omitempty"`
+	// +optional
+	Users []CasdoorUser `json:"users,omitempty"`
 }
 
 type AceCasdoorDatabase struct {
 	Name string `json:"name"`
+	// +optional
+	Host string `json:"host,omitempty"`
+	// +optional
+	Port int `json:"port,omitempty"`
+	// +optional
+	User string `json:"user,omitempty"`
+	// +optional
+	Password string `json:"password,omitempty"`
+	// +optional
+	SSLMode string `json:"sslmode,omitempty"`
 }
 
 type AcePlatformUi struct {

@@ -769,15 +769,124 @@ properties:
     type: object
   casdoor:
     properties:
+      adminPassword:
+        type: string
+      applications:
+        items:
+          properties:
+            clientId:
+              type: string
+            clientSecret:
+              type: string
+            displayName:
+              type: string
+            name:
+              type: string
+            redirectUris:
+              items:
+                type: string
+              type: array
+          required:
+          - clientId
+          - clientSecret
+          - displayName
+          - name
+          - redirectUris
+          type: object
+        type: array
       database:
         properties:
+          host:
+            type: string
           name:
+            type: string
+          password:
+            type: string
+          port:
+            type: integer
+          sslmode:
+            type: string
+          user:
             type: string
         required:
         - name
         type: object
       enabled:
         type: boolean
+      nodeSelector:
+        additionalProperties:
+          type: string
+        type: object
+      organization:
+        properties:
+          displayName:
+            type: string
+          mfaRule:
+            type: string
+          name:
+            type: string
+        required:
+        - displayName
+        - mfaRule
+        - name
+        type: object
+      publicUrl:
+        type: string
+      registryFQDN:
+        type: string
+      resources:
+        properties:
+          claims:
+            items:
+              properties:
+                name:
+                  type: string
+                request:
+                  type: string
+              required:
+              - name
+              type: object
+            type: array
+            x-kubernetes-list-map-keys:
+            - name
+            x-kubernetes-list-type: map
+          limits:
+            additionalProperties:
+              anyOf:
+              - type: integer
+              - type: string
+              pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+              x-kubernetes-int-or-string: true
+            type: object
+          requests:
+            additionalProperties:
+              anyOf:
+              - type: integer
+              - type: string
+              pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+              x-kubernetes-int-or-string: true
+            type: object
+        type: object
+      users:
+        items:
+          properties:
+            displayName:
+              type: string
+            email:
+              type: string
+            name:
+              type: string
+            password:
+              type: string
+            tag:
+              type: string
+          required:
+          - displayName
+          - email
+          - name
+          - password
+          type: object
+        type: array
     required:
     - database
     - enabled
@@ -19988,6 +20097,45 @@ properties:
         type: object
       enabled:
         type: boolean
+      nodeSelector:
+        additionalProperties:
+          type: string
+        type: object
+      registryFQDN:
+        type: string
+      resources:
+        properties:
+          claims:
+            items:
+              properties:
+                name:
+                  type: string
+                request:
+                  type: string
+              required:
+              - name
+              type: object
+            type: array
+            x-kubernetes-list-map-keys:
+            - name
+            x-kubernetes-list-type: map
+          limits:
+            additionalProperties:
+              anyOf:
+              - type: integer
+              - type: string
+              pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+              x-kubernetes-int-or-string: true
+            type: object
+          requests:
+            additionalProperties:
+              anyOf:
+              - type: integer
+              - type: string
+              pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+              x-kubernetes-int-or-string: true
+            type: object
+        type: object
     required:
     - enabled
     type: object
@@ -31688,6 +31836,45 @@ properties:
         type: object
       enabled:
         type: boolean
+      nodeSelector:
+        additionalProperties:
+          type: string
+        type: object
+      registryFQDN:
+        type: string
+      resources:
+        properties:
+          claims:
+            items:
+              properties:
+                name:
+                  type: string
+                request:
+                  type: string
+              required:
+              - name
+              type: object
+            type: array
+            x-kubernetes-list-map-keys:
+            - name
+            x-kubernetes-list-type: map
+          limits:
+            additionalProperties:
+              anyOf:
+              - type: integer
+              - type: string
+              pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+              x-kubernetes-int-or-string: true
+            type: object
+          requests:
+            additionalProperties:
+              anyOf:
+              - type: integer
+              - type: string
+              pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+              x-kubernetes-int-or-string: true
+            type: object
+        type: object
     required:
     - enabled
     type: object
