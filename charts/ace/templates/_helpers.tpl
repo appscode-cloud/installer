@@ -366,11 +366,10 @@ v2_only
 
 {{/*
 "true" or nothing: b3 serves the Trust Console's API at /trust/api on AKP's host (under a trustconsole-enterprise
-license), and the UI is routed there too. With trust-console-api on (development, AKP line only), the standalone hub
-serves it on a host of its own instead (route-trust-console.yaml).
+license), and the UI is routed there too.
 */}}
 {{- define "ace.trustConsoleInB3" -}}
-{{- if and (index .Values "trust-console-ui" "enabled") (index .Values "platform-api" "enabled") (not (index .Values "trust-console-api" "enabled")) }}true{{ end -}}
+{{- if and (index .Values "trust-console-ui" "enabled") (index .Values "platform-api" "enabled") }}true{{ end -}}
 {{- end }}
 
 {{/*
@@ -382,11 +381,6 @@ standalone hub serves the API behind the UI's nginx instead.
 {{- if and (index .Values "patch-console-ui" "enabled") (index .Values "platform-api" "enabled") (not (index .Values "patch-console-api" "enabled")) }}true{{ end -}}
 {{- end }}
 
-{{/* trust.<global.platform.host>: the Trust Console's hub shares AKP's /api prefix, so it has a host of its own. */}}
-{{- define "ace.trustConsoleHost" -}}
-{{- printf "trust.%s" .Values.global.platform.host -}}
-{{- end }}
-
 {{- define "ace.consoleHost" -}}
 {{- default .Values.global.platform.host .Values.global.platform.consoleHost -}}
 {{- end }}
@@ -395,23 +389,14 @@ standalone hub serves the API behind the UI's nginx instead.
 {{- printf "casdoor.%s" .Values.global.platform.host -}}
 {{- end }}
 
-{{/* Gateway listener ports of Casdoor and the Trust Console when global.platform.hostType is ip. */}}
+{{/* Gateway listener port of Casdoor when global.platform.hostType is ip. */}}
 {{- define "ace.casdoorPort" -}}8443{{- end }}
-{{- define "ace.trustConsolePort" -}}9443{{- end }}
 
 {{- define "ace.casdoorPublicUrl" -}}
 {{- if eq .Values.global.platform.hostType "ip" -}}
 {{- printf "https://%s:%s" .Values.global.platform.host (include "ace.casdoorPort" .) -}}
 {{- else -}}
 {{- printf "https://%s" (include "ace.casdoorHost" .) -}}
-{{- end -}}
-{{- end }}
-
-{{- define "ace.trustConsolePublicUrl" -}}
-{{- if eq .Values.global.platform.hostType "ip" -}}
-{{- printf "https://%s:%s" .Values.global.platform.host (include "ace.trustConsolePort" .) -}}
-{{- else -}}
-{{- printf "https://%s" (include "ace.trustConsoleHost" .) -}}
 {{- end -}}
 {{- end }}
 

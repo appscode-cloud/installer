@@ -82,7 +82,7 @@ func (p ProductLine) NeedsCasdoor(requested AkpMode) bool {
 // casdoor on AKP depends on the mode: see NeedsCasdoor. ace enforces the same sets in templates/validate.yaml.
 func (p ProductLine) Components() (need, refuse []string) {
 	web := []string{"platform-api", "platform-ui", "cluster-ui"}
-	trust := []string{"trust-console-api", "trust-console-ui"}
+	trust := []string{"trust-console-ui"}
 	patch := []string{"patch-console-api", "patch-console-ui"}
 	join := func(lists ...[]string) []string {
 		var out []string
@@ -93,12 +93,11 @@ func (p ProductLine) Components() (need, refuse []string) {
 	}
 	switch p {
 	case ProductLineTrustConsole:
-		// b3 serves the console: trust-console-api is the standalone hub, for development on the AKP line only.
-		return join([]string{"casdoor", "trust-console-ui"}, web), join([]string{"kubedb-ui", "trust-console-api"}, patch)
+		return join([]string{"casdoor", "trust-console-ui"}, web), join([]string{"kubedb-ui"}, patch)
 	case ProductLineKubePatch:
 		return join([]string{"casdoor", "patch-console-ui"}, web), join([]string{"kubedb-ui", "patch-console-api"}, trust)
 	case ProductLineAKPPlus:
-		return join([]string{"casdoor", "trust-console-ui", "patch-console-ui"}, web), []string{"trust-console-api", "patch-console-api"}
+		return join([]string{"casdoor", "trust-console-ui", "patch-console-ui"}, web), []string{"patch-console-api"}
 	default:
 		return nil, nil
 	}
@@ -355,174 +354,6 @@ type PatchConsoleUiList struct {
 	metav1.ListMeta `json:"metadata,omitempty"`
 	// Items is a list of PatchConsoleUi CRD objects
 	Items []PatchConsoleUi `json:"items,omitempty"`
-}
-
-const (
-	ResourceKindTrustConsoleApi = "TrustConsoleApi"
-	ResourceTrustConsoleApi     = "trustconsoleapi"
-	ResourceTrustConsoleApis    = "trustconsoleapis"
-)
-
-// TrustConsoleApi defines the schema for Trust Console API Installer.
-
-// +genclient
-// +genclient:skipVerbs=updateStatus
-// +k8s:openapi-gen=true
-// +k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object
-
-// +kubebuilder:object:root=true
-// +kubebuilder:resource:path=trustconsoleapis,singular=trustconsoleapi,categories={kubeops,appscode}
-type TrustConsoleApi struct {
-	metav1.TypeMeta   `json:",inline,omitempty"`
-	metav1.ObjectMeta `json:"metadata,omitempty"`
-	Spec              TrustConsoleApiSpec `json:"spec,omitempty"`
-}
-
-// TrustConsoleApiSpec is the schema for TrustConsoleApi values file
-type TrustConsoleApiSpec struct {
-	Global       ConsoleGlobal `json:"global"`
-	ReplicaCount int           `json:"replicaCount"`
-	// +optional
-	RegistryFQDN string       `json:"registryFQDN"`
-	Image        ConsoleImage `json:"image"`
-	// +optional
-	ImagePullSecrets []string `json:"imagePullSecrets"`
-	// +optional
-	NameOverride string `json:"nameOverride"`
-	// +optional
-	FullnameOverride string               `json:"fullnameOverride"`
-	ServiceAccount   LocalObjectReference `json:"serviceAccount"`
-	// +optional
-	PodAnnotations map[string]string `json:"podAnnotations"`
-	// +optional
-	PodSecurityContext *core.PodSecurityContext `json:"podSecurityContext"`
-	// +optional
-	SecurityContext *core.SecurityContext `json:"securityContext"`
-	Service         ConsoleService        `json:"service"`
-	// +optional
-	Resources core.ResourceRequirements `json:"resources"`
-	// +optional
-	NodeSelector map[string]string `json:"nodeSelector"`
-	// +optional
-	Tolerations []core.Toleration `json:"tolerations"`
-	// +optional
-	Affinity *core.Affinity `json:"affinity"`
-	Org      string         `json:"org"`
-	// +optional
-	PublicURL string                 `json:"publicUrl"`
-	Database  ConsoleDatabase        `json:"database"`
-	Casdoor   TrustConsoleApiCasdoor `json:"casdoor"`
-	AppPrefix string                 `json:"appPrefix"`
-	Openfga   TrustConsoleApiOpenfga `json:"openfga"`
-	Valkey    TrustConsoleApiValkey  `json:"valkey"`
-	// +optional
-	NATS TrustConsoleApiNATS `json:"nats"`
-	// +optional
-	Agents TrustConsoleApiAgents `json:"agents"`
-	// +optional
-	Evidence TrustConsoleApiEvidence `json:"evidence"`
-	// +optional
-	ExtraEnv []core.EnvVar `json:"extraEnv"`
-}
-
-// TrustConsoleApiNATS is the hub's NATS. An empty URL is no NATS. The strings are rendered with tpl.
-type TrustConsoleApiNATS struct {
-	// +optional
-	URL string `json:"url"`
-	// User credentials for a NATS in operator mode: a Secret holding the user's .creds file.
-	// +optional
-	Credentials ConsoleExistingSecretKey `json:"credentials"`
-	// The CA of a NATS that serves TLS with a private CA's certificate.
-	// +optional
-	CA ConsoleExistingSecretKey `json:"ca"`
-}
-
-// ConsoleExistingSecretKey names a key of an existing Secret; an empty ExistingSecret is none.
-type ConsoleExistingSecretKey struct {
-	// +optional
-	ExistingSecret string `json:"existingSecret"`
-	// +optional
-	Key string `json:"key"`
-}
-
-// TrustConsoleApiAgents is how the enrolled clusters' agents reach the hub, and how the hub signs their credentials.
-type TrustConsoleApiAgents struct {
-	// The hub's NATS as the enrolled clusters reach it: wss:// addresses only. Empty: no cluster can be enrolled.
-	// +optional
-	NatsURLs []string `json:"natsURLs"`
-	// The CA the agents trust for NatsURLs: the CA of the gateway's HTTPS certificate.
-	// +optional
-	CA ConsoleExistingSecretKey `json:"ca"`
-	// +optional
-	Namespace string `json:"namespace"`
-	// +optional
-	Chart string `json:"chart"`
-	// +optional
-	HomeCluster string `json:"homeCluster"`
-	// The public key of the NATS account the hub's credential is a user of. Empty: read from SigningKey's Secret.
-	// +optional
-	Account string `json:"account"`
-	// +optional
-	SigningKey TrustConsoleApiSigningKey `json:"signingKey"`
-}
-
-// TrustConsoleApiSigningKey is a Secret holding a signing key seed of the hub's NATS account, and its public key.
-type TrustConsoleApiSigningKey struct {
-	// +optional
-	ExistingSecret string `json:"existingSecret"`
-	// +optional
-	Key string `json:"key"`
-	// +optional
-	AccountKey string `json:"accountKey"`
-}
-
-type TrustConsoleApiEvidence struct {
-	// +optional
-	SigningKey TrustConsoleApiEvidenceSigningKey `json:"signingKey"`
-}
-
-type TrustConsoleApiEvidenceSigningKey struct {
-	// +optional
-	Vault TrustConsoleApiEvidenceVault `json:"vault"`
-}
-
-// TrustConsoleApiEvidenceVault is the Vault the hub reads the evidence signing key from, through its AppBinding.
-type TrustConsoleApiEvidenceVault struct {
-	// <namespace>/<name> of the VaultServer's AppBinding. Empty: no Vault.
-	// +optional
-	AppBinding string `json:"appBinding"`
-	// +optional
-	Role string `json:"role"`
-	// +optional
-	Path string `json:"path"`
-	// +optional
-	Namespace string `json:"namespace"`
-}
-
-type TrustConsoleApiCasdoor struct {
-	ConsoleCasdoor  `json:",inline"`
-	CsrfKey         ConsoleSecretKey `json:"csrfKey"`
-	BootstrapAdmins string           `json:"bootstrapAdmins"`
-}
-
-type TrustConsoleApiOpenfga struct {
-	// +optional
-	APIURL string `json:"apiUrl"`
-}
-
-type TrustConsoleApiValkey struct {
-	// +optional
-	Addr string `json:"addr"`
-}
-
-// +k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object
-
-// TrustConsoleApiList is a list of TrustConsoleApis
-type TrustConsoleApiList struct {
-	metav1.TypeMeta `json:",inline"`
-	metav1.ListMeta `json:"metadata,omitempty"`
-	// Items is a list of TrustConsoleApi CRD objects
-	Items []TrustConsoleApi `json:"items,omitempty"`
 }
 
 const (

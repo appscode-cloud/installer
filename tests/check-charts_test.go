@@ -41,6 +41,7 @@ func Test_CheckImageArchitectures(t *testing.T) {
 		[]string{
 			"ghcr.io/voyagermesh/envoy:v1.38.8-ac",
 			"docker.io/ubercadence/web:v4.0.11",
+			"ghcr.io/appscode/casdoor:*",
 		},
 		[]string{
 			"ghcr.io/appscode-charts/opskubedbcom-igniteopsrequest-editor:v0.18.0",

@@ -66,7 +66,6 @@ type AceSpec struct {
 	PlatformApi       AcePlatformApi       `json:"platform-api"`
 	PatchConsoleApi   AcePatchConsoleApi   `json:"patch-console-api"`
 	PatchConsoleUi    AcePatchConsoleUi    `json:"patch-console-ui"`
-	TrustConsoleApi   AceTrustConsoleApi   `json:"trust-console-api"`
 	TrustConsoleUi    AceTrustConsoleUi    `json:"trust-console-ui"`
 	Casdoor           AceCasdoor           `json:"casdoor"`
 	IngressNginx      AceIngressNginx      `json:"ingress-nginx"`
@@ -135,11 +134,6 @@ type AcePatchConsoleUi struct {
 	Resources core.ResourceRequirements `json:"resources,omitzero"`
 	// +optional
 	NodeSelector map[string]string `json:"nodeSelector,omitempty"`
-}
-
-type AceTrustConsoleApi struct {
-	Enabled              bool `json:"enabled"`
-	*TrustConsoleApiSpec `json:",inline,omitempty"`
 }
 
 type AceTrustConsoleUi struct {

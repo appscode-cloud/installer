@@ -74,7 +74,6 @@ type AceOptionsSpec struct {
 	PlatformApi          AceOptionsComponentSpec         `json:"platform-api"`
 	PatchConsoleApi      AceOptionsComponentSpec         `json:"patch-console-api"`
 	PatchConsoleUi       AceOptionsComponentSpec         `json:"patch-console-ui"`
-	TrustConsoleApi      AceOptionsComponentSpec         `json:"trust-console-api"`
 	TrustConsoleUi       AceOptionsComponentSpec         `json:"trust-console-ui"`
 	Casdoor              AceOptionsComponentSpec         `json:"casdoor"`
 	Ingress              AceOptionsIngressNginx          `json:"ingress"`

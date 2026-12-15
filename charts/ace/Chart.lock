@@ -14,9 +14,6 @@ dependencies:
 - name: patch-console-ui
   repository: file://../patch-console-ui
   version: v2026.11.15
-- name: trust-console-api
-  repository: file://../trust-console-api
-  version: v2026.11.15
 - name: trust-console-ui
   repository: file://../trust-console-ui
   version: v2026.11.15
@@ -65,5 +62,5 @@ dependencies:
 - name: redis-alerts
   repository: oci://ghcr.io/appscode-charts
   version: v2026.7.14
-digest: sha256:6e38d3e2e08b5546f23a534914584a2562b1745e3d77ef3300aaf96b0df36cf7
-generated: "2026-11-26T10:19:59.230442+06:00"
+digest: sha256:905574a71a6265d6a95ab4196ff094a336857d436765375e33dd6f5e467638ca
+generated: "2026-12-15T13:12:00.98084499Z"

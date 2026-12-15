@@ -89,8 +89,6 @@ func addKnownTypes(scheme *runtime.Scheme) error {
 		&PatchConsoleApiList{},
 		&PatchConsoleUi{},
 		&PatchConsoleUiList{},
-		&TrustConsoleApi{},
-		&TrustConsoleApiList{},
 		&TrustConsoleUi{},
 		&TrustConsoleUiList{},
 		&ClusterUi{},
@@ -167,8 +165,6 @@ func addKnownTypes(scheme *runtime.Scheme) error {
 		&ServiceVaultList{},
 		&ServiceBackend{},
 		&ServiceBackendList{},
-		&Trustconsole{},
-		&TrustconsoleList{},
 		&Website{},
 		&WebsiteList{},
 	)

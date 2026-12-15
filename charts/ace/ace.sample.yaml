@@ -14,6 +14,9 @@ kubedb-ui:
 
 platform-api:
   enabled: true
+  trustConsole:
+    database:
+      create: true
 
 grafana:
   enabled: true
@@ -112,18 +115,9 @@ patch-console-ui:
     signInURL: ""
     signOutURL: ""
 
-trust-console-api:
-  enabled: true
-  casdoor:
-    organization: sample
-  database:
-    secretName: sample
-
 trust-console-ui:
   enabled: true
-  # The standalone hub (trust-console-api) serves the API: the image's defaults.
-  config:
-    apiBase: ""
-    csrfCookie: ""
-    csrfHeader: ""
-    identity: ""
+
+settings:
+  trustConsole:
+    org: sample

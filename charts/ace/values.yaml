@@ -32,8 +32,8 @@ platform-api:
   enabled: false
 
 # The consoles. Their APIs are b3's: the Trust Console's (settings.trustConsole) under a trustconsole-enterprise license,
-# the Patch Console's (settings.patchConsole) under a kubepatch-enterprise license. trust-console-api and
-# patch-console-api are the consoles' standalone hubs, for development on the AKP line only. Each hub uses b3's database
+# the Patch Console's (settings.patchConsole) under a kubepatch-enterprise license. patch-console-api
+# is the Patch Console's standalone hub, for development on the AKP line only. The hub uses b3's database
 # (settings.db): this chart makes the Secret with its URL unless `database.secretName` is set. The credentials Secret
 # (`global.credentials.secretName`) is made outside this chart.
 patch-console-api:
@@ -50,12 +50,9 @@ patch-console-ui:
     signInURL: ""
     signOutURL: ""
 
-trust-console-api:
-  enabled: false
-
 trust-console-ui:
   enabled: false
-  # As b3 serves the API, on AKP's host with AKP's sign-in. Set them empty to run the standalone hub.
+  # As b3 serves the API, on AKP's host with AKP's sign-in.
   config:
     apiBase: /trust/api
     csrfCookie: _csrf
@@ -522,7 +519,7 @@ settings:
     apiURL: ""
     preSharedKey: ""
 
-  # b3's [trust_console]: the Trust Console that b3 serves at /trust/api (trust-console-ui on, trust-console-api off),
+  # b3's [trust_console]: the Trust Console that b3 serves at /trust/api (trust-console-ui and platform-api on),
   # under a license with the trustconsole-enterprise feature.
   trustConsole:
     # The organization whose members use the console; its owners administer it. Empty: setupJob.config.admin.orgname.
