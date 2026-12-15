@@ -258,11 +258,11 @@ akpBootstrap:
 # ---- sub-charts ----
 # The hub. It reads `global.platform.host`, `global.platform.httpsPort` and `global.credentials.secretName`; the
 # Casdoor settings must agree with `casdoor.*` above (the chart refuses a mismatch). Its database Secret is made
-# here: `<release>-patch-console-api-database`. The image is `ghcr.io/appscode/patch-console`, tag `dev` until released.
+# here: `<release>-patch-console-api-database`. The image is `ghcr.io/appscode/patch-console`, tag `v2026.11.15`.
 patch-console-api:
   enabled: true
   image:
-    tag: dev
+    tag: v2026.11.15
   casdoor:
     organization: kubepatch
     application: patch-console
@@ -280,7 +280,7 @@ patch-console-api:
 patch-console-ui:
   enabled: true
   image:
-    tag: dev
+    tag: v2026.11.15
   # Links to cluster-ui, served at /console of the same host.
   clusterUi:
     enabled: true

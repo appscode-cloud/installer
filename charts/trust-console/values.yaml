@@ -13,10 +13,10 @@ image:
   # own command/args, never by which image it runs.
   trustConsole:
     repository: trust-console
-    tag: dev
+    tag: v2026.11.15
   ui:
     repository: trust-console-ui
-    tag: dev
+    tag: v2026.11.15
 
 hub:
   replicaCount: 1

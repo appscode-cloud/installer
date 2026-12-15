@@ -7,7 +7,7 @@
 image:
   registry: ghcr.io
   repository: appscode/trust-console
-  tag: dev
+  tag: v2026.11.15
   pullPolicy: IfNotPresent
 
 imagePullSecrets: []
