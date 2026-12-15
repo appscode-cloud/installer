@@ -2430,6 +2430,7 @@ properties:
           token:
             type: string
         required:
+        - consoleHost
         - deploymentType
         - host
         - hostType
