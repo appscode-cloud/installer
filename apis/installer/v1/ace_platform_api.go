@@ -58,10 +58,10 @@ type PlatformApiSpec struct {
 	// +optional
 	License string `json:"license"`
 	//+optional
-	RegistryFQDN string         `json:"registryFQDN"`
-	Image        ImageReference `json:"image"`
-	GeoIPDB      ImageReference `json:"geoipdb"`
-	Gotenberg    ImageReference `json:"gotenberg"`
+	RegistryFQDN string               `json:"registryFQDN"`
+	Image        ImageReference       `json:"image"`
+	GeoIPDB      ImageReference       `json:"geoipdb"`
+	Gotenberg    PlatformApiGotenberg `json:"gotenberg"`
 	//+optional
 	ImagePullSecrets []string `json:"imagePullSecrets"`
 	//+optional
@@ -133,6 +133,16 @@ type AceAPISettings struct {
 type AceAPISettingsSecretName struct {
 	AceSettingsSecretName         `json:",inline,omitempty"`
 	GcpMarketplaceReportingSecret string `json:"gcpMarketplaceReportingSecret"`
+}
+
+// PlatformApiGotenberg is the HTML to PDF converter that runs beside platform-api, in its pod.
+type PlatformApiGotenberg struct {
+	ImageReference `json:",inline"`
+	// A digest ("sha256:...") pins the image; it wins over the tag.
+	// +optional
+	Digest string `json:"digest"`
+	// +optional
+	SecurityContext *core.SecurityContext `json:"securityContext"`
 }
 
 // PlatformApiIam is read when global.akp.mode is v2_only.
