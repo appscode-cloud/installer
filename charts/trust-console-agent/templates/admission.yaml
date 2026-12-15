@@ -1,0 +1,74 @@
+{{- if .Values.admission.enabled }}
+# License Compliance's admission webhook, answered by every agent pod from the licence facts the console last sent.
+{{- if not .Values.admission.tlsIssuer }}
+# No issuer named: the serving certificate signs itself, and cert-manager puts it in the webhook configuration as the
+# CA the API server trusts. Nothing else trusts it, and nothing else needs to.
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: {{ include "agent.name" . }}-admission-selfsigned
+  namespace: {{ .Release.Namespace }}
+  labels: {{- include "agent.labels" . | nindent 4 }}
+spec:
+  selfSigned: {}
+---
+{{- end }}
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: {{ include "agent.name" . }}-admission-tls
+  namespace: {{ .Release.Namespace }}
+  labels: {{- include "agent.labels" . | nindent 4 }}
+spec:
+  secretName: {{ include "agent.name" . }}-admission-tls
+  dnsNames:
+    - {{ include "agent.name" . }}-admission.{{ .Release.Namespace }}.svc
+    - {{ include "agent.name" . }}-admission.{{ .Release.Namespace }}.svc.cluster.local
+  issuerRef:
+    name: {{ .Values.admission.tlsIssuer | default (printf "%s-admission-selfsigned" (include "agent.name" .)) }}
+    kind: Issuer
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "agent.name" . }}-admission
+  namespace: {{ .Release.Namespace }}
+  labels: {{- include "agent.labels" . | nindent 4 }}
+spec:
+  selector: {{- include "agent.selector" . | nindent 4 }}
+  ports:
+    - name: admission
+      port: 443
+      targetPort: admission
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingWebhookConfiguration
+metadata:
+  name: {{ include "agent.name" . }}-{{ .Release.Namespace }}-license
+  labels: {{- include "agent.labels" . | nindent 4 }}
+  annotations:
+    cert-manager.io/inject-ca-from: {{ .Release.Namespace }}/{{ include "agent.name" . }}-admission-tls
+webhooks:
+  - name: license-compliance.agent.trustconsole.io
+    admissionReviewVersions: ["v1"]
+    sideEffects: None
+    timeoutSeconds: 5
+    failurePolicy: {{ .Values.admission.failurePolicy }}
+    clientConfig:
+      service:
+        name: {{ include "agent.name" . }}-admission
+        namespace: {{ .Release.Namespace }}
+        path: /webhooks/license-compliance
+    rules:
+      - apiGroups: ["kubedb.com"]
+        apiVersions: ["v1", "v1alpha2"]
+        operations: ["CREATE"]
+        resources:
+          {{- $plural := dict "MySQL" "mysqls" "RabbitMQ" "rabbitmqs" "Oracle" "oracles" "MSSQLServer" "mssqlservers" "DB2" "db2s" "HanaDB" "hanadbs" "Qdrant" "qdrants" "Singlestore" "singlestores" "Hazelcast" "hazelcasts" "Neo4j" "neo4js" "MongoDB" "mongodbs" "Elasticsearch" "elasticsearches" "Aerospike" "aerospikes" }}
+          {{- range .Values.admission.engines }}
+          {{- if not (hasKey $plural .) }}
+          {{- fail (printf "admission.engines: %q has no known CRD plural; add one before listing it" .) }}
+          {{- end }}
+          - {{ get $plural . }}
+          {{- end }}
+{{- end }}

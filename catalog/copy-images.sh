@@ -38,6 +38,7 @@ CMD="./crane"
 $CMD cp --allow-nondistributable-artifacts --insecure bitnami/kubectl:1.28.5 $IMAGE_REGISTRY/bitnami/kubectl:1.28.5
 $CMD cp --allow-nondistributable-artifacts --insecure busybox:1.35 $IMAGE_REGISTRY/busybox:1.35
 $CMD cp --allow-nondistributable-artifacts --insecure curlimages/curl:7.83.1 $IMAGE_REGISTRY/curlimages/curl:7.83.1
+$CMD cp --allow-nondistributable-artifacts --insecure docker.io/aquasec/trivy-operator:0.36.1 $IMAGE_REGISTRY/aquasec/trivy-operator:0.36.1
 $CMD cp --allow-nondistributable-artifacts --insecure docker.io/bitnami/sealed-secrets-controller:0.25.0 $IMAGE_REGISTRY/bitnami/sealed-secrets-controller:0.25.0
 $CMD cp --allow-nondistributable-artifacts --insecure docker.io/falcosecurity/falco-no-driver:0.37.0 $IMAGE_REGISTRY/falcosecurity/falco-no-driver:0.37.0
 $CMD cp --allow-nondistributable-artifacts --insecure docker.io/falcosecurity/falcoctl:0.7.1 $IMAGE_REGISTRY/falcosecurity/falcoctl:0.7.1
@@ -256,7 +257,7 @@ $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/op
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/opskubedbcom-zookeeperopsrequest-editor:v0.40.0 $IMAGE_REGISTRY/appscode-charts/opskubedbcom-zookeeperopsrequest-editor:v0.40.0
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/otel-nats:v2026.9.22 $IMAGE_REGISTRY/appscode-charts/otel-nats:v2026.9.22
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/panopticon:v2026.9.18 $IMAGE_REGISTRY/appscode-charts/panopticon:v2026.9.18
-$CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/patch-console-agent:0.1.0 $IMAGE_REGISTRY/appscode-charts/patch-console-agent:0.1.0
+$CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/patch-console-agent:v2026.11.15 $IMAGE_REGISTRY/appscode-charts/patch-console-agent:v2026.11.15
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/prepare-cluster:v2023.12.21 $IMAGE_REGISTRY/appscode-charts/prepare-cluster:v2023.12.21
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/prom-label-proxy:v2026.9.22 $IMAGE_REGISTRY/appscode-charts/prom-label-proxy:v2026.9.22
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/prometheus-adapter:4.9.0 $IMAGE_REGISTRY/appscode-charts/prometheus-adapter:4.9.0
@@ -288,7 +289,7 @@ $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/te
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/thanos-operator:v2026.6.2 $IMAGE_REGISTRY/appscode-charts/thanos-operator:v2026.6.2
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/topolvm:15.0.0 $IMAGE_REGISTRY/appscode-charts/topolvm:15.0.0
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/trivy-operator:0.38.1 $IMAGE_REGISTRY/appscode-charts/trivy-operator:0.38.1
-$CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/trust-console-agent:0.1.0 $IMAGE_REGISTRY/appscode-charts/trust-console-agent:0.1.0
+$CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/trust-console-agent:v2026.11.15 $IMAGE_REGISTRY/appscode-charts/trust-console-agent:v2026.11.15
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/uibytebuildersdev-component-alert:v0.12.0 $IMAGE_REGISTRY/appscode-charts/uibytebuildersdev-component-alert:v0.12.0
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/uibytebuildersdev-component-backup-option:v0.12.0 $IMAGE_REGISTRY/appscode-charts/uibytebuildersdev-component-backup-option:v0.12.0
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/uibytebuildersdev-component-backupconfiguration:v0.12.0 $IMAGE_REGISTRY/appscode-charts/uibytebuildersdev-component-backupconfiguration:v0.12.0

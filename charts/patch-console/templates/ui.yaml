@@ -1,0 +1,98 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "patch-console.fullname" . }}-ui
+  labels:
+    {{- include "patch-console.labels" . | nindent 4 }}
+    app.kubernetes.io/component: ui
+spec:
+  replicas: {{ .Values.ui.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "patch-console.selectorLabels" (dict "component" "ui" "Release" .Release "Chart" .Chart) | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "patch-console.selectorLabels" (dict "component" "ui" "Release" .Release "Chart" .Chart) | nindent 8 }}
+    spec:
+      serviceAccountName: {{ include "patch-console.fullname" . }}
+      {{- include "patch-console.imagePullSecrets" . | nindent 6 }}
+      automountServiceAccountToken: false
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: ui
+          image: {{ include "patch-console.image" (dict "root" . "image" .Values.image.ui) }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+          env:
+            # The nginx template proxies apiPrefix to the hub, with its scheme, and strips the prefix.
+            - name: API_PREFIX
+              value: {{ include "patch-console.apiPrefix" . | quote }}
+            - name: HUB_UPSTREAM
+              value: {{ default (printf "%s://%s-hub:%v" (ternary "https" "http" (ne .Values.hub.tls.secretName "")) (include "patch-console.fullname" .) .Values.hub.service.port) .Values.ui.hubUpstream | quote }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.ui.service.targetPort }}
+          # nginx writes its generated config, pid and caches at start.
+          volumeMounts:
+            - name: nginx-conf
+              mountPath: /etc/nginx/conf.d
+            - name: nginx-cache
+              mountPath: /var/cache/nginx
+            - name: nginx-run
+              mountPath: /var/run
+            - name: tmp
+              mountPath: /tmp
+            - name: console-config
+              mountPath: /usr/share/nginx/html/patch/config.js
+              subPath: config.js
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          resources:
+            {{- toYaml .Values.ui.resources | nindent 12 }}
+      volumes:
+        - name: nginx-conf
+          emptyDir: {}
+        - name: nginx-cache
+          emptyDir: {}
+        - name: nginx-run
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
+        - name: console-config
+          configMap:
+            name: {{ include "patch-console.fullname" . }}-ui-config
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "patch-console.fullname" . }}-ui-config
+  labels:
+    {{- include "patch-console.labels" . | nindent 4 }}
+data:
+  config.js: |
+    window.__PATCH_CONSOLE__ = {{ toJson (merge (dict "apiPrefix" (include "patch-console.apiPrefix" .)) .Values.ui.config) }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "patch-console.fullname" . }}-ui
+  labels:
+    {{- include "patch-console.labels" . | nindent 4 }}
+    app.kubernetes.io/component: ui
+spec:
+  type: {{ .Values.ui.service.type }}
+  ports:
+    - port: {{ .Values.ui.service.port }}
+      targetPort: http
+      name: http
+      {{- if and (eq .Values.ui.service.type "NodePort") .Values.ui.service.nodePort }}
+      nodePort: {{ .Values.ui.service.nodePort }}
+      {{- end }}
+  selector:
+    {{- include "patch-console.selectorLabels" (dict "component" "ui" "Release" .Release "Chart" .Chart) | nindent 4 }}

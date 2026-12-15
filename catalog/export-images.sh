@@ -35,6 +35,7 @@ CMD="./images/crane"
 $CMD pull --allow-nondistributable-artifacts --insecure bitnami/kubectl:1.28.5 images/bitnami-kubectl-1.28.5.tar
 $CMD pull --allow-nondistributable-artifacts --insecure busybox:1.35 images/library-busybox-1.35.tar
 $CMD pull --allow-nondistributable-artifacts --insecure curlimages/curl:7.83.1 images/curlimages-curl-7.83.1.tar
+$CMD pull --allow-nondistributable-artifacts --insecure docker.io/aquasec/trivy-operator:0.36.1 images/aquasec-trivy-operator-0.36.1.tar
 $CMD pull --allow-nondistributable-artifacts --insecure docker.io/bitnami/sealed-secrets-controller:0.25.0 images/bitnami-sealed-secrets-controller-0.25.0.tar
 $CMD pull --allow-nondistributable-artifacts --insecure docker.io/falcosecurity/falco-no-driver:0.37.0 images/falcosecurity-falco-no-driver-0.37.0.tar
 $CMD pull --allow-nondistributable-artifacts --insecure docker.io/falcosecurity/falcoctl:0.7.1 images/falcosecurity-falcoctl-0.7.1.tar
@@ -253,7 +254,7 @@ $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/opskubedbcom-zookeeperopsrequest-editor:v0.40.0 images/appscode-charts-opskubedbcom-zookeeperopsrequest-editor-v0.40.0.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/otel-nats:v2026.9.22 images/appscode-charts-otel-nats-v2026.9.22.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/panopticon:v2026.9.18 images/appscode-charts-panopticon-v2026.9.18.tar
-$CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/patch-console-agent:0.1.0 images/appscode-charts-patch-console-agent-0.1.0.tar
+$CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/patch-console-agent:v2026.11.15 images/appscode-charts-patch-console-agent-v2026.11.15.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/prepare-cluster:v2023.12.21 images/appscode-charts-prepare-cluster-v2023.12.21.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/prom-label-proxy:v2026.9.22 images/appscode-charts-prom-label-proxy-v2026.9.22.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/prometheus-adapter:4.9.0 images/appscode-charts-prometheus-adapter-4.9.0.tar
@@ -285,7 +286,7 @@ $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/thanos-operator:v2026.6.2 images/appscode-charts-thanos-operator-v2026.6.2.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/topolvm:15.0.0 images/appscode-charts-topolvm-15.0.0.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/trivy-operator:0.38.1 images/appscode-charts-trivy-operator-0.38.1.tar
-$CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/trust-console-agent:0.1.0 images/appscode-charts-trust-console-agent-0.1.0.tar
+$CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/trust-console-agent:v2026.11.15 images/appscode-charts-trust-console-agent-v2026.11.15.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/uibytebuildersdev-component-alert:v0.12.0 images/appscode-charts-uibytebuildersdev-component-alert-v0.12.0.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/uibytebuildersdev-component-backup-option:v0.12.0 images/appscode-charts-uibytebuildersdev-component-backup-option-v0.12.0.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/uibytebuildersdev-component-backupconfiguration:v0.12.0 images/appscode-charts-uibytebuildersdev-component-backupconfiguration-v0.12.0.tar

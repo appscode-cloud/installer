@@ -1,0 +1,229 @@
+# Patch Console agent. One per workload cluster, read-only. Production
+# installs set `production: true` and take the token from an existing Secret;
+# values.schema.json enforces it.
+production: false
+
+nameOverride: ""
+fullnameOverride: ""
+global: {}
+
+# Secrets (names, in the agent's namespace) holding registry credentials. Either [{name: regcred}] or [regcred].
+imagePullSecrets: []
+
+image:
+  registry: ghcr.io
+  pullPolicy: IfNotPresent
+  # The same image as the hub; the role is chosen by args (agent).
+  repository: appscode/patch-console
+  tag: v2026.11.15
+  # A digest (sha256:<64 hex>) wins over the tag and is required when production is true (FR-SEC-01).
+  digest: ""
+
+# How reports reach the hub. Set hubUrl for HTTPS, or nats.url (with clusterId)
+# for NATS JetStream; NATS wins when both are set.
+# hubUrl is the console's API address, e.g. https://patch.example.com/patch/api (the console's apiPrefix, never a bare /api).
+hubUrl: ""
+# The console's id of this cluster, shown on the agent enrolment screen. The
+# NATS subject names it; HTTPS does not need it. With enrollment it is sent to
+# the hub, which refuses an enrollment token that belongs to another cluster.
+clusterId: ""
+# The cluster's id in the registry that owns its identity (AKP's cluster id).
+# Informational: it is put on the Deployment as an annotation.
+externalClusterId: ""
+
+nats:
+  url: ""
+  # Secret holding a NATS credentials file (key `creds` by default). Optional.
+  credsSecret: { name: "", key: creds }
+
+# Self-enrollment: instead of a token the installer holds, give the agent a
+# one-time enrollment token (AgentAdminService.CreateEnrollmentToken). The agent
+# trades it at the hub, over HTTPS (hubUrl), for its own token and keeps that in
+# the Secret <fullname>-token, which this chart makes empty and is the only
+# Secret the agent may write. The enrollment token is single use and short
+# lived, so unlike token.value it is allowed when production is true. Set
+# either enrollment.token (the chart makes the Secret <fullname>-enrollment) or
+# enrollment.existingSecret. Ignored when token.existingSecret or token.value
+# is set.
+enrollment:
+  token: ""
+  existingSecret: ""
+  existingSecretKey: token
+
+# The cluster's agent token, shown once by the console. Use an existing Secret;
+# a plain value is for the local dev loop only and is refused when production
+# is true. Not needed with enrollment.
+token:
+  existingSecret: ""
+  existingSecretKey: token
+  value: ""
+
+tls:
+  # Secret holding the PEM CA that signed the hub's certificate (key `ca.crt`).
+  caSecret: { name: "", key: ca.crt }
+  # Development clusters only; refused when production is true.
+  insecureSkipVerify: false
+
+agent:
+  reportInterval: 15m
+  heartbeatInterval: 30s
+  # Which collectors run: inventory, appscode-scanner, kyverno, trivy-operator, kube-bench, trivy-compliance, controls, node-scan.
+  # A name the agent build does not have is skipped with a warning, so a feature may list a newer chart's collectors for agents of either age.
+  # kube-bench and trivy-compliance report CIS benchmark results (protocol 1.1) and are opt-in.
+  collectors: [inventory, appscode-scanner, kyverno]
+  # The kube-bench collector reads the logs of the completed pods of the kube-bench Jobs (below, or your own, labelled
+  # app.kubernetes.io/name=kube-bench) in this namespace. Enabling it adds a read-only Role there (pods and pod logs; no
+  # Secrets, no ConfigMaps); add kube-bench to collectors too. docs/kube-bench.md.
+  kubeBench:
+    enabled: false
+    namespace: kube-bench
+    # The Jobs that run kube-bench. Off by default: they are the one place in this chart that needs a privileged namespace
+    # (docs/kube-bench.md, "Privileges"). Turning them on also turns the collector's Role on.
+    jobs:
+      enabled: false
+      # Create the namespace with the Pod Security labels the host checks need. Set false to create it yourself, with
+      # pod-security.kubernetes.io/enforce=privileged (hostPID and hostPath are refused below that).
+      createNamespace: true
+      # generic, eks, gke, aks, ack, rke, rke2, k3s, ocp or vks: which targets run, on which nodes, with which host mounts, as the
+      # job-*.yaml of the kube-bench release do. eks, gke, aks and ack have no control-plane Job: the provider runs it.
+      platform: generic
+      # The benchmark, as `kube-bench run --benchmark` names it ("cis-1.12", "eks-1.8.0"; the pinned release's list is in
+      # docs/kube-bench.md). Empty is the platform's default: kube-bench detects it from the Kubernetes version on generic,
+      # rke, rke2, k3s and ocp, and eks-1.8.0, gke-1.9.0, aks-1.8 and ack-1.0 on the managed ones. Set it to the benchmark the
+      # console's target for the cluster's environment names (FR-CIS-01).
+      benchmark: ""
+      schedule: "17 3 * * *"
+      # Control ids or sections kube-bench is told to skip (`--skip`); each is reported as not applicable, with kube-bench's reason.
+      skip: []
+      # The image. The digest wins over the tag and is required when production is true; mirror it (docs/kube-bench.md,
+      # "Offline"). hack/kube-bench.env is where the pinned release is recorded.
+      image:
+        repository: docker.io/aquasec/kube-bench
+        tag: v0.16.0
+        digest: sha256:75506f222d1eb6ce2a751a5533bdc0a3b54c898e2e49e7751d0ee22cfb862679
+        pullPolicy: IfNotPresent
+      # Seconds a finished Job (and so its log, which the agent reads) is kept, and how long a run may take.
+      ttlSecondsAfterFinished: 172800
+      activeDeadlineSeconds: 900
+      resources:
+        requests: { cpu: 50m, memory: 64Mi }
+        limits: { memory: 256Mi }
+      # Capabilities the host Jobs add back to `drop: [ALL]`. DAC_READ_SEARCH lets root read and search what its file mode refuses
+      # it: a kind node's /etc/systemd/system/kubelet.service.d is mode 0644, and without it the node checks stop at "permission
+      # denied" (docs/kube-bench.md). It reads; the host mounts are read-only. An empty list is stricter and works where the files are 0755.
+      hostCapabilities: [DAC_READ_SEARCH]
+      # Where the Jobs of each role run. The control-plane Job is pinned to control-plane nodes (with their taints
+      # tolerated); the node Job runs on ONE worker the scheduler picks unless nodeSelector narrows it, and its result stands for
+      # the workers: use perNode to run it on every node you name.
+      controlPlane:
+        enabled: true
+        nodeSelector: {}
+      node:
+        enabled: true
+        nodeSelector: {}
+      # The checks that read the Kubernetes API (kubectl) instead of the host: the policies and managed-service targets. They
+      # run without hostPID or host mounts under a ServiceAccount that can only get and list (never Secrets, never impersonate);
+      # a check that needs more is reported as not trusted, not as a pass.
+      api:
+        enabled: true
+        # NetworkPolicy peers the API Job may reach on `port` (the API server's endpoint: `kubectl get endpoints kubernetes`, port
+        # 6443 on kubeadm). Required when production is true; without it the deny-all policy leaves the API Job no route.
+        egress: { to: [], port: 443 }
+      # One CronJob per node you list, instead of one per role, so every node's own files are checked. role is control-plane or node.
+      perNode:
+        enabled: false
+        nodes: []
+        # - { name: worker-1, role: node }
+  # The controls collector evaluates the cluster's workloads, RBAC objects and namespaces with patch-console's own control library
+  # (docs/controls.md) and ships the result as a second opinion on the CIS benchmark and as findings (report only: it never changes a
+  # control's status). It runs inside the agent, needs no image, volume or binary besides the agent's, and adds read rules (get, list and
+  # watch) for RBAC objects and NetworkPolicies to the ClusterRole. It reads no Secret. Add controls to collectors too.
+  controls:
+    enabled: false
+    # Frameworks to ship: all (the findings are made from it), cis-1.12, nsa-cisa, mitre-attack. Empty is all four.
+    frameworks: []
+    # Namespaces the scan leaves out: the cluster's own.
+    excludeNamespaces: [kube-system, kube-public, kube-node-lease]
+    # Exceptions exclude resources from controls, with a reason a reviewer can read; patterns are globs, empty matches everything.
+    # - controls: [PCC-010]
+    #   namespace: monitoring
+    #   kind: DaemonSet
+    #   name: node-exporter
+    #   reason: reads the node's /proc by design
+    #   expires: "2027-06-30T00:00:00Z"
+    exceptions: []
+  # Kyverno's ConfigMap (keys resourceFilters and webhooks) says which namespaces its webhooks leave alone (FR-ADM-04).
+  # Enabling it adds a read-only Role in Kyverno's namespace that can get that one ConfigMap and nothing else; the
+  # namespace must exist. Without it the collector still reads the policy reports, policies and exceptions, and the
+  # webhooks' own namespaceSelectors, and says the ConfigMap was not read.
+  kyverno:
+    config:
+      enabled: false
+    namespace: kyverno
+    configMap: kyverno
+  # Upgrade readiness facts in the inventory (protocol 1.2): PodDisruptionBudgets, admission webhooks, storage and CSI,
+  # volume health, the API server's deprecated-API counters (/metrics) and KubeStash backups. Adds read-only rules.
+  readiness:
+    enabled: true
+  # Node OS scans (protocol 1.2): the collector reads the node job's result ConfigMaps (docs/agent.md). Enabling it
+  # adds a read-only Role in that namespace; add node-scan to collectors too.
+  nodeScan:
+    enabled: false
+    namespace: patch-console-node-scan
+  # How the inventory is read: client-go (default, until the Steampipe engine has been verified on your clusters) or
+  # steampipe (Steampipe's Kubernetes plugin, bundled in the image and run as a child process; docs/discovery.md). Each
+  # cluster has its own agent, so each cluster is switched on its own. The plugin adds memory: raise resources.limits.memory.
+  kubernetesEngine: client-go
+  maxLineageCalls: 500
+  # The report buffer is an emptyDir bounded by this size. Reports are full
+  # replacements, so only the newest of each stream is kept; the bound is a
+  # backstop.
+  buffer:
+    sizeLimit: 128Mi
+    maxBytes: 67108864
+  # Label keys, in order of preference, that fill a workload's business mapping.
+  # Empty keeps the agent's defaults (docs/agent.md).
+  ownerLabels:
+    team: []
+    application: []
+    service: []
+    criticality: []
+    environment: []
+    exposure: []
+  metricsPort: 8081
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { memory: 512Mi }
+  # Extra container env entries, appended as given.
+  extraEnv: []
+
+# Restricted pod security. Defaults satisfy it; production refuses weaker
+# values. The image runs as 65532.
+podSecurityContext:
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: [ALL]
+
+# Default-deny plus what the agent needs. Required when production is true.
+# Each egress rule is emitted only when its `to` list (NetworkPolicy peers) is set.
+networkPolicy:
+  enabled: false
+  dnsNamespaceLabels:
+    kubernetes.io/metadata.name: kube-system
+  # Peers allowed to scrape /metrics.
+  metricsFrom: []
+  egress:
+    # The Kubernetes API server, usually an ipBlock of the control plane address.
+    kubeApiserver: { to: [], port: 443 }
+    hub: { to: [], port: 443 }
+    nats: { to: [], port: 4222 }
+    otlp: { to: [], port: 4318 }
+
+telemetry:
+  # OTEL_EXPORTER_OTLP_ENDPOINT, unset when empty.
+  otlpEndpoint: ""

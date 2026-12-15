@@ -1,0 +1,18 @@
+project:
+  name: Patch Console by AppsCode
+  shortName: Patch Console
+  url: https://github.com/appscode-cloud
+  description: Patch Console
+  app: a Patch Console
+repository:
+  url: https://charts.appscode.com/stable/
+  name: appscode
+chart:
+  name: patch-console
+  values: -- generate from values file --
+  valuesExample: -- generate from values file --
+prerequisites:
+- Kubernetes 1.29+
+release:
+  name: patch-console
+  namespace: ace

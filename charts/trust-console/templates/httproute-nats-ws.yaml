@@ -1,0 +1,62 @@
+{{- if and .Values.gateway.enabled .Values.nats.wsService.name -}}
+# HTTPRoute for the NATS WebSocket: the Gateway API replacement for
+# ui/default.conf.template's own "/nats-ws" reverse proxy location
+# block. A different backend from the hub (internal/activity's own
+# sanitized live-event feed, published directly by NATS's native
+# websocket listener, never by the hub), so its own HTTPRoute and its
+# own policy, per section 3.4 of the Envoy Gateway migration, not a
+# rule bolted onto the API route.
+#
+# No appProtocol and no explicit upgrade configuration: Envoy Gateway's
+# own BackendTrafficPolicy.httpUpgrade field doc is explicit that
+# "If not specified, the default upgrade configuration (websocket)
+# will be used," confirmed against this pinned version's own API
+# before being relied on rather than assumed. What this route does add
+# explicitly is the idle timeout, since the default Envoy Gateway
+# would otherwise apply (5 minutes) is shorter than the activity feed
+# can plausibly stay quiet, the same reason
+# ui/default.conf.template's own proxy_read_timeout for this location
+# was already 3600s, longer than the default anywhere else in that
+# file.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ include "trust-console.fullname" . }}-nats-ws
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "trust-console.labels" . | nindent 4 }}
+    app.kubernetes.io/component: ui
+spec:
+  parentRefs:
+    - name: {{ .Values.gateway.name }}
+      namespace: {{ .Values.gateway.namespace }}
+      sectionName: http
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /nats-ws
+      backendRefs:
+        - name: {{ .Values.nats.wsService.name }}
+          {{- if .Values.nats.wsService.namespace }}
+          namespace: {{ .Values.nats.wsService.namespace }}
+          {{- end }}
+          port: {{ .Values.nats.wsService.port }}
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: {{ include "trust-console.fullname" . }}-nats-ws-timeout
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "trust-console.labels" . | nindent 4 }}
+    app.kubernetes.io/component: ui
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: {{ include "trust-console.fullname" . }}-nats-ws
+  timeout:
+    http:
+      streamIdleTimeout: 1h
+{{- end -}}

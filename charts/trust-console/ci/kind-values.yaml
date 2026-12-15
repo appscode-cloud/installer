@@ -1,0 +1,151 @@
+# Values for `helm upgrade --install trust-console ./charts/trust-console`
+# against the local KIND cluster, pointing every external dependency at
+# the trust-console-devdeps release in namespace trust-console-deps.
+#
+# NOTE: hostnames, credentials and ports here must match whatever
+# charts/trust-console-devdeps actually deploys. Reconcile against that
+# chart's values.yaml and NOTES.txt before running `make deps`.
+
+image:
+  pullPolicy: IfNotPresent
+
+hub:
+  # ClusterIP (the chart's own default, left unset here): the Gateway
+  # is the only externally reachable path since phase 5 of the Envoy
+  # Gateway migration cut over. hack/with-port-forward.sh's own
+  # kubectl port-forward to this Service for test/e2e, make fidelity
+  # and make reconcile works identically regardless of Service type.
+  service:
+    port: 8080
+  target:
+    namespace: payments
+    statefulSet: payments-core-01
+    container: postgres
+
+# Fleet's "Provision database": growth is this cluster's own real,
+# already-seeded namespace (hack/seed.sh) with room for another demo
+# workload; the e2e suite provisions into it (test/e2e/
+# provisioning_test.go).
+provision:
+  namespaces:
+    - growth
+
+ui:
+  service:
+    port: 80
+    targetPort: 8080
+
+
+postgres:
+  host: postgresql.trust-console-deps.svc.cluster.local
+  port: 5432
+  database: trustconsole
+  username: postgres
+  # trust-console-devdeps' Secret lives in namespace trust-console-deps
+  # and cannot be referenced from here (namespace trust-console), so
+  # local KIND development uses the plain value. This matches the
+  # documented dev-only password in charts/trust-console-devdeps/values.yaml.
+  password: trust-console-dev-only-pw
+
+nats:
+  url: nats://nats.trust-console-deps.svc.cluster.local:4222
+  wsService:
+    name: nats
+    namespace: trust-console-deps
+    port: 8080
+
+cadence:
+  hostPort: cadence.trust-console-deps.svc.cluster.local:7933
+  domain: trustconsole
+
+openfga:
+  apiUrl: http://openfga.trust-console-deps.svc.cluster.local:8080
+  storeId: ""
+
+# Authentication and sessions against charts/trust-console-devdeps' own
+# bundled Casdoor and Valkey (design/authn-authz-design.md). Every value
+# here mirrors that chart's dev-only seed data; none of it is a real
+# credential.
+auth:
+  consoleBaseUrl: http://localhost:8080
+  casdoor:
+    endpoint: http://casdoor.trust-console-deps.svc.cluster.local:8000
+    # Where the browser reaches Casdoor: the KIND host port
+    # deploy/kind/cluster.yaml maps onto the devdeps NodePort.
+    publicUrl: http://localhost:8000
+    organization: trust-console
+    application: trust-console-app
+    clientId: trust-console-dev-client
+    clientSecret: trust-console-dev-only-secret
+    # The devdeps chart seeds this same public certificate into Casdoor
+    # (charts/trust-console-devdeps/values.yaml, casdoor.certificate), so
+    # the hub validates tokens against a PEM it was handed rather than
+    # one it read back at startup.
+    certificate: |
+      -----BEGIN CERTIFICATE-----
+      MIIFMTCCAxmgAwIBAgIUXjVDUk6v+giMu4rb8l/3xfZ1s6UwDQYJKoZIhvcNAQEL
+      BQAwKDEmMCQGA1UEAwwddHJ1c3QtY29uc29sZS1kZXZkZXBzLWNhc2Rvb3IwHhcN
+      MjYwOTE0MTQ0ODU5WhcNNDYwOTA5MTQ0ODU5WjAoMSYwJAYDVQQDDB10cnVzdC1j
+      b25zb2xlLWRldmRlcHMtY2FzZG9vcjCCAiIwDQYJKoZIhvcNAQEBBQADggIPADCC
+      AgoCggIBAIVZuaQMb5QfImFzcYYS9OhrbIupog9gOs9/sYj8GzP7hU0g9COkH85K
+      NIeHbE7xOcA8IS9SAzWxU82ivHdUSAg6FXFike2udXNFaeeo1m4pYlwnmepI2Z5a
+      5IjJLawRVcWdAGAb959MKRKOezOXPggTY09R9KuLpfdbpbQIItzVpRWh18oy5Hg+
+      WZwuxutVIgn3SjsW4EUZfRHPWGErSqFNpRm1rwkIP7Ssl8YapZ/6QKIlK3WFdptP
+      VIpzooMM8W5wqppLfgBdgk92LYrMFUmbihVrc3jQeIJ9HWVu3bKnv8QCf9C7sUom
+      di0eWZMW8P2GAoyDLYX8FuMyv3w3+841WwMHfzpjULfTPgoND8Kv4jtLIAhHvw3H
+      Cp5PWxm6joSJEFwua5tog0MGt+O1x1mWVppda1+FexLWaU1SaCiwt4YnhFAXELBK
+      nI8YPg8mlIqzujW0i7MCX1hqqq9RyC1C35T8tw9YDg6Ldy9nyOzmFdb2faM1W8JC
+      4SOnQDLXww7jZBklTGwZ13skrDfQmsK6M5uZliNQJY16sYJhhf9Ya+hQRUycbed7
+      bI/NO0yqDDA1a0QxICN0aK8kMr+ytCA7HfGWxTT4RynFWwtzWQ55CutzOUOIsiwI
+      MdgYtttNgXmgyk3D4NFDxnJ3QKNHncEKpvl4hoUh2J/VansW70XjAgMBAAGjUzBR
+      MB0GA1UdDgQWBBTLePu3BTsrRCDyGcQQa7atNW+QrTAfBgNVHSMEGDAWgBTLePu3
+      BTsrRCDyGcQQa7atNW+QrTAPBgNVHRMBAf8EBTADAQH/MA0GCSqGSIb3DQEBCwUA
+      A4ICAQB+FCvHI1ll7fYnIVgprGcoe/jd0usjeuVgq1JH9PM8rzLwI8Rce+J1XtrN
+      KHLj+kcSoBMtvc4hDjvczo2yjJ6+giV/AOjoe+ndELRY+Kp+4ShK8VhhHiXAn7mj
+      2FhLPoxhIccq7wobnB/Hx1lbaOcw9zRLn2K08KGbhWeU9e2NkL70QwwNPUetSOp7
+      9Bm7c6H0l+ds14soIJ6bjLwM73FLn6pJPkofwIH095sVmhZhFtDzJUEzivvYgKLa
+      CdEDLtPoPPzaPoE3i/VUBNZCqn237XkZB5B1ggUwHS0Gfj8mAVV35CXKwXfU+4+E
+      XEJohcURm4ap4LKJy+GMzULdPcUMOhw1UU9WxFFJWotJu1R/aapTn/syXrpqT5hM
+      KUwFLnVS8vNTZUcQoPQM0cHKDMGcWlAsgTC+CdjZ8rKarCv945s1ZyMmYIy+D+Tg
+      gVEi2Bprum9WbKMoWqWPuVfp0K3aGGzyFkAZuYZPfNngiwSvtK5ssZ9p2QbX/up7
+      +uI8y1/NuDFBx46qE/mbMLkzT74kE2G09FGLLaWFfzc+8sGxKv5IUI0s4PneyMBf
+      Tw5deBO8IsA6FwYXsIvZxtVyjYlbzDO7ehrxvxJy8IIbfBgR2Yr9/iKENOLZAXxm
+      RCSumT6M2HiM5neUvOwX4zd/PT1TMDdstDxBowCsXqCqw/gSjA==
+      -----END CERTIFICATE-----
+  valkey:
+    addr: valkey.trust-console-deps.svc.cluster.local:6379
+  session:
+    # Plain HTTP on localhost: a Secure cookie would never be sent.
+    cookieSecure: false
+    cookieSameSite: lax
+  # admin@kubedb.dev is one of the devdeps chart's seeded Casdoor users;
+  # signing in as it grants the tenant admin bypass on first sign-in.
+  bootstrapAdmins:
+    - admin@kubedb.dev
+
+# Points at charts/trust-console-devdeps' own dev-substitute OTel
+# Collector (a stock otel/opentelemetry-collector-contrib, not
+# OpenPulse's own otel-nats Workload Agent -- see that chart's
+# values.yaml for why). `kubectl -n trust-console-deps logs -l
+# app.kubernetes.io/name=otel-collector -f` shows every trace, metric
+# and log line the hub and collector emit.
+telemetry:
+  enabled: true
+  otlpEndpoint: "http://otel-collector.trust-console-deps.svc.cluster.local:4318"
+  resourceAttributes: "deployment.environment=kind"
+
+# Query parameter names confirmed against gocloud.dev v0.46.0 (the
+# version go.mod actually pins), not assumed from the general shape of
+# an S3-compatible URL: s3blob.URLOpener supports use_path_style (not
+# s3ForcePathStyle, kept only for v1 SDK compatibility) and
+# disable_https (not disableSSL, which errors as an unknown parameter
+# and fails bucket open outright). hostname_immutable is required
+# alongside a custom endpoint or the v2 SDK rewrites it into a
+# virtual-hosted-style AWS hostname RustFS does not answer to.
+objectStorage:
+  evidenceBucketUrl: "s3://trust-console-evidence?endpoint=http://rustfs.trust-console-deps.svc.cluster.local:9000&use_path_style=true&region=us-east-1&disable_https=true&hostname_immutable=true"
+  # Matches charts/trust-console-devdeps' RustFS Secret. Plain values
+  # for local KIND development only; see the comment on this block in
+  # charts/trust-console/values.yaml.
+  accessKeyId: "rustfs-dev-access-key"
+  secretAccessKey: "rustfs-dev-secret-key-change-me"

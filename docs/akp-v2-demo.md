@@ -11,7 +11,7 @@ This document describes a **standalone demo install** (PR #1432): `charts/ace/pr
 platform-ui and cluster-ui are the frontends. Traffic goes through the Gateway of **Voyager Gateway** (Envoy Gateway
 based, no Traefik), and NATS runs in **operator mode**. There is no Trust Console and no patch console.
 
-Unlike the kubepatch and trustconsole demos, this one uses the `ace` chart itself, with the profile above. The demo
+This demo uses the `ace` chart itself, with the profile above. The demo
 cluster is a bare k3s: no KubeDB, KubeStash, cert-manager or lib-selfhost, which ace normally relies on. The rest of
 this document is about filling that gap.
 
@@ -105,8 +105,7 @@ Order in a fresh install matters in one place: Grafana and Perses create their t
 them later: `b3 dev --sync-grafana-users` reads `ac_user`). The platform-api pod and the setup Job therefore wait for those tables
 (`platform-api.extraInitContainers` and `setupJob.extraInitContainers`) before `iam-bootstrap-admin` and `b3 dev`. Without it, `CreateOrganization` fails with
 `pq: relation "org" does not exist` (Grafana not started yet) or `user does not exist [... name: admin ...]`
-(administrator made before Grafana). This explains the `org does not exist` of the Trust Console demo
-(`docs/trustconsole.md`): it is not the site organization step (`b3 dev` in `v2_only` makes none).
+(administrator made before Grafana). It is not the site organization step (`b3 dev` in `v2_only` makes none).
 
 ## Findings (what does not work, or is not b3's yet)
 

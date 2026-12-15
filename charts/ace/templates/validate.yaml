@@ -2,17 +2,17 @@
 {{- $pl := include "ace.productLine" . -}}
 {{- $mode := include "ace.akpMode" . -}}
 {{- $on := dict -}}
-{{- range $c := list "platform-ui" "cluster-ui" "kubedb-ui" "platform-api" "grafana" "perses" "trickster" "s3proxy" "cadence" "pgoutbox" "outbox-syncer" "platform-opscenter" "postgres-alerts" "redis-alerts" "patch-console-api" "patch-console-ui" "trust-console-api" "trust-console-ui" "casdoor" -}}
+{{- range $c := list "platform-ui" "cluster-ui" "kubedb-ui" "platform-api" "grafana" "perses" "trickster" "s3proxy" "cadence" "pgoutbox" "outbox-syncer" "platform-opscenter" "postgres-alerts" "redis-alerts" "patch-console-ui" "trust-console-ui" "casdoor" -}}
 {{- if (default dict (index $.Values $c)).enabled }}{{ $_ := set $on $c true }}{{ end -}}
 {{- end -}}
 {{- $web := list "platform-api" "platform-ui" "cluster-ui" -}}
-{{- $trust := list "trust-console-api" "trust-console-ui" -}}
-{{- $patch := list "patch-console-api" "patch-console-ui" -}}
+{{- $trust := list "trust-console-ui" -}}
+{{- $patch := list "patch-console-ui" -}}
 {{- $line := dict
   "AKP" (dict "need" (list) "refuse" (list))
-  "TrustConsole" (dict "need" (concat (list "casdoor" "trust-console-ui") $web) "refuse" (concat (list "kubedb-ui" "trust-console-api") $patch))
-  "KubePatch" (dict "need" (concat (list "casdoor" "patch-console-ui") $web) "refuse" (concat (list "kubedb-ui" "patch-console-api") $trust))
-  "AKP_Plus" (dict "need" (concat (list "casdoor" "trust-console-ui" "patch-console-ui") $web) "refuse" (list "trust-console-api" "patch-console-api"))
+  "TrustConsole" (dict "need" (concat (list "casdoor" "trust-console-ui") $web) "refuse" (concat (list "kubedb-ui") $patch))
+  "KubePatch" (dict "need" (concat (list "casdoor" "patch-console-ui") $web) "refuse" (concat (list "kubedb-ui") $trust))
+  "AKP_Plus" (dict "need" (concat (list "casdoor" "trust-console-ui" "patch-console-ui") $web) "refuse" (list))
 -}}
 {{- range $c := (get $line $pl).need -}}
 {{- if not (hasKey $on $c) }}{{ fail (printf "ProductLine %s needs %s.enabled" $pl $c) }}{{ end -}}
@@ -32,38 +32,27 @@
 {{- if not .Values.settings.iam.casdoor.organization }}{{ fail (printf "global.akp.mode %s needs settings.iam.casdoor.organization" $mode) }}{{ end -}}
 {{- if not .Values.settings.iam.casdoor.clientSecret }}{{ fail (printf "global.akp.mode %s needs settings.iam.casdoor.clientSecret" $mode) }}{{ end -}}
 {{- end -}}
-{{- if and (or (hasKey $on "patch-console-api") (hasKey $on "trust-console-api")) (not (include "ace.feature" (dict "root" . "name" "db"))) -}}
-{{- range $c := list "patch-console-api" "trust-console-api" -}}
-{{- if hasKey $on $c }}{{ if not (index $.Values $c "database" "secretName") }}{{ fail (printf "%s.database.secretName is required when the db feature is off: the Secret with the database URL of the hub" $c) }}{{ end }}{{ end -}}
-{{- end -}}
-{{- end -}}
-{{- if and (hasKey $on "trust-console-api") (hasKey $on "trust-console-ui") (eq (index .Values "trust-console-ui" "config" "apiBase") "/trust/api") -}}
-{{- fail "trust-console-api serves the Trust Console's API on its own host: set trust-console-ui.config's keys empty (the image's defaults)" -}}
-{{- end -}}
-{{- if and (hasKey $on "patch-console-api") (hasKey $on "patch-console-ui") (eq (index .Values "patch-console-ui" "config" "identity") "host") -}}
-{{- fail "patch-console-api serves the Patch Console's API and signs people in: set patch-console-ui.config's keys empty (the image's defaults)" -}}
-{{- end -}}
 {{- if hasKey $on "platform-api" -}}
 {{- $create := dig "trustConsole" "database" "create" false (index .Values "platform-api") -}}
 {{- if and (include "ace.trustConsoleInB3" .) (not $create) -}}
 {{- fail "b3 serves the Trust Console: set platform-api.trustConsole.database.create, which creates its database on existing Postgres too" -}}
 {{- else if and $create (not (include "ace.trustConsoleInB3" .)) -}}
-{{- fail "platform-api.trustConsole.database.create needs the Trust Console in b3 (trust-console-ui on, trust-console-api off): set it to false" -}}
+{{- fail "platform-api.trustConsole.database.create needs the Trust Console in b3 (trust-console-ui on): set it to false" -}}
 {{- end -}}
 {{- $create = dig "patchConsole" "database" "create" false (index .Values "platform-api") -}}
 {{- if and (include "ace.patchConsoleInB3" .) (not $create) -}}
 {{- fail "b3 serves the Patch Console: set platform-api.patchConsole.database.create, which creates its database on existing Postgres too" -}}
 {{- else if and $create (not (include "ace.patchConsoleInB3" .)) -}}
-{{- fail "platform-api.patchConsole.database.create needs the Patch Console in b3 (patch-console-ui on, patch-console-api off): set it to false" -}}
+{{- fail "platform-api.patchConsole.database.create needs the Patch Console in b3 (patch-console-ui on): set it to false" -}}
 {{- end -}}
 {{- if and (include "ace.patchConsoleInB3" .) .Values.settings.platform.enableCSRFCookieHttpOnly -}}
 {{- fail "the Patch Console's UI reads b3's CSRF cookie: set settings.platform.enableCSRFCookieHttpOnly to false" -}}
 {{- end -}}
 {{- end -}}
-{{- if and (or .Values.casdoor.enabled (hasKey $on "patch-console-ui") (hasKey $on "trust-console-api") (hasKey $on "trust-console-ui")) (not .Values.gateway.enabled) -}}
+{{- if and (or .Values.casdoor.enabled (hasKey $on "patch-console-ui") (hasKey $on "trust-console-ui")) (not .Values.gateway.enabled) -}}
 {{- fail "Casdoor and the consoles are routed on the Gateway only: set gateway.enabled" -}}
 {{- end -}}
-{{- /* Sub-charts cannot read ace's helpers: on an IP their default URLs (casdoor.<ip>, trust.<ip>) are wrong, so they must be set. */ -}}
+{{- /* Sub-charts cannot read ace's helpers: on an IP their default URLs (casdoor.<ip>) are wrong, so they must be set. */ -}}
 {{- if eq .Values.global.platform.hostType "ip" -}}
 {{- $casdoorUrl := include "ace.casdoorPublicUrl" . -}}
 {{- $want := list -}}
@@ -72,14 +61,6 @@
 {{- if has $mode (list "dual" "v2_only") -}}
 {{- $want = append $want (list "settings.iam.casdoor.publicUrl" .Values.settings.iam.casdoor.publicUrl $casdoorUrl) -}}
 {{- end -}}
-{{- end -}}
-{{- if hasKey $on "trust-console-api" -}}
-{{- $api := index .Values "trust-console-api" -}}
-{{- $want = append $want (list "trust-console-api.publicUrl" $api.publicUrl (include "ace.trustConsolePublicUrl" .)) -}}
-{{- $want = append $want (list "trust-console-api.casdoor.publicUrl" (dig "casdoor" "publicUrl" "" $api) $casdoorUrl) -}}
-{{- end -}}
-{{- if hasKey $on "patch-console-api" -}}
-{{- $want = append $want (list "patch-console-api.casdoor.publicUrl" (dig "casdoor" "publicUrl" "" (index .Values "patch-console-api")) $casdoorUrl) -}}
 {{- end -}}
 {{- range $w := $want -}}
 {{- if ne (index $w 1) (index $w 2) }}{{ fail (printf "global.platform.hostType is ip: set %s to %s" (index $w 0) (index $w 2)) }}{{ end -}}

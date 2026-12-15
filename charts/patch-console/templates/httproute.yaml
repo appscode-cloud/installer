@@ -1,0 +1,33 @@
+{{- if .Values.httpRoute.enabled }}
+# Gateway API route (the platform's Envoy Gateway based gateway): one route to the UI Service, whose nginx serves /patch/ and
+# proxies apiPrefix to the hub. A shared host sets httpRoute.path to the basePath and lets the umbrella's Gateway own the listener.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ include "patch-console.fullname" . }}
+  labels:
+    {{- include "patch-console.labels" . | nindent 4 }}
+  {{- with .Values.httpRoute.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  parentRefs:
+    {{- toYaml .Values.httpRoute.parentRefs | nindent 4 }}
+  {{- with .Values.httpRoute.hostnames }}
+  hostnames:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: {{ .Values.httpRoute.path }}
+      {{- with .Values.httpRoute.timeouts }}
+      timeouts:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      backendRefs:
+        - name: {{ include "patch-console.fullname" . }}-ui
+          port: {{ .Values.ui.service.port }}
+{{- end }}

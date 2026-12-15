@@ -166,7 +166,7 @@ helm:
     panopticon:
       version: "v2026.9.18"
     patch-console-agent:
-      version: "0.1.0"
+      version: "v2026.11.15"
     prepare-cluster:
       version: "v2023.12.21"
     prometheus-adapter:
@@ -206,7 +206,7 @@ helm:
     trivy-operator:
       version: "0.38.1"
     trust-console-agent:
-      version: "0.1.0"
+      version: "v2026.11.15"
     victoria-metrics-operator:
       version: 0.67.3
     topolvm:

@@ -1,0 +1,36 @@
+{{- if .Values.ingress.enabled }}
+# A fallback for clusters whose gateway is an Ingress controller; off by default. One rule to the UI
+# Service: its nginx serves /patch/ and proxies apiPrefix to the hub (stripping the prefix), so the
+# hub needs no route of its own. A shared host sets ingress.path to the basePath.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "patch-console.fullname" . }}
+  labels:
+    {{- include "patch-console.labels" . | nindent 4 }}
+  {{- with .Values.ingress.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- if .Values.ingress.className }}
+  ingressClassName: {{ .Values.ingress.className }}
+  {{- end }}
+  {{- with .Values.ingress.tls }}
+  tls:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  rules:
+    - {{- if .Values.ingress.host }}
+      host: {{ .Values.ingress.host }}
+      {{- end }}
+      http:
+        paths:
+          - path: {{ .Values.ingress.path }}
+            pathType: {{ .Values.ingress.pathType }}
+            backend:
+              service:
+                name: {{ include "patch-console.fullname" . }}-ui
+                port:
+                  number: {{ .Values.ui.service.port }}
+{{- end }}

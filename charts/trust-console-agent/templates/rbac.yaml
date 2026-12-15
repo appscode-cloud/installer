@@ -1,0 +1,232 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ include "agent.name" . }}
+  namespace: {{ .Release.Namespace }}
+  labels: {{- include "agent.labels" . | nindent 4 }}
+---
+# The bootstrap Secret, and nothing else of the namespace's Secrets.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ include "agent.name" . }}
+  namespace: {{ .Release.Namespace }}
+  labels: {{- include "agent.labels" . | nindent 4 }}
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    resourceNames: [{{ .Values.bootstrapSecret | quote }}]
+    verbs: ["get"]
+  # The Lease the pods hold for the jobs one of them runs (inventory, facts, apply, grant).
+  - apiGroups: ["coordination.k8s.io"]
+    resources: ["leases"]
+    verbs: ["get", "create", "update"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ include "agent.name" . }}
+  namespace: {{ .Release.Namespace }}
+  labels: {{- include "agent.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ include "agent.name" . }}
+subjects:
+  - kind: ServiceAccount
+    name: {{ include "agent.name" . }}
+    namespace: {{ .Release.Namespace }}
+---
+# The cluster's id is its kube-system namespace's UID; the rest is what the inventory watches (internal/fleet
+# InventoryKinds, kept in step by TestTheAgentMayReadEveryInventoryKind).
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: {{ .Release.Namespace }}-{{ include "agent.name" . }}
+  labels: {{- include "agent.labels" . | nindent 4 }}
+rules:
+  - apiGroups: [""]
+    resources: ["limitranges", "namespaces", "nodes", "pods", "resourcequotas", "serviceaccounts", "services"]
+    verbs: ["get", "list", "watch"]
+  # The facts job: each Envoy proxy's audit sequence gauge, read through the API server's pod proxy (a GET of the
+  # proxy's stats port).
+  - apiGroups: [""]
+    resources: ["pods/proxy"]
+    verbs: ["get"]
+  - apiGroups: ["apps"]
+    resources: ["deployments", "statefulsets"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["networkpolicies"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["storage.k8s.io"]
+    resources: ["storageclasses"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["rbac.authorization.k8s.io"]
+    resources: ["clusterrolebindings", "clusterroles", "rolebindings", "roles"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["kubedb.com"]
+    resources: ["postgreses"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["catalog.kubedb.com"]
+    resources: ["postgresversions"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["autoscaling.kubedb.com"]
+    resources: ["postgresautoscalers"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["ops.kubedb.com"]
+    resources: ["postgresopsrequests"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["gitops.kubedb.com"]
+    resources: ["postgreses"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["archiver.kubedb.com"]
+    resources: ["postgresarchivers"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["appcatalog.appscode.com"]
+    resources: ["appbindings"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["catalog.appscode.com"]
+    resources: ["postgresbindings"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["apps.k8s.appscode.com"]
+    resources: ["sidekicks"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["gateway.networking.k8s.io"]
+    resources: ["backendtlspolicies", "gateways"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["gateway.voyagermesh.com"]
+    resources: ["databaseaccesspolicies", "databaseauditpolicies", "databasemaskingpolicies", "postgresroutes"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["engine.kubevault.com"]
+    resources: ["postgresroles", "secretengines"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["cert-manager.io"]
+    resources: ["certificates"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["core.kubestash.com"]
+    resources: ["backupconfigurations", "backupsessions", "backupverificationsession", "restoresessions"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["storage.kubestash.com"]
+    resources: ["backupstorages", "repositories", "snapshots"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["postgresql.cnpg.io"]
+    resources: ["backups", "clusters"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["pxc.percona.com"]
+    resources: ["perconaxtradbclusters"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: {{ .Release.Namespace }}-{{ include "agent.name" . }}
+  labels: {{- include "agent.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: {{ .Release.Namespace }}-{{ include "agent.name" . }}
+subjects:
+  - kind: ServiceAccount
+    name: {{ include "agent.name" . }}
+    namespace: {{ .Release.Namespace }}
+{{- if .Values.writes.enabled }}
+---
+# The apply and grant jobs: what the console wants on the cluster (design note 42 §4.1), only the kinds it changes.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: {{ .Release.Namespace }}-{{ include "agent.name" . }}-writes
+  labels: {{- include "agent.labels" . | nindent 4 }}
+rules:
+  - apiGroups: ["catalog.appscode.com"]
+    resources: ["postgresbindings"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  - apiGroups: ["gateway.voyagermesh.com"]
+    resources: ["databaseaccesspolicies", "databaseauditpolicies", "databasemaskingpolicies"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  - apiGroups: ["engine.kubevault.com"]
+    resources: ["postgresroles"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  # A grant's database login: the request, and its approval, which is a status patch.
+  - apiGroups: ["engine.kubevault.com"]
+    resources: ["secretaccessrequests", "secretaccessrequests/status"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  # A grant's client certificate.
+  - apiGroups: ["cert-manager.io"]
+    resources: ["certificates"]
+    verbs: ["get", "list", "watch", "create", "delete"]
+  # An approved failover: an OpsRequest, made once and never changed or pruned.
+  - apiGroups: ["ops.kubedb.com"]
+    resources: ["postgresopsrequests"]
+    verbs: ["get", "list", "watch", "create"]
+  # The GitOps actuator's change request for a KubeDB database.
+  - apiGroups: ["gitops.kubedb.com"]
+    resources: ["postgreses"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  {{- if .Values.writes.directActuator }}
+  # The direct actuator: TLS turned on in an unmanaged Postgres StatefulSet (only the fields it adds).
+  - apiGroups: ["apps"]
+    resources: ["statefulsets"]
+    verbs: ["get", "list", "watch", "patch"]
+  {{- end }}
+  {{- if .Values.writes.provisioning }}
+  # Fleet's "Provision database": a Postgres StatefulSet and its Service, made (and taken back if half made).
+  - apiGroups: ["apps"]
+    resources: ["statefulsets"]
+    verbs: ["get", "list", "watch", "create", "delete"]
+  - apiGroups: [""]
+    resources: ["services"]
+    verbs: ["get", "list", "watch", "create"]
+  {{- end }}
+  {{- if not .Values.writes.secretNamespaces }}
+  # A grant's Secrets: the session job reads the certificate's key and the database login to connect as the grant's
+  # holder; cert-manager gives the key's Secret no owner, so ending a grant deletes it by name.
+  - apiGroups: [""]
+    resources: ["secrets"]
+    verbs: ["get", "delete"]
+  {{- end }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: {{ .Release.Namespace }}-{{ include "agent.name" . }}-writes
+  labels: {{- include "agent.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: {{ .Release.Namespace }}-{{ include "agent.name" . }}-writes
+subjects:
+  - kind: ServiceAccount
+    name: {{ include "agent.name" . }}
+    namespace: {{ .Release.Namespace }}
+{{- range .Values.writes.secretNamespaces }}
+---
+# The certificate's key: cert-manager gives its Secret no owner, so ending a grant deletes it by name.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ $.Release.Namespace }}-{{ include "agent.name" $ }}-grant-keys
+  namespace: {{ . }}
+  labels: {{- include "agent.labels" $ | nindent 4 }}
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    verbs: ["get", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ $.Release.Namespace }}-{{ include "agent.name" $ }}-grant-keys
+  namespace: {{ . }}
+  labels: {{- include "agent.labels" $ | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ $.Release.Namespace }}-{{ include "agent.name" $ }}-grant-keys
+subjects:
+  - kind: ServiceAccount
+    name: {{ include "agent.name" $ }}
+    namespace: {{ $.Release.Namespace }}
+{{- end }}
+{{- end }}

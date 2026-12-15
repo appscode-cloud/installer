@@ -64,9 +64,7 @@ type AceSpec struct {
 	Perses            AcePerses            `json:"perses"`
 	KubedbUi          AceKubedbUi          `json:"kubedb-ui"`
 	PlatformApi       AcePlatformApi       `json:"platform-api"`
-	PatchConsoleApi   AcePatchConsoleApi   `json:"patch-console-api"`
 	PatchConsoleUi    AcePatchConsoleUi    `json:"patch-console-ui"`
-	TrustConsoleApi   AceTrustConsoleApi   `json:"trust-console-api"`
 	TrustConsoleUi    AceTrustConsoleUi    `json:"trust-console-ui"`
 	Casdoor           AceCasdoor           `json:"casdoor"`
 	IngressNginx      AceIngressNginx      `json:"ingress-nginx"`
@@ -119,11 +117,6 @@ type AceSpec struct {
 	Env []core.EnvVar `json:"env"`
 }
 
-type AcePatchConsoleApi struct {
-	Enabled              bool `json:"enabled"`
-	*PatchConsoleApiSpec `json:",inline,omitempty"`
-}
-
 type AcePatchConsoleUi struct {
 	Enabled bool `json:"enabled"`
 	// +optional
@@ -135,11 +128,6 @@ type AcePatchConsoleUi struct {
 	Resources core.ResourceRequirements `json:"resources,omitzero"`
 	// +optional
 	NodeSelector map[string]string `json:"nodeSelector,omitempty"`
-}
-
-type AceTrustConsoleApi struct {
-	Enabled              bool `json:"enabled"`
-	*TrustConsoleApiSpec `json:",inline,omitempty"`
 }
 
 type AceTrustConsoleUi struct {
@@ -710,6 +698,10 @@ type TrustConsoleSettings struct {
 	// The organization whose members use the console; its owners administer it. Empty: setupJob.config.admin.orgname.
 	// +optional
 	Org string `json:"org"`
+	// The platform cluster's name in the console, and its agents' home cluster: the name the platform cluster is
+	// enrolled under on the console's Clusters > Enroll. "ace", the name AKP imports it under, when empty.
+	// +optional
+	Cluster string `json:"cluster,omitempty"`
 	// Its own database on settings.db's server.
 	// +optional
 	DatabaseName string `json:"databaseName,omitempty"`

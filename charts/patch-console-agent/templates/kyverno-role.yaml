@@ -1,0 +1,32 @@
+{{- if .Values.agent.kyverno.config.enabled }}
+# What the kyverno collector reads in Kyverno's namespace: its ConfigMap, by name, for the resourceFilters and webhooks
+# keys that exclude namespaces from its webhooks (FR-ADM-04). Read-only and named (hack/check-agent-rbac.sh checks it).
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ include "patch-console-agent.fullname" . }}-kyverno
+  namespace: {{ .Values.agent.kyverno.namespace }}
+  labels:
+    {{- include "patch-console-agent.labels" . | nindent 4 }}
+rules:
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    resourceNames: [{{ .Values.agent.kyverno.configMap | quote }}]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ include "patch-console-agent.fullname" . }}-kyverno
+  namespace: {{ .Values.agent.kyverno.namespace }}
+  labels:
+    {{- include "patch-console-agent.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ include "patch-console-agent.fullname" . }}-kyverno
+subjects:
+  - kind: ServiceAccount
+    name: {{ include "patch-console-agent.fullname" . }}
+    namespace: {{ .Release.Namespace }}
+{{- end }}

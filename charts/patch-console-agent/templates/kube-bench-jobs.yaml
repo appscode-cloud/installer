@@ -1,0 +1,171 @@
+{{- $kb := .Values.agent.kubeBench }}
+{{- $jobs := $kb.jobs }}
+{{- if $jobs.enabled }}
+{{- $platforms := include "patch-console-agent.kubeBench.platforms" . | fromYaml }}
+{{- $mountSets := include "patch-console-agent.kubeBench.mounts" . | fromYaml }}
+{{- $platform := get $platforms $jobs.platform }}
+{{- if not $platform }}{{ fail (printf "agent.kubeBench.jobs.platform %q is not one of generic, ocp, rke, rke2, k3s, vks, eks, gke, aks, ack" $jobs.platform) }}{{ end }}
+{{- $benchmark := default $platform.benchmark $jobs.benchmark }}
+{{- $image := include "patch-console-agent.kubeBench.image" . }}
+{{- $cmdFile := "/out/result.json" }}
+
+{{- /* The Jobs: one per role, or one per node listed. */ -}}
+{{- $instances := list }}
+{{- if $jobs.perNode.enabled }}
+{{- range $n := $jobs.perNode.nodes }}
+{{- if not (has $n.role (list "control-plane" "node")) }}{{ fail (printf "agent.kubeBench.jobs.perNode.nodes: role of %s is control-plane or node" $n.name) }}{{ end }}
+{{- if not (has $n.role $platform.roles) }}{{ fail (printf "platform %s has no %s role: %s is not a node it runs on" $jobs.platform $n.role $n.name) }}{{ end }}
+{{- $instances = append $instances (dict "role" $n.role "node" $n.name "name" (printf "kube-bench-%s-%s" $n.role ($n.name | lower | replace "." "-" | replace "_" "-" | trunc 40 | trimSuffix "-")) "key" (printf "%s/%s" $n.role $n.name)) }}
+{{- end }}
+{{- if and (has "api" $platform.roles) $jobs.api.enabled }}
+{{- $instances = append $instances (dict "role" "api" "node" "" "name" "kube-bench-api" "key" "api") }}
+{{- end }}
+{{- else }}
+{{- range $role := $platform.roles }}
+{{- if (get (dict "control-plane" $jobs.controlPlane "node" $jobs.node "api" $jobs.api) $role).enabled }}
+{{- $instances = append $instances (dict "role" $role "node" "" "name" (printf "kube-bench-%s" $role) "key" $role) }}
+{{- end }}
+{{- end }}
+{{- end }}
+
+{{- range $i := $instances }}
+{{- $role := $i.role }}
+{{- $targets := get $platform.targets $role }}
+---
+# The {{ $role }} Job{{ if $i.node }} for node {{ $i.node }}{{ end }}: kube-bench run --targets {{ $targets }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ $i.name }}
+  namespace: {{ $kb.namespace }}
+  labels:
+    {{- include "patch-console-agent.kubeBench.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: {{ $role }}
+spec:
+  schedule: {{ $jobs.schedule | quote }}
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: {{ $jobs.activeDeadlineSeconds }}
+      ttlSecondsAfterFinished: {{ $jobs.ttlSecondsAfterFinished }}
+      template:
+        metadata:
+          labels:
+            {{- include "patch-console-agent.kubeBench.labels" $ | nindent 12 }}
+            app.kubernetes.io/component: {{ $role }}
+          annotations:
+            patch-console.appscode.com/kube-bench-key: {{ $i.key | quote }}
+            patch-console.appscode.com/tool-version: {{ $jobs.image.tag | quote }}
+            patch-console.appscode.com/platform: {{ $jobs.platform | quote }}
+            patch-console.appscode.com/benchmark: {{ default "auto" $benchmark | quote }}
+            patch-console.appscode.com/targets: {{ $targets | quote }}
+        spec:
+          restartPolicy: Never
+          {{- if eq $role "api" }}
+          serviceAccountName: kube-bench-api
+          automountServiceAccountToken: true
+          {{- else }}
+          serviceAccountName: kube-bench
+          {{- if $benchmark }}
+          # No token: the checks of this Job read files and processes of the host, not the API, and the benchmark is named.
+          automountServiceAccountToken: false
+          {{- else }}
+          # kube-bench detects the Kubernetes version with kubectl, which needs a token. This ServiceAccount has no rights; the
+          # version is public information every authenticated caller may read. Name the benchmark to run without a token.
+          automountServiceAccountToken: true
+          {{- end }}
+          hostPID: true
+          {{- end }}
+          {{- if $i.node }}
+          nodeSelector:
+            kubernetes.io/hostname: {{ $i.node | quote }}
+          {{- else if eq $role "control-plane" }}
+          {{- with $jobs.controlPlane.nodeSelector }}
+          nodeSelector:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          affinity:
+            nodeAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                nodeSelectorTerms:
+                  - matchExpressions:
+                      - { key: node-role.kubernetes.io/control-plane, operator: Exists }
+                  - matchExpressions:
+                      - { key: node-role.kubernetes.io/master, operator: Exists }
+          {{- else if eq $role "node" }}
+          {{- with $jobs.node.nodeSelector }}
+          nodeSelector:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- end }}
+          {{- if eq $role "control-plane" }}
+          tolerations:
+            - { key: node-role.kubernetes.io/master, operator: Exists, effect: NoSchedule }
+            - { key: node-role.kubernetes.io/control-plane, operator: Exists, effect: NoSchedule }
+          {{- end }}
+          securityContext:
+            seccompProfile: { type: RuntimeDefault }
+            {{- if eq $role "api" }}
+            runAsNonRoot: true
+            runAsUser: 65534
+            runAsGroup: 65534
+            {{- end }}
+          containers:
+            - name: kube-bench
+              image: {{ $image | quote }}
+              imagePullPolicy: {{ $jobs.image.pullPolicy }}
+              env:
+                # kubectl (which kube-bench runs) caches under HOME; the root file system is read-only.
+                - { name: HOME, value: /tmp }
+              command:
+                - sh
+                - -c
+                - |
+                  kube-bench run{{ if $benchmark }} --benchmark {{ $benchmark }}{{ end }} --targets {{ $targets }}{{ with $jobs.skip }} --skip {{ join "," . }}{{ end }} --json --outputfile {{ $cmdFile }} >/out/stdout.txt 2>/out/stderr.txt
+                  rc=$?
+                  {{- if not $benchmark }}
+                  if grep -qs 'not auto-detected' /out/stdout.txt /out/stderr.txt; then
+                    cat /out/stdout.txt /out/stderr.txt >&2
+                    echo "kube-bench could not detect the Kubernetes version and would assume 1.18: set agent.kubeBench.jobs.benchmark" >&2
+                    exit 3
+                  fi
+                  {{- end }}
+                  if [ ! -s {{ $cmdFile }} ]; then cat /out/stdout.txt /out/stderr.txt >&2; exit "${rc:-1}"; fi
+                  cat {{ $cmdFile }}
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                privileged: false
+                capabilities:
+                  drop: [ALL]
+                  {{- if and (ne $role "api") $jobs.hostCapabilities }}
+                  add: {{ toJson $jobs.hostCapabilities }}
+                  {{- end }}
+                {{- if ne $role "api" }}
+                runAsUser: 0
+                runAsNonRoot: false
+                {{- end }}
+              resources:
+                {{- toYaml $jobs.resources | nindent 16 }}
+              volumeMounts:
+                - { name: out, mountPath: /out }
+                - { name: tmp, mountPath: /tmp }
+                {{- if ne $role "api" }}
+                {{- range $m := get $mountSets (get $platform.mounts $role) }}
+                - { name: {{ index $m 0 }}, mountPath: {{ index $m 2 | quote }}, readOnly: true }
+                {{- end }}
+                {{- end }}
+          volumes:
+            - { name: out, emptyDir: { sizeLimit: 64Mi } }
+            - { name: tmp, emptyDir: { sizeLimit: 16Mi } }
+            {{- if ne $role "api" }}
+            {{- range $m := get $mountSets (get $platform.mounts $role) }}
+            - { name: {{ index $m 0 }}, hostPath: { path: {{ index $m 1 | quote }} } }
+            {{- end }}
+            {{- end }}
+{{- end }}
+{{- end }}

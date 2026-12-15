@@ -1,0 +1,150 @@
+{{- if .Values.monitoring.enabled }}
+# The alerts in deploy/monitoring/prometheus/alerts.yaml, with thresholds
+# from monitoring.alerts. hack/check-monitoring.sh validates this
+# rendered output with promtool and refuses a drift in the alert names
+# between the two files. Annotation templates are Prometheus's own Go
+# templates, escaped so Helm leaves them alone.
+{{- $a := .Values.monitoring.alerts }}
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ include "trust-console.fullname" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "trust-console.labels" . | nindent 4 }}
+    {{- with .Values.monitoring.prometheusRule.labels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+spec:
+  groups:
+    - name: trust-console-availability
+      rules:
+        - alert: TrustConsoleHubDown
+          expr: up{job="hub"} == 0
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "A Trust Console hub pod is not being scraped"
+            description: "Prometheus has not scraped hub pod {{ "{{ $labels.pod }}" }} for 5 minutes: the process is down, its metrics listener is not up, or the ServiceMonitor no longer matches."
+        - alert: TrustConsoleCasdoorUnreachable
+          expr: max(trustconsole_casdoor_up) == 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Casdoor is unreachable from the hub"
+            description: "The hub's readiness probe has not been able to reach Casdoor's /api/health for 5 minutes. Existing sessions keep working; every new sign-in fails until it answers."
+    - name: trust-console-rpc
+      rules:
+        - alert: TrustConsoleHighRPCErrorRate
+          expr: |
+            sum(rate(rpc_server_duration_milliseconds_count{rpc_connect_rpc_error_code!=""}[5m]))
+              /
+            sum(rate(rpc_server_duration_milliseconds_count[5m])) > {{ $a.rpcErrorRateThreshold }}
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "More than {{ mulf $a.rpcErrorRateThreshold 100 | int }}% of hub RPCs are failing"
+            description: "{{ "{{ $value | humanizePercentage }}" }} of Connect RPCs returned an error over the last 5 minutes. Unauthenticated and PermissionDenied count here too: check trustconsole_auth_decisions_total before assuming a server fault."
+        - alert: TrustConsoleHighRPCLatencyP99
+          expr: |
+            histogram_quantile(0.99, sum by (le) (rate(rpc_server_duration_milliseconds_bucket{rpc_method!~"Watch.*"}[5m]))) > {{ $a.rpcLatencyP99ThresholdMs }}
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Hub RPC p99 latency is above {{ $a.rpcLatencyP99ThresholdMs }}ms"
+            description: "The 99th percentile of Connect RPC duration is {{ "{{ $value | humanize }}" }}ms over 5 minutes. Traces on the slow rpc_service/rpc_method pair show which downstream (Postgres, OpenFGA, Casdoor) is holding it."
+        - alert: TrustConsoleAuthRejectionsElevated
+          expr: |
+            sum(rate(trustconsole_auth_decisions_total{outcome=~"unauthenticated|csrf"}[10m]))
+              /
+            sum(rate(trustconsole_auth_decisions_total[10m])) > {{ $a.authRejectionRatioThreshold }}
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Most requests are being rejected as unauthenticated"
+            description: "{{ "{{ $value | humanizePercentage }}" }} of request-authorization decisions were unauthenticated or CSRF failures over 10 minutes: a misconfigured client, an expired machine credential, or an attack."
+    - name: trust-console-workers
+      rules:
+        - alert: TrustConsoleWorkerLoopStalled
+          # Stalled is two of the loop's own cycles missed, and never less than
+          # the floor in monitoring.alerts.workerLoopStalledAfterSeconds: the
+          # obligation materializer runs hourly and is not late half an hour
+          # after its last cycle. A loop reports how often it cycles when healthy
+          # (trustconsole_worker_loop_expected_interval_seconds); one that
+          # reports nothing is held to the floor alone.
+          expr: |
+            (
+              (time() - trustconsole_worker_loop_last_success_unixtime)
+                > on (loop) group_left
+              max by (loop) (clamp_min(2 * trustconsole_worker_loop_expected_interval_seconds, {{ $a.workerLoopStalledAfterSeconds }}))
+            )
+            or
+            (
+              ((time() - trustconsole_worker_loop_last_success_unixtime) > {{ $a.workerLoopStalledAfterSeconds }})
+                unless on (loop) trustconsole_worker_loop_expected_interval_seconds
+            )
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Background loop {{ "{{ $labels.loop }}" }} has stopped completing cycles"
+            description: "The worker's {{ "{{ $labels.loop }}" }} loop last completed a cycle {{ "{{ $value | humanizeDuration }}" }} ago: longer than twice the interval it runs at, and longer than {{ div $a.workerLoopStalledAfterSeconds 60 }} minutes. Verdicts, obligations or discovery are going stale."
+        - alert: TrustConsoleRemediationFailures
+          expr: sum(rate(trustconsole_remediation_concluded_total{outcome!="succeeded"}[30m])) > 0
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Remediations are concluding as failures"
+            description: "Intents have been failing (actuator error or verification window elapsed) over the last 30 minutes. Change Center lists each one with its failure reason."
+        - alert: TrustConsoleProjectionLagHigh
+          expr: histogram_quantile(0.95, sum by (le) (rate(trustconsole_projection_delta_lag_seconds_bucket[10m]))) > {{ $a.projectionLagP95ThresholdSeconds }}
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Posture projection is lagging the record"
+            description: "The p95 delay between a recorded transition and its projection is {{ "{{ $value | humanizeDuration }}" }}. The posture pages are behind the evidence graph."
+        - alert: TrustConsoleScorePollerErrors
+          expr: sum(rate(trustconsole_score_poll_errors_total[15m])) > 0
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "The Trust Score poller is erroring"
+            description: "Trust Score recomputation cycles have been failing for 15 minutes; the score is frozen at its last successful value."
+    - name: trust-console-cadence
+      rules:
+        - alert: TrustConsoleCadenceWorkerNotPolling
+          expr: sum(rate(cadence_cadence_PollForDecisionTask_cadence_latency_count[10m])) + sum(rate(cadence_cadence_PollForActivityTask_cadence_latency_count[10m])) == 0
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "The Cadence worker has stopped polling its task list"
+            description: "No Cadence poll has started from the hub worker in 10 minutes. Approved intents are dispatched as workflows nobody executes until it resumes."
+        - alert: TrustConsoleCadenceActivityFailureRatio
+          expr: |
+            sum(rate(cadence_cadence_activity_task_failed[15m]))
+              /
+            (sum(rate(cadence_cadence_activity_task_completed[15m])) + sum(rate(cadence_cadence_activity_task_failed[15m])) + 0.001) > {{ $a.cadenceActivityFailureRatioThreshold }}
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "More than {{ mulf $a.cadenceActivityFailureRatioThreshold 100 | int }}% of Cadence activities are failing"
+            description: "{{ "{{ $value | humanizePercentage }}" }} of remediation activities failed over 15 minutes. Each failure is retried with backoff; a sustained ratio means the actuator or the projection read is broken, not flaky."
+        - alert: TrustConsoleCadenceDecisionTaskPanics
+          expr: sum(rate(cadence_cadence_decision_task_panic[10m])) > 0
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "The remediation workflow code is panicking"
+            description: "A decision task panicked in the hub's Cadence worker: a bug in intent.RemediationWorkflow's own logic, not a transient failure. Workflows are stuck until it is fixed."
+{{- end }}

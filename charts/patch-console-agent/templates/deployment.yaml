@@ -1,0 +1,212 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "patch-console-agent.fullname" . }}
+  labels:
+    {{- include "patch-console-agent.labels" . | nindent 4 }}
+  {{- if .Values.externalClusterId }}
+  annotations:
+    patch-console.appscode.com/external-cluster-id: {{ .Values.externalClusterId | quote }}
+  {{- end }}
+spec:
+  # One reader per cluster: two would report the same sequences against each other.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "patch-console-agent.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "patch-console-agent.selectorLabels" . | nindent 8 }}
+    spec:
+      serviceAccountName: {{ include "patch-console-agent.fullname" . }}
+      {{- include "patch-console-agent.imagePullSecrets" . | nindent 6 }}
+      automountServiceAccountToken: true
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: agent
+          image: {{ include "patch-console-agent.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args: ["agent"]
+          securityContext:
+            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+          ports:
+            - name: metrics
+              containerPort: {{ int64 .Values.agent.metricsPort }}
+          env:
+            {{- if include "patch-console-agent.enrolling" . }}
+            # A writable local copy of the token the agent keeps in its Secret.
+            - name: PATCH_AGENT_TOKEN_FILE
+              value: /var/lib/patch-agent/state/token
+            - name: PATCH_AGENT_ENROLLMENT_TOKEN_FILE
+              value: /var/run/secrets/patch-agent/enrollment/token
+            - name: PATCH_AGENT_TOKEN_SECRET
+              value: {{ include "patch-console-agent.tokenSecretName" . | quote }}
+            - name: PATCH_AGENT_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            {{- else }}
+            - name: PATCH_AGENT_TOKEN_FILE
+              value: /var/run/secrets/patch-agent/token/token
+            {{- end }}
+            - name: PATCH_AGENT_METRICS_ADDR
+              value: {{ printf ":%d" (int64 .Values.agent.metricsPort) | quote }}
+            - name: PATCH_AGENT_REPORT_INTERVAL
+              value: {{ .Values.agent.reportInterval | quote }}
+            - name: PATCH_AGENT_HEARTBEAT_INTERVAL
+              value: {{ .Values.agent.heartbeatInterval | quote }}
+            - name: PATCH_AGENT_COLLECTORS
+              value: {{ join "," .Values.agent.collectors | quote }}
+            {{- if or .Values.agent.kubeBench.enabled .Values.agent.kubeBench.jobs.enabled }}
+            - name: PATCH_AGENT_KUBE_BENCH_NAMESPACE
+              value: {{ .Values.agent.kubeBench.namespace | quote }}
+            {{- end }}
+            {{- if .Values.agent.controls.enabled }}
+            {{- with .Values.agent.controls.frameworks }}
+            - name: PATCH_AGENT_CONTROLS_FRAMEWORKS
+              value: {{ join "," . | quote }}
+            {{- end }}
+            {{- with .Values.agent.controls.excludeNamespaces }}
+            - name: PATCH_AGENT_CONTROLS_EXCLUDE_NAMESPACES
+              value: {{ join "," . | quote }}
+            {{- end }}
+            {{- if .Values.agent.controls.exceptions }}
+            - name: PATCH_AGENT_CONTROLS_EXCEPTIONS_FILE
+              value: /etc/patch-console/controls/exceptions.yaml
+            {{- end }}
+            {{- end }}
+            {{- if .Values.agent.kyverno.config.enabled }}
+            - name: PATCH_AGENT_KYVERNO_NAMESPACE
+              value: {{ .Values.agent.kyverno.namespace | quote }}
+            - name: PATCH_AGENT_KYVERNO_CONFIGMAP
+              value: {{ .Values.agent.kyverno.configMap | quote }}
+            {{- end }}
+            - name: PATCH_AGENT_READINESS
+              value: {{ .Values.agent.readiness.enabled | quote }}
+            {{- if .Values.agent.nodeScan.enabled }}
+            - name: PATCH_AGENT_NODE_SCAN_NAMESPACE
+              value: {{ .Values.agent.nodeScan.namespace | quote }}
+            {{- end }}
+            - name: PATCH_AGENT_KUBERNETES_ENGINE
+              value: {{ .Values.agent.kubernetesEngine | quote }}
+            - name: PATCH_AGENT_MAX_LINEAGE_CALLS
+              value: {{ int64 .Values.agent.maxLineageCalls | quote }}
+            - name: PATCH_AGENT_BUFFER_DIR
+              value: /var/lib/patch-agent
+            - name: PATCH_AGENT_BUFFER_MAX_BYTES
+              value: {{ int64 .Values.agent.buffer.maxBytes | quote }}
+            {{- if .Values.clusterId }}
+            - name: PATCH_AGENT_CLUSTER_ID
+              value: {{ .Values.clusterId | quote }}
+            {{- end }}
+            {{- if .Values.nats.url }}
+            - name: PATCH_AGENT_NATS_URL
+              value: {{ .Values.nats.url | quote }}
+            {{- else }}
+            - name: PATCH_AGENT_HUB_URL
+              value: {{ .Values.hubUrl | quote }}
+            {{- end }}
+            {{- if .Values.nats.credsSecret.name }}
+            - name: PATCH_AGENT_NATS_CREDS_FILE
+              value: /var/run/secrets/patch-agent/nats/{{ .Values.nats.credsSecret.key }}
+            {{- end }}
+            {{- if .Values.tls.caSecret.name }}
+            - name: PATCH_AGENT_CA_FILE
+              value: /var/run/secrets/patch-agent/ca/{{ .Values.tls.caSecret.key }}
+            {{- end }}
+            {{- if .Values.tls.insecureSkipVerify }}
+            - name: PATCH_AGENT_INSECURE_SKIP_VERIFY
+              value: "true"
+            {{- end }}
+            {{- range $name, $keys := .Values.agent.ownerLabels }}
+            {{- if $keys }}
+            - name: PATCH_AGENT_OWNER_LABEL_{{ upper $name }}
+              value: {{ join "," $keys | quote }}
+            {{- end }}
+            {{- end }}
+            {{- if .Values.telemetry.otlpEndpoint }}
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: {{ .Values.telemetry.otlpEndpoint | quote }}
+            {{- end }}
+            {{- with .Values.agent.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          volumeMounts:
+            {{- if include "patch-console-agent.enrolling" . }}
+            - name: enrollment
+              mountPath: /var/run/secrets/patch-agent/enrollment
+              readOnly: true
+            {{- else }}
+            - name: token
+              mountPath: /var/run/secrets/patch-agent/token
+              readOnly: true
+            {{- end }}
+            - name: buffer
+              mountPath: /var/lib/patch-agent
+            - name: tmp
+              mountPath: /tmp
+            {{- if .Values.nats.credsSecret.name }}
+            - name: nats-creds
+              mountPath: /var/run/secrets/patch-agent/nats
+              readOnly: true
+            {{- end }}
+            {{- if and .Values.agent.controls.enabled .Values.agent.controls.exceptions }}
+            - name: controls-exceptions
+              mountPath: /etc/patch-console/controls
+              readOnly: true
+            {{- end }}
+            {{- if .Values.tls.caSecret.name }}
+            - name: ca
+              mountPath: /var/run/secrets/patch-agent/ca
+              readOnly: true
+            {{- end }}
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: metrics
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: metrics
+          resources:
+            {{- toYaml .Values.agent.resources | nindent 12 }}
+      volumes:
+        {{- if and .Values.agent.controls.enabled .Values.agent.controls.exceptions }}
+        - name: controls-exceptions
+          configMap:
+            name: {{ include "patch-console-agent.fullname" . }}-controls
+        {{- end }}
+        {{- if include "patch-console-agent.enrolling" . }}
+        - name: enrollment
+          secret:
+            secretName: {{ include "patch-console-agent.enrollmentSecretName" . }}
+            items:
+              - key: {{ .Values.enrollment.existingSecretKey }}
+                path: token
+        {{- else }}
+        - name: token
+          secret:
+            secretName: {{ include "patch-console-agent.tokenSecretName" . }}
+            items:
+              - key: {{ .Values.token.existingSecretKey }}
+                path: token
+        {{- end }}
+        - name: buffer
+          emptyDir:
+            sizeLimit: {{ .Values.agent.buffer.sizeLimit }}
+        - name: tmp
+          emptyDir: {}
+        {{- if .Values.nats.credsSecret.name }}
+        - name: nats-creds
+          secret:
+            secretName: {{ .Values.nats.credsSecret.name }}
+        {{- end }}
+        {{- if .Values.tls.caSecret.name }}
+        - name: ca
+          secret:
+            secretName: {{ .Values.tls.caSecret.name }}
+        {{- end }}
