@@ -26446,6 +26446,8 @@ properties:
         type: object
       trustConsole:
         properties:
+          cluster:
+            type: string
           databaseName:
             type: string
           org:

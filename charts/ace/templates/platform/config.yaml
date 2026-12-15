@@ -147,6 +147,12 @@ stringData:
     [trust_console]
     DATABASE_URL = {{ include "ace.trustConsoleDatabaseUrl" . }}
     ORG = {{ required "the Trust Console needs settings.trustConsole.org or setupJob.config.admin.orgname: the organization whose members use it" (default .Values.setupJob.config.admin.orgname .Values.settings.trustConsole.org) }}
+    ; The platform cluster's name in the console: the one to give on Clusters > Enroll for it.
+    CLUSTER = {{ .Values.settings.trustConsole.cluster | default "ace" }}
+    ; Where the console reads cloud accounts' credential Secrets and its evidence signing key.
+    NAMESPACE = {{ .Release.Namespace }}
+    ; Evidence packs and bundles go to [storage]'s bucket; they are signed with this Secret's key.pem.
+    EVIDENCE_SIGNING_KEY_SECRET = {{ include "ace.trustConsoleEvidenceKeySecret" . }}
 {{- if eq (include "ace.akpMode" .) "v2_only" }}
     SIGN_IN_URL = {{ .Values.settings.iam.publicPath }}/casdoor/login
 {{- end }}

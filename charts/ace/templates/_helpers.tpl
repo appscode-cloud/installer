@@ -380,6 +380,11 @@ license); patch-console-ui serves its pages at /patch.
 {{- if and (index .Values "patch-console-ui" "enabled") (index .Values "platform-api" "enabled") }}true{{ end -}}
 {{- end }}
 
+{{/* The Secret holding the evidence signing key of the Trust Console that b3 serves (trust-console-evidence-key.yaml). */}}
+{{- define "ace.trustConsoleEvidenceKeySecret" -}}
+{{- printf "%s-trust-console-evidence-key" (include "ace.fullname" .) -}}
+{{- end }}
+
 {{- define "ace.consoleHost" -}}
 {{- default .Values.global.platform.host .Values.global.platform.consoleHost -}}
 {{- end }}

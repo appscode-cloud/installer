@@ -518,6 +518,9 @@ settings:
   trustConsole:
     # The organization whose members use the console; its owners administer it. Empty: setupJob.config.admin.orgname.
     org: ""
+    # The platform cluster's name in the console, and its agents' home cluster. It must be the name the platform cluster
+    # is enrolled under on the console's Clusters > Enroll; "ace" is the name AKP imports it under.
+    cluster: ace
     # Its own database on settings.db's server, created if missing by platform-api before b3 starts
     # (platform-api.trustConsole.database.create).
     databaseName: trust_console

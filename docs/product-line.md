@@ -166,8 +166,17 @@ On a line with `trust-console-ui` and `platform-api` on (`ace.trustConsoleInB3`)
 
 - writes b3's `[trust_console]` (`charts/ace/templates/platform/config.yaml`): `DATABASE_URL`, its own database
   `settings.trustConsole.databaseName` (default `trust_console`) on `settings.db`'s server; `ORG`,
-  `settings.trustConsole.org`, else `setupJob.config.admin.orgname` (render fails when both are empty); and in
-  `v2_only` `SIGN_IN_URL = <settings.iam.publicPath>/casdoor/login`.
+  `settings.trustConsole.org`, else `setupJob.config.admin.orgname` (render fails when both are empty); `CLUSTER`,
+  `settings.trustConsole.cluster` (default `ace`, the name AKP imports the platform cluster under): the platform
+  cluster's name in the console and its agents' home cluster, so the platform cluster must be enrolled on the console's
+  Clusters > Enroll under that name; `NAMESPACE`, the release namespace, where the console reads cloud accounts'
+  credential Secrets; `EVIDENCE_SIGNING_KEY_SECRET`, below; and in `v2_only`
+  `SIGN_IN_URL = <settings.iam.publicPath>/casdoor/login`.
+- makes the evidence signing key once (`charts/ace/templates/platform/trust-console-evidence-key.yaml`): an ed25519
+  PKCS#8 PEM at key `key.pem` of `<release>-trust-console-evidence-key`, reused on every upgrade (`lookup`) and kept on
+  uninstall, which b3 reads through the Kubernetes API. b3 writes evidence packs and bundles to its own `[storage]`
+  bucket (`global.infra.objstore`, with the credentials and CA platform-api already has), at keys `evidence/` and
+  `bundles/`. Without both the console reports KDB-C-040 Violated and refuses to export bundles.
 - has platform-api create that database before b3 starts, on a new or an existing Postgres, or an external one
   (`settings.db.host`): with `platform-api.trustConsole.database.create`, the init container `create-trust-console-db`
   (`charts/platform-api/templates/statefulset.yaml`) waits for the server and runs `CREATE DATABASE` if the database is

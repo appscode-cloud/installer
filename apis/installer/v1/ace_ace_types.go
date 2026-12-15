@@ -698,6 +698,10 @@ type TrustConsoleSettings struct {
 	// The organization whose members use the console; its owners administer it. Empty: setupJob.config.admin.orgname.
 	// +optional
 	Org string `json:"org"`
+	// The platform cluster's name in the console, and its agents' home cluster: the name the platform cluster is
+	// enrolled under on the console's Clusters > Enroll. "ace", the name AKP imports it under, when empty.
+	// +optional
+	Cluster string `json:"cluster,omitempty"`
 	// Its own database on settings.db's server.
 	// +optional
 	DatabaseName string `json:"databaseName,omitempty"`
