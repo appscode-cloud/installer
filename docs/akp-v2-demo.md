@@ -67,7 +67,7 @@ platform-api chart:
 
 - `v2_only` (read from `global.akp.mode`): the probes are an exec `curl` of the Connect call
   `akp.branding.v2.BrandingService/GetBranding` (b3 serves neither `/healthz` nor `/api/v1/version` there), and the init
-  containers are `b3 migrate` and `b3 admin iam-bootstrap-admin` (the first site administrator)
+  container is `b3 admin iam-bootstrap-admin` (the first site administrator; it also migrates the tables)
   (`charts/platform-api/templates/statefulset.yaml`, `charts/platform-api/templates/_helpers.tpl`).
 - `iam.bootstrapAdmin.*`, `extraInitContainers` (runs before the chart's own).
 
