@@ -61,7 +61,7 @@ Create the name of the service account to use
 Returns the registry used for image docker image
 */}}
 {{- define "image.registry" -}}
-{{- list .Values.registryFQDN .Values.image.registry | compact | join "/" }}
+{{- list (dig "registryFQDN" "" (.Values.global | default dict) | default .Values.registryFQDN) .Values.image.registry | compact | join "/" }}
 {{- end }}
 
 {{- define "appscode.imagePullSecrets" -}}
