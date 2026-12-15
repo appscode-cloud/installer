@@ -14,7 +14,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# Writes the credentials the ace chart takes as VALUES (database password, Casdoor client secret, KMS key, NATS identities)
+# Writes the credentials the ace chart takes as VALUES (database passwords, Casdoor client secret, KMS key, NATS identities)
 # from the Secrets of the akp-prereqs release, as a values file (JSON, mode 0600). Nothing is printed. Run it on the
 # host (kubectl must reach the cluster) after `helm install akp-prereqs`, then:
 #
@@ -63,6 +63,8 @@ out = {
     "perses": {"config": {"database": {"sql": {"password": c("akp-db-password")}}}},
     "openfga": {"datastoreURI": "postgres://akp:%s@%s-postgres.%s.svc:5432/openfga?sslmode=disable" % (
         urllib.parse.quote(c("akp-db-password"), safe=""), os.environ["PREREQS"], os.environ["NS"])},
+    # pgoutbox reads the WAL as postgres (a replication connection).
+    "pgoutbox": {"app": {"config": {"database": {"password": c("postgres-password")}}}},
     # The NATS server of ace's nats chart, in operator mode: the operator, the system account and its JWT.
     "nats": {"auth": {"enabled": True, "resolver": {
         "type": "full",

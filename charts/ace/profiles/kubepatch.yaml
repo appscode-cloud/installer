@@ -34,6 +34,51 @@ openfga:
   enabled: true
 nats:
   enabled: true
+# OpenFGA decides every check (b3's docs/authz-openfga.md): pgoutbox publishes the changes of the tables of v2_only
+# (iam's, and AKP's product tables) to NATS, and outbox-syncer writes OpenFGA's tuples from them. It reads [iam] MODE
+# from the platform config, as b3 does. The database is this chart's, with the password of its postgres user.
+pgoutbox:
+  enabled: true
+  app:
+    configSecretName: ace-pgoutbox-config
+    natsSecretName: ace-nats-cred
+    natsMountPath: /nats/creds
+    config:
+      listener:
+        serverPort: 8080
+        slotName: ace_pgoutbox_slot
+        failover: true
+        refreshConnection: 30s
+        heartbeatInterval: 10s
+        filter:
+          tables:
+            ac_cluster_info: [insert, update, delete]
+            ac_contract: [insert, update, delete]
+            akp_account_profile: [insert, update, delete]
+            iam_account: [insert, update, delete]
+            iam_api_token: [insert, update, delete]
+            iam_grant: [insert, update, delete]
+            iam_org_member: [insert, update, delete]
+            iam_role: [insert, update, delete]
+            iam_role_permission: [insert, update, delete]
+            iam_team: [insert, update, delete]
+            iam_team_member: [insert, update, delete]
+      database:
+        host: ace-pgpool.ace.svc
+        port: 9999
+        name: ace
+        user: postgres
+        password: CHANGE-ME
+      publisher:
+        type: nats
+        address: nats://ace-nats.ace.svc:4222
+        topic: outbox
+        natsCredPath: /nats/creds/admin.creds
+      logger:
+        level: info
+        fmt: json
+outbox-syncer:
+  enabled: true
 platform-api:
   enabled: true
   patchConsole:

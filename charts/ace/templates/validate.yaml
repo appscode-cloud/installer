@@ -20,9 +20,10 @@
 {{- range $c := (get $line $pl).refuse -}}
 {{- if hasKey $on $c }}{{ fail (printf "ProductLine %s does not use %s: set %s.enabled to false" $pl $c $c) }}{{ end -}}
 {{- end -}}
+{{- /* OpenFGA decides every check in every mode, from the tuples outbox-syncer writes; in v2_only from iam's tables. */ -}}
 {{- if eq $mode "v2_only" -}}
 {{- range $c := list "pgoutbox" "outbox-syncer" -}}
-{{- if hasKey $on $c }}{{ fail (printf "global.akp.mode v2_only does not use %s: b3 creates no ac_* tables for it to read; set %s.enabled to false" $c $c) }}{{ end -}}
+{{- if not (hasKey $on $c) }}{{ fail (printf "global.akp.mode v2_only needs %s.enabled: outbox-syncer writes OpenFGA's tuples from iam's tables" $c) }}{{ end -}}
 {{- end -}}
 {{- end -}}
 {{- if has $mode (list "dual" "v2_only") -}}

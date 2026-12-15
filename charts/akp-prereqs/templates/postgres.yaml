@@ -71,6 +71,8 @@ spec:
       - name: postgres
         image: {{ include "akp-prereqs.image" (dict "root" . "image" $pg.image) }}
         imagePullPolicy: {{ $pg.image.pullPolicy }}
+        # pgoutbox reads the WAL of the akp database (outbox-syncer writes OpenFGA's tuples from it).
+        args: ["-c", "wal_level=logical", "-c", "max_replication_slots=10", "-c", "max_wal_senders=10"]
         securityContext:
           allowPrivilegeEscalation: false
           capabilities:
