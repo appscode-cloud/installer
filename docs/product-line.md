@@ -176,9 +176,9 @@ On a line with `trust-console-ui` and `platform-api` on (`ace.trustConsoleInB3`)
   A sub-chart cannot read `ace.trustConsoleInB3`, so the flag is a value: `validate.yaml` fails when it is off while b3
   serves the console, or on when it does not (`profiles/trustconsole.yaml` sets it). The settings.db user needs the
   right to create databases. b3 runs the console's migrations itself.
-- routes on AKP's host (`charts/ace/templates/gateway/route-main.yaml`): `/trust/api` to platform-api (the stream
-  `/trust/api/trustconsole.v1.PostureService/WatchPosture` with no request timeout,
-  `charts/ace/templates/gateway/backend-traffic-policy.yaml`), `/trust` to trust-console-ui. On `TrustConsole`, `/`
+- routes on AKP's host (`charts/ace/templates/gateway/route-main.yaml`): `/trust/api` to platform-api (the streams
+  `/trust/api/trustconsole.v1.PostureService/WatchPosture` and `/trust/api/trustconsole.v1.ActivityService/WatchActivity`
+  with no request timeout, `charts/ace/templates/gateway/backend-traffic-policy.yaml`), `/trust` to trust-console-ui. On `TrustConsole`, `/`
   redirects to `/trust/`.
 - configures the UI for b3 (`trust-console-ui.config` in `charts/ace/values.yaml`): API `/trust/api`, CSRF cookie
   `_csrf` and header `X-Csrf-Token` (AKP's), identity `host`.

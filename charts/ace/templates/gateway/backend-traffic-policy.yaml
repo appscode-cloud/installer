@@ -34,7 +34,7 @@ spec:
 {{ end }}
 {{- if and (index .Values "gateway" "enabled") (include "ace.hasProduct" (dict "root" . "product" "AKP")) (include "ace.trustConsoleInB3" .) }}
 ---
-# The Trust Console's WatchPosture is a stream: no request timeout, an hour of idle.
+# The Trust Console's server-streaming RPCs (WatchPosture, WatchActivity): no request timeout, an hour of idle.
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: BackendTrafficPolicy
 metadata:

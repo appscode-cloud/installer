@@ -113,12 +113,16 @@ spec:
       weight: 1
   {{- end }}
   {{- if include "ace.trustConsoleInB3" . }}
-  # The Trust Console: its API is b3's (/trust/api), its UI the trust-console-ui chart.
+  # The Trust Console: its API is b3's (/trust/api), its UI the trust-console-ui chart. Its server-streaming RPCs are
+  # exempt from /trust/api's timeout (backend-traffic-policy.yaml).
   - name: trust-console-streaming
     matches:
     - path:
         type: Exact
         value: /trust/api/trustconsole.v1.PostureService/WatchPosture
+    - path:
+        type: Exact
+        value: /trust/api/trustconsole.v1.ActivityService/WatchActivity
     backendRefs:
     - group: ""
       kind: Service
