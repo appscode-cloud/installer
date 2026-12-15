@@ -27,6 +27,7 @@ tar -zxvf $TARBALL
 k3s ctr images import images/bitnami-kubectl-1.28.5.tar
 k3s ctr images import images/library-busybox-1.35.tar
 k3s ctr images import images/curlimages-curl-7.83.1.tar
+k3s ctr images import images/aquasec-trivy-operator-0.36.1.tar
 k3s ctr images import images/bitnami-sealed-secrets-controller-0.25.0.tar
 k3s ctr images import images/falcosecurity-falco-no-driver-0.37.0.tar
 k3s ctr images import images/falcosecurity-falcoctl-0.7.1.tar

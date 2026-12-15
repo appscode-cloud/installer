@@ -29,6 +29,7 @@ CMD="./crane"
 $CMD push --allow-nondistributable-artifacts --insecure images/bitnami-kubectl-1.28.5.tar $IMAGE_REGISTRY/bitnami/kubectl:1.28.5
 $CMD push --allow-nondistributable-artifacts --insecure images/library-busybox-1.35.tar $IMAGE_REGISTRY/busybox:1.35
 $CMD push --allow-nondistributable-artifacts --insecure images/curlimages-curl-7.83.1.tar $IMAGE_REGISTRY/curlimages/curl:7.83.1
+$CMD push --allow-nondistributable-artifacts --insecure images/aquasec-trivy-operator-0.36.1.tar $IMAGE_REGISTRY/aquasec/trivy-operator:0.36.1
 $CMD push --allow-nondistributable-artifacts --insecure images/bitnami-sealed-secrets-controller-0.25.0.tar $IMAGE_REGISTRY/bitnami/sealed-secrets-controller:0.25.0
 $CMD push --allow-nondistributable-artifacts --insecure images/falcosecurity-falco-no-driver-0.37.0.tar $IMAGE_REGISTRY/falcosecurity/falco-no-driver:0.37.0
 $CMD push --allow-nondistributable-artifacts --insecure images/falcosecurity-falcoctl-0.7.1.tar $IMAGE_REGISTRY/falcosecurity/falcoctl:0.7.1

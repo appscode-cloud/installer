@@ -1,6 +1,7 @@
 - bitnami/kubectl:1.28.5
 - busybox:1.35
 - curlimages/curl:7.83.1
+- docker.io/aquasec/trivy-operator:0.36.1
 - docker.io/bitnami/sealed-secrets-controller:0.25.0
 - docker.io/falcosecurity/falco-no-driver:0.37.0
 - docker.io/falcosecurity/falcoctl:0.7.1
