@@ -23,6 +23,8 @@ data:
       psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname postgres -c "CREATE DATABASE \"$1\" OWNER \"$2\""
     }
     mk {{ $pg.databases.akp.user }} {{ $pg.databases.akp.name }} "$AKP_DB_PASSWORD"
+    # pgoutbox reads the WAL of b3's database as b3's user (the ace chart's templates/outbox/pgoutbox-config.yaml).
+    psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname postgres -c "ALTER ROLE \"{{ $pg.databases.akp.user }}\" REPLICATION"
     # Cadence (`b3 worker`'s workflows, the cluster import) keeps its data next to b3's, as the owner of that database.
     mkdb cadence {{ $pg.databases.akp.user }}
     mkdb cadence_visibility {{ $pg.databases.akp.user }}
@@ -71,6 +73,8 @@ spec:
       - name: postgres
         image: {{ include "akp-prereqs.image" (dict "root" . "image" $pg.image) }}
         imagePullPolicy: {{ $pg.image.pullPolicy }}
+        # pgoutbox reads the WAL of the akp database (outbox-syncer writes OpenFGA's tuples from it).
+        args: ["-c", "wal_level=logical", "-c", "max_replication_slots=10", "-c", "max_wal_senders=10"]
         securityContext:
           allowPrivilegeEscalation: false
           capabilities:
