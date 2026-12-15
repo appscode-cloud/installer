@@ -1,0 +1,373 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "patch-console.fullname" . }}-hub
+  labels:
+    {{- include "patch-console.labels" . | nindent 4 }}
+    app.kubernetes.io/component: hub
+spec:
+  replicas: {{ .Values.hub.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "patch-console.selectorLabels" (dict "component" "hub" "Release" .Release "Chart" .Chart) | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "patch-console.selectorLabels" (dict "component" "hub" "Release" .Release "Chart" .Chart) | nindent 8 }}
+    spec:
+      serviceAccountName: {{ include "patch-console.fullname" . }}
+      {{- include "patch-console.imagePullSecrets" . | nindent 6 }}
+      automountServiceAccountToken: false
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: hub
+          image: {{ include "patch-console.image" (dict "root" . "image" .Values.image.patchConsole) }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args: ["hub"]
+          securityContext:
+            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: HTTP_ADDR
+              value: {{ .Values.hub.httpAddr | quote }}
+            - name: PATCH_CONSOLE_PUBLIC_URL
+              value: {{ include "patch-console.publicUrl" . | quote }}
+            - name: PATCH_CONSOLE_API_PREFIX
+              value: {{ include "patch-console.apiPrefix" . | quote }}
+            - name: PATCH_CONSOLE_BASE_PATH
+              value: {{ include "patch-console.basePath" . | quote }}
+            {{- if .Values.insecureHttp }}
+            - name: PATCH_CONSOLE_INSECURE_HTTP
+              value: "true"
+            {{- end }}
+            {{- include "patch-console.databaseEnv" . | nindent 12 }}
+            {{- if .Values.iam.rootKey }}
+            - name: IAM_ROOT_KEY
+              value: {{ .Values.iam.rootKey | quote }}
+            {{- else }}
+            - name: IAM_ROOT_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "patch-console.iamSecretName" . }}
+                  key: {{ .Values.iam.existingSecretKey }}
+            {{- end }}
+            - name: CASDOOR_ENDPOINT
+              value: {{ .Values.casdoor.endpoint | quote }}
+            - name: CASDOOR_PUBLIC_URL
+              value: {{ .Values.casdoor.publicUrl | quote }}
+            - name: CASDOOR_ORGANIZATION
+              value: {{ .Values.casdoor.organization | quote }}
+            - name: CASDOOR_APPLICATION
+              value: {{ .Values.casdoor.application | quote }}
+            - name: CASDOOR_CLIENT_ID
+              value: {{ .Values.casdoor.clientId | quote }}
+            {{- if .Values.casdoor.existingSecret }}
+            - name: CASDOOR_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.casdoor.existingSecret }}
+                  key: {{ .Values.casdoor.existingSecretClientSecretKey }}
+            {{- else if .Values.casdoor.clientSecret }}
+            - name: CASDOOR_CLIENT_SECRET
+              value: {{ .Values.casdoor.clientSecret | quote }}
+            {{- end }}
+            {{- if .Values.nats.url }}
+            # Agents may publish to JetStream instead of calling IngestService over HTTPS.
+            - name: PATCH_CONSOLE_NATS_URL
+              value: {{ .Values.nats.url | quote }}
+            - name: PATCH_CONSOLE_NATS_MANAGE_STREAM
+              value: {{ .Values.nats.manageStream | quote }}
+            {{- if .Values.nats.existingSecret }}
+            - name: PATCH_CONSOLE_NATS_USER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.nats.existingSecret }}
+                  key: {{ .Values.nats.existingSecretUserKey }}
+            - name: PATCH_CONSOLE_NATS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.nats.existingSecret }}
+                  key: {{ .Values.nats.existingSecretPasswordKey }}
+            {{- end }}
+            {{- end }}
+            - name: PATCH_CONSOLE_REST_ENABLED
+              value: {{ .Values.rest.enabled | quote }}
+            {{- if .Values.rest.enabled }}
+            - name: PATCH_CONSOLE_REST_RATE_LIMIT
+              value: {{ .Values.rest.rateLimit.enabled | quote }}
+            {{- if .Values.rest.rateLimit.enabled }}
+            - name: PATCH_CONSOLE_REST_RATE_LIMIT_TENANT
+              value: {{ .Values.rest.rateLimit.tenant | quote }}
+            {{- with .Values.rest.rateLimit.valkey }}
+            {{- if .addr }}
+            - name: PATCH_CONSOLE_VALKEY_ADDR
+              value: {{ .addr | quote }}
+            - name: PATCH_CONSOLE_VALKEY_TLS
+              value: {{ .tls | quote }}
+            {{- if .existingSecret }}
+            - name: PATCH_CONSOLE_VALKEY_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .existingSecret }}
+                  key: {{ .existingSecretPasswordKey | default "password" }}
+            {{- end }}
+            {{- end }}
+            {{- end }}
+            {{- end }}
+            {{- end }}
+            - name: PATCH_CONSOLE_CLUSTER_DIRECTORY
+              value: {{ .Values.hub.clusterDirectory | quote }}
+            - name: PATCH_CONSOLE_PRODUCTION
+              value: {{ .Values.production | quote }}
+            {{- if .Values.akp.url }}
+            - name: PATCH_CONSOLE_AKP_URL
+              value: {{ .Values.akp.url | quote }}
+            {{- end }}
+            {{- if .Values.akp.tokenSecret.name }}
+            - name: PATCH_CONSOLE_AKP_TOKEN_VALUE
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.akp.tokenSecret.name }}
+                  key: {{ .Values.akp.tokenSecret.key | default "token" }}
+            # A reference, resolved at each call: the client never keeps the credential.
+            - name: PATCH_CONSOLE_AKP_TOKEN
+              value: env:PATCH_CONSOLE_AKP_TOKEN_VALUE
+            {{- end }}
+            {{- if .Values.blobStore.enabled }}
+            - name: PATCH_CONSOLE_BLOB_DIR
+              value: /var/lib/patch-console/blobs
+            {{- end }}
+            {{- if .Values.hub.tls.secretName }}
+            - name: PATCH_CONSOLE_TLS_CERT_FILE
+              value: /var/run/secrets/patch-console/tls/tls.crt
+            - name: PATCH_CONSOLE_TLS_KEY_FILE
+              value: /var/run/secrets/patch-console/tls/tls.key
+            {{- if .Values.hub.tls.clientCASecret }}
+            - name: PATCH_CONSOLE_TLS_CLIENT_CA_FILE
+              value: /var/run/secrets/patch-console/tls-client-ca/ca.crt
+            {{- end }}
+            {{- end }}
+            {{- if .Values.mirror.stageClaim }}
+            - name: PATCH_CONSOLE_MIRROR_STAGE_DIR
+              value: /var/lib/patch-console/mirror-stage
+            - name: PATCH_CONSOLE_MIRROR_QUARANTINE
+              value: {{ .Values.mirror.quarantine | quote }}
+            {{- end }}
+            {{- if .Values.mirror.publicKeysSecret }}
+            - name: PATCH_CONSOLE_MIRROR_PUBLIC_KEYS
+              value: /var/run/secrets/patch-console/mirror-keys/keys.pem
+            {{- end }}
+            - name: PATCH_CONSOLE_MIRROR_REQUIRE_SIGNATURE
+              value: {{ .Values.mirror.requireSignature | quote }}
+            {{- with .Values.mirror.trivyDb }}
+            - name: PATCH_CONSOLE_MIRROR_TRIVY_DB
+              value: {{ . | quote }}
+            {{- end }}
+            {{- with .Values.mirror.trivyJavaDb }}
+            - name: PATCH_CONSOLE_MIRROR_TRIVY_JAVA_DB
+              value: {{ . | quote }}
+            {{- end }}
+            {{- with .Values.mirror.trivyChecks }}
+            - name: PATCH_CONSOLE_MIRROR_TRIVY_CHECKS
+              value: {{ . | quote }}
+            {{- end }}
+            {{- if .Values.feeds.existingClaim }}
+            - name: PATCH_CONSOLE_FEED_MIRROR
+              value: /var/lib/patch-console/feeds
+            {{- else if .Values.feeds.url }}
+            - name: PATCH_CONSOLE_FEED_URL
+              value: {{ .Values.feeds.url | quote }}
+            {{- end }}
+            - name: PATCH_CONSOLE_ANALYTICS
+              value: {{ .Values.analytics.backend | quote }}
+            - name: PATCH_CONSOLE_ANALYTICS_TTL_DAYS
+              value: {{ .Values.analytics.ttlDays | quote }}
+            {{- if .Values.analytics.dsnSecret }}
+            - name: PATCH_CONSOLE_ANALYTICS_DSN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.analytics.dsnSecret | quote }}
+                  key: {{ .Values.analytics.dsnKey | quote }}
+            {{- end }}
+            - name: PATCH_CONSOLE_FEED_MAX_AGE
+              value: {{ .Values.feeds.maxAge | quote }}
+            - name: PATCH_CONSOLE_FEED_INTERVAL
+              value: {{ .Values.feeds.interval | quote }}
+            - name: PATCH_CONSOLE_SLA_INTERVAL
+              value: {{ .Values.sla.interval | quote }}
+            {{- if .Values.smtp.host }}
+            - name: PATCH_CONSOLE_SMTP_HOST
+              value: {{ .Values.smtp.host | quote }}
+            - name: PATCH_CONSOLE_SMTP_PORT
+              value: {{ .Values.smtp.port | quote }}
+            - name: PATCH_CONSOLE_SMTP_FROM
+              value: {{ .Values.smtp.from | quote }}
+            - name: PATCH_CONSOLE_SMTP_TLS
+              value: {{ .Values.smtp.tls | quote }}
+            {{- if .Values.smtp.existingSecret }}
+            - name: PATCH_CONSOLE_SMTP_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.smtp.existingSecret }}
+                  key: username
+            - name: PATCH_CONSOLE_SMTP_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.smtp.existingSecret }}
+                  key: password
+            {{- end }}
+            {{- end }}
+            {{- if .Values.telemetry.otlpEndpoint }}
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: {{ .Values.telemetry.otlpEndpoint | quote }}
+            {{- end }}
+            - name: PATCH_CONSOLE_DISCOVERY_CACHE_DIR
+              value: /var/lib/patch-console/plugins
+            - name: PATCH_CONSOLE_DISCOVERY_OFFLINE
+              value: {{ .Values.discovery.offline | quote }}
+            {{- with .Values.discovery.registry }}
+            - name: PATCH_CONSOLE_DISCOVERY_REGISTRY
+              value: {{ . | quote }}
+            {{- end }}
+            {{- if .Values.discovery.pluginDir }}
+            - name: PATCH_CONSOLE_DISCOVERY_PLUGIN_DIR
+              value: {{ .Values.discovery.pluginDir | quote }}
+            {{- end }}
+            {{- if .Values.discovery.pinsSecret }}
+            - name: PATCH_CONSOLE_DISCOVERY_PLUGINS_FILE
+              value: /var/run/secrets/patch-console/discovery-pins/plugins.json
+            {{- end }}
+            {{- with .Values.hub.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            {{- if .Values.blobStore.enabled }}
+            - name: blobs
+              mountPath: /var/lib/patch-console/blobs
+            {{- end }}
+            {{- if .Values.feeds.existingClaim }}
+            - name: feeds
+              mountPath: /var/lib/patch-console/feeds
+              readOnly: {{ not .Values.mirror.stageClaim }}
+            {{- end }}
+            {{- if .Values.mirror.stageClaim }}
+            - name: mirror-stage
+              mountPath: /var/lib/patch-console/mirror-stage
+              readOnly: true
+            {{- end }}
+            {{- if .Values.hub.tls.secretName }}
+            - name: tls
+              mountPath: /var/run/secrets/patch-console/tls
+              readOnly: true
+            {{- end }}
+            {{- if .Values.hub.tls.clientCASecret }}
+            - name: tls-client-ca
+              mountPath: /var/run/secrets/patch-console/tls-client-ca
+              readOnly: true
+            {{- end }}
+            {{- if .Values.mirror.publicKeysSecret }}
+            - name: mirror-keys
+              mountPath: /var/run/secrets/patch-console/mirror-keys
+              readOnly: true
+            {{- end }}
+            - name: discovery-plugins
+              mountPath: /var/lib/patch-console/plugins
+            {{- if .Values.discovery.pinsSecret }}
+            - name: discovery-pins
+              mountPath: /var/run/secrets/patch-console/discovery-pins
+              readOnly: true
+            {{- end }}
+            {{- include "patch-console.databaseVolumeMounts" . | nindent 12 }}
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+              {{- if .Values.hub.tls.secretName }}
+              scheme: HTTPS
+              {{- end }}
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+              {{- if .Values.hub.tls.secretName }}
+              scheme: HTTPS
+              {{- end }}
+          resources:
+            {{- toYaml .Values.hub.resources | nindent 12 }}
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: discovery-plugins
+          emptyDir:
+            sizeLimit: {{ .Values.discovery.cacheSizeLimit }}
+        {{- if .Values.discovery.pinsSecret }}
+        - name: discovery-pins
+          secret:
+            secretName: {{ .Values.discovery.pinsSecret }}
+            defaultMode: 0440
+        {{- end }}
+        {{- if .Values.blobStore.enabled }}
+        - name: blobs
+          {{- if .Values.blobStore.existingClaim }}
+          persistentVolumeClaim:
+            claimName: {{ .Values.blobStore.existingClaim }}
+          {{- else }}
+          # Lost with the pod: components stay in the database, documents do not. Production sets existingClaim.
+          emptyDir:
+            sizeLimit: {{ .Values.blobStore.sizeLimit }}
+          {{- end }}
+        {{- end }}
+        {{- if .Values.feeds.existingClaim }}
+        - name: feeds
+          persistentVolumeClaim:
+            claimName: {{ .Values.feeds.existingClaim }}
+            readOnly: {{ not .Values.mirror.stageClaim }}
+        {{- end }}
+        {{- if .Values.mirror.stageClaim }}
+        - name: mirror-stage
+          persistentVolumeClaim:
+            claimName: {{ .Values.mirror.stageClaim }}
+            readOnly: true
+        {{- end }}
+        {{- if .Values.hub.tls.secretName }}
+        - name: tls
+          secret:
+            secretName: {{ .Values.hub.tls.secretName }}
+            defaultMode: 0440
+        {{- end }}
+        {{- if .Values.hub.tls.clientCASecret }}
+        - name: tls-client-ca
+          secret:
+            secretName: {{ .Values.hub.tls.clientCASecret }}
+            defaultMode: 0440
+        {{- end }}
+        {{- if .Values.mirror.publicKeysSecret }}
+        - name: mirror-keys
+          secret:
+            secretName: {{ .Values.mirror.publicKeysSecret }}
+            defaultMode: 0440
+        {{- end }}
+        {{- include "patch-console.databaseVolumes" . | nindent 8 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "patch-console.fullname" . }}-hub
+  labels:
+    {{- include "patch-console.labels" . | nindent 4 }}
+    app.kubernetes.io/component: hub
+spec:
+  type: {{ .Values.hub.service.type }}
+  ports:
+    - port: {{ .Values.hub.service.port }}
+      targetPort: http
+      name: http
+      # The hub serves h2c (Connect streaming needs HTTP/2 end to end).
+      appProtocol: kubernetes.io/h2c
+  selector:
+    {{- include "patch-console.selectorLabels" (dict "component" "hub" "Release" .Release "Chart" .Chart) | nindent 4 }}

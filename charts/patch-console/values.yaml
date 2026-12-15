@@ -1,0 +1,347 @@
+# Patch Console. Production installs set `production: true` and every
+# secret through an existing Secret; values.schema.json enforces it.
+production: false
+
+image:
+  registry: ghcr.io
+  pullPolicy: IfNotPresent
+  # One image for every Go role; the role is chosen by args (hub, migrate up).
+  # A digest (sha256:<64 hex>) wins over the tag and is required when production is true (FR-SEC-01): a tag can be moved,
+  # a digest cannot. `registry` is the bank's own registry, where the images were mirrored, scanned and signed.
+  patchConsole:
+    repository: appscode/patch-console
+    tag: v2026.11.15
+    digest: ""
+  ui:
+    repository: appscode/patch-console-ui
+    tag: v2026.11.15
+    digest: ""
+
+# Naming. Resources are named <release>-<chart>-<role>, or <release>-<role> when the release name already
+# holds the chart name; as a subchart nothing depends on the release being called "patch-console".
+nameOverride: ""
+fullnameOverride: ""
+
+# Settings an umbrella chart shares with its subcharts: global.publicUrl stands in for publicUrl and
+# global.imagePullSecrets is added to imagePullSecrets.
+global: {}
+
+# Secrets (names, in this namespace) holding registry credentials, for every pod of the chart (hub, UI, migrate Job).
+# Either [{name: regcred}] or [regcred].
+imagePullSecrets: []
+
+# The browser origin of the console, e.g. https://patch.example.com. iam's
+# callback is <publicUrl><apiPrefix>/iam/casdoor/callback (by default
+# <publicUrl>/patch/api/iam/casdoor/callback) and that exact URI must be
+# a redirect URI of the Casdoor application.
+publicUrl: ""
+
+# Where the console lives on its host. The UI is served under basePath and the hub's API, which the UI's nginx proxies with
+# the prefix stripped, under apiPrefix. Both are under /patch so that the console can share a host with products that own
+# /api, /accounts, /console and /id; a host serving only the console works with the defaults too. basePath is also the Path
+# of the console's session cookies (patch_console_session, patch_console_csrf). apiPrefix must lie under basePath. The UI
+# image is built for the base /patch/ (ui/vite.config.ts): another basePath needs an image built for it.
+basePath: /patch
+apiPrefix: /patch/api
+
+# Allows http URLs and non-Secure cookies. Local development only; refused
+# when production is true.
+insecureHttp: false
+
+hub:
+  replicaCount: 1
+  httpAddr: ":8080"
+  service:
+    type: ClusterIP
+    port: 8080
+  resources:
+    requests: { cpu: 250m, memory: 256Mi }
+    limits: { memory: 1Gi }
+  # TLS on the hub's own listener (TLS 1.2 or higher). Name a kubernetes.io/tls Secret and the hub serves HTTPS itself;
+  # leave it empty when a gateway or service mesh terminates TLS in front. clientCASecret (key ca.crt) additionally
+  # requires client certificates. The certificate is re-read when the Secret changes, so cert-manager renewals need no restart.
+  tls:
+    secretName: ""
+    clientCASecret: ""
+  # Where cluster identity comes from: "akp" (AKP's cluster registry, the source of truth; required when production is
+  # true) or "table" (clusters typed into the console: a development and test fallback).
+  clusterDirectory: table
+  # Extra container env entries (name/value or valueFrom), appended as given.
+  extraEnv: []
+
+# AKP's API, read for cluster identity (id, name, owner organization). The token is an iam API token or service credential
+# held in an existing Secret; the hub holds a reference to it and never stores it.
+akp:
+  url: ""
+  tokenSecret:
+    name: ""
+    key: token
+
+ui:
+  replicaCount: 1
+  # URL of the hub Service, the UI nginx proxy_pass target for apiPrefix.
+  # Empty means "<release>-hub:<hub.service.port>".
+  hubUpstream: ""
+  # Runtime settings of the console (/patch/config.js). clusterUiBaseUrl is cluster-ui's address; with it
+  # findings link to its CVE report. clusterUiCveReportPath is the path template ({cluster} is replaced).
+  # csrfCookie and csrfHeader are the readable CSRF cookie and the header calls echo it in. identity "iam" signs
+  # people in through iam; "host" leaves sign-in (signInURL, sent redirect_to) and sign-out (signOutURL, a POST
+  # with the token as _csrf) to a host that embeds the console. Behind AKP: csrfCookie _csrf, csrfHeader
+  # X-Csrf-Token, identity host (AKP's _csrf must be readable: CSRF_COOKIE_HTTP_ONLY = false).
+  config:
+    clusterUiBaseUrl: ""
+    clusterUiCveReportPath: /clusters/{cluster}/security/cve-report
+    csrfCookie: patch_console_csrf
+    csrfHeader: X-Iam-Csrf-Token
+    identity: iam
+    signInURL: /accounts/user/login
+    signOutURL: /accounts/user/logout
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 8080
+    nodePort: "" # only used when service.type is NodePort, for local KIND access
+  resources:
+    requests: { cpu: 50m, memory: 64Mi }
+    limits: { memory: 256Mi }
+
+migrate:
+  backoffLimit: 3
+  resources:
+    requests: { cpu: 100m, memory: 128Mi }
+    limits: { memory: 512Mi }
+
+# Postgres 18 or newer is required. The chart bundles no datastore.
+postgres:
+  # Preferred: a Secret holding the whole connection URL, mounted as a file
+  # and passed as PATCH_CONSOLE_DATABASE_URL_FILE. When set, the discrete
+  # fields below are not used.
+  databaseUrlSecret:
+    name: ""
+    key: url
+  host: ""
+  port: 5432
+  database: patchconsole
+  username: patchconsole
+  sslmode: require
+  existingSecret: ""
+  existingSecretPasswordKey: password
+  # Plain value for the local dev loop only; refused when production is true.
+  password: ""
+
+# iam's root key (at least 32 bytes).
+iam:
+  existingSecret: ""
+  existingSecretKey: rootKey
+  # Plain value, dev only.
+  rootKey: ""
+  # With no existingSecret and no rootKey, the chart generates and keeps a
+  # random key in a Secret. Dev only; refused when production is true.
+  generateRootKey: true
+
+casdoor:
+  # In-cluster URL the hub calls.
+  endpoint: ""
+  # URL the browser reaches Casdoor at.
+  publicUrl: ""
+  organization: ""
+  application: ""
+  clientId: ""
+  existingSecret: ""
+  existingSecretClientSecretKey: clientSecret
+  # Plain value, dev only; refused when production is true.
+  clientSecret: ""
+
+# Optional: when set, the hub also consumes agent signals from NATS JetStream
+# (subjects patch.ingest.<cluster id>.<kind>). The agents' HTTPS path needs no NATS.
+nats:
+  url: ""
+  # The hub creates the PATCH_INGEST stream and its consumer; turn off where the NATS operator owns them.
+  manageStream: true
+  # Optional Secret with the user and password the hub connects as.
+  existingSecret: ""
+  existingSecretUserKey: user
+  existingSecretPasswordKey: password
+
+# The public REST API: /patch/api/v1/... with access tokens (docs/rest-api.md). Connect, gRPC and gRPC-Web, which the UI and
+# the agents use, are not affected. Off removes the /v1 routes.
+rest:
+  enabled: true
+  # Limits per token (read 600/min, write 120/min, heavy 20/min), per organization (3000/min) and per address (1200/min), and
+  # the failed-attempt limits. Without valkey.addr the counters are kept in memory, per hub replica: enough for one replica.
+  rateLimit:
+    enabled: true
+    # Tells the counters of two installs that share one Valkey apart.
+    tenant: default
+    valkey:
+      addr: "" # host:port; a Valkey or Redis-compatible server (it is used only through Lua scripts)
+      tls: false
+      # Secret holding the password, if the server has one.
+      existingSecret: ""
+      existingSecretPasswordKey: password
+
+# Where SBOM documents are kept. Components are always kept in the database; without this the
+# documents themselves are not retained. An S3 store is not built yet, so a volume is used.
+blobStore:
+  enabled: true
+  # An existing PersistentVolumeClaim; empty uses an emptyDir (development).
+  existingClaim: ""
+  sizeLimit: 2Gi
+
+# The vulnerability feeds (EPSS, KEV, advisories) are read from an internal mirror: a directory with index.json and
+# blobs/sha256/<digest> (an OCI-layout-like tree), or the same tree over HTTP(S). Every artifact's digest is verified before use.
+# Without a mirror the data is not updated and findings are scored without EPSS and KEV.
+feeds:
+  # A volume mounted at /var/lib/patch-console/feeds (an existing claim), or a URL; both empty means no mirror.
+  existingClaim: ""
+  url: ""
+  # A feed or a scanner database older than this is stale (an alert and a notification).
+  maxAge: 48h
+  # How often the mirror is read.
+  interval: 6h
+
+# Time series (compliance score history, trend snapshots, feed and agent history): see docs/analytics.md. Postgres keeps them in the
+# console's own database; ClickHouse needs a DSN, held in an existing Secret (never a value here).
+analytics:
+  backend: postgres   # postgres | clickhouse
+  # Secret and key holding a clickhouse:// DSN (or a Postgres DSN for a separate database); empty with postgres means the console's database.
+  dsnSecret: ""
+  dsnKey: dsn
+  # Points older than this are removed (ClickHouse enforces it as a table TTL; Postgres by a daily job).
+  ttlDays: 1095
+
+# Offline mirror with staged promotion (FR-AIR-03, docs/airgap.md). With stageClaim set the hub watches a test stage, starts each new
+# artifact's quarantine when it first sees it, verifies digest and signature, and promotes into `feeds.existingClaim` (which the hub
+# then mounts read-write). Without it the feeds directory is read as it is.
+mirror:
+  stageClaim: ""
+  # How long a new artifact waits before it may be promoted (B5: 7 days).
+  quarantine: 168h
+  # A Secret holding PEM public keys (key keys.pem; ECDSA P-256 as cosign writes them, or Ed25519) and whether to insist on a signature.
+  publicKeysSecret: ""
+  requireSignature: false
+  # Registry references the scanners pull from, watched for digest drift. Pin them: name@sha256:...
+  trivyDb: ""
+  trivyJavaDb: ""
+  trivyChecks: ""
+
+sla:
+  # How often deadlines are evaluated and breach notices sent.
+  interval: 1h
+
+# Mail for email notification channels. Empty host means email channels cannot send.
+smtp:
+  host: ""
+  port: 587
+  from: ""
+  # "starttls" (default), "tls" (implicit) or "none".
+  tls: starttls
+  # A Secret with the keys username and password.
+  existingSecret: ""
+
+telemetry:
+  # OTEL_EXPORTER_OTLP_ENDPOINT, unset when empty.
+  otlpEndpoint: ""
+
+# Restricted pod security. Defaults satisfy it; production refuses weaker
+# values. The UI image runs as 101 (nginx) and the Go image as 65532.
+podSecurityContext:
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: [ALL]
+
+# Infrastructure discovery in the hub (docs/discovery.md). The hub runs Steampipe plugins as child processes: the pod's own hardening
+# (non-root, read-only root file system, no capabilities, RuntimeDefault seccomp, no service account token) is the sandbox around them,
+# and each plugin gets a filtered environment, a short private home, resource limits and a process group that dies with the hub.
+discovery:
+  # Never fetch a plugin binary at run time: every binary must be in pluginDir or the cache already (air-gapped sites).
+  offline: false
+  # A mirror of ghcr.io for the official plugins (https://registry.example.com); empty means ghcr.io.
+  registry: ""
+  # Directory of plugin binaries put there by an image or an operator, mounted read-only (steampipe-plugin-<name>-<version>.plugin).
+  pluginDir: ""
+  # Where fetched binaries are cached: an emptyDir of this size, lost with the pod and verified again against its digest on use.
+  cacheSizeLimit: 2Gi
+  # A Secret holding a JSON file of plugin pins (key plugins.json) that replaces the catalog's pin of a provider whole; empty uses the catalog.
+  pinsSecret: ""
+  # Memory a plugin process may grow to (RLIMIT_AS is 8Gi in the binary; the container limit below is the hard bound).
+  resources: {}
+
+# Default-deny plus the allows each role needs. Required when production is
+# true. Each egress rule is emitted only when its `to` list (NetworkPolicy
+# peers) is set.
+networkPolicy:
+  enabled: false
+  dnsNamespaceLabels:
+    kubernetes.io/metadata.name: kube-system
+  # Peers allowed to reach the UI (ingress controller or gateway). Empty
+  # allows any source on the UI port.
+  ingressFrom: []
+  # Peers allowed to scrape the hub's /metrics.
+  metricsFrom: []
+  egress:
+    postgres: { to: [], port: 5432 }
+    casdoor: { to: [], port: 443 }
+    nats: { to: [], port: 4222 }
+    otlp: { to: [], port: 4318 }
+    # The registry the hub asks for the Trivy DB, Java DB and checks manifests (mirror.trivyDb and friends).
+    registry: { to: [], port: 443 }
+    # The analytics store when it is not the console's own database (analytics.dsnSecret): ClickHouse's native port.
+    analytics: { to: [], port: 9000 }
+    # The infrastructure the discovery sources name: vCenter (443), Prism Central (9440), Keystone and Nova (5000 and the
+    # compute endpoint's port). Peers are the platforms' addresses; list every port a source needs.
+    discovery: { to: [], ports: [443, 9440, 5000] }
+    # The endpoints of the cloud sources (AWS, Azure, Google Cloud, Oracle Cloud, DigitalOcean). A NetworkPolicy has no host names, so
+    # list the address ranges of the APIs the sources use, one entry per provider: {name: aws, to: [{ipBlock: {cidr: ...}}], ports: [443]}.
+    # Empty means no cloud source can reach its API from the hub.
+    providerEndpoints: []
+
+# Egress-deny profile for scanner and CI namespaces (FR-SEC-05, B5). Rendered into each namespace named here: everything is denied
+# except DNS and the peers listed, which should be the internal mirror (vulnerability database) and the bank's registry, and nothing
+# else. A credential stealer in a compromised scanner then has nowhere to send what it finds. These namespaces are not the product's:
+# the Trivy Operator's and the CI runners' (docs/supply-chain.md). Needs at least one peer.
+scannerEgress:
+  enabled: false
+  namespaces: []
+  dnsNamespaceLabels:
+    kubernetes.io/metadata.name: kube-system
+  allow:
+    mirror: { to: [], port: 443 }
+    registry: { to: [], port: 443 }
+
+# Routing is optional, and both are off by default: an umbrella chart (kubepatch) that owns the host's Gateway
+# and its routes sets neither and routes basePath to the <fullname>-ui Service itself. Either object routes one
+# path to the UI Service, whose nginx serves /patch/ and proxies apiPrefix to the hub; on a host of its own the
+# default path "/" also redirects to the console.
+#
+# httpRoute: a Gateway API HTTPRoute for the platform's Envoy Gateway based gateway. parentRefs names the
+# Gateway (and its listener, sectionName).
+httpRoute:
+  enabled: false
+  parentRefs: []
+  hostnames: []
+  path: /
+  annotations: {}
+  # Gateway API route timeouts, e.g. {request: 60s}; empty uses the gateway's.
+  timeouts: {}
+# ingress: a fallback for clusters whose gateway is an Ingress controller.
+ingress:
+  enabled: false
+  className: ""
+  host: ""
+  path: /
+  pathType: Prefix
+  annotations: {}
+  tls: []
+
+monitoring:
+  serviceMonitor:
+    enabled: false
+    interval: 30s
+    scrapeTimeout: 10s
+    labels: {}

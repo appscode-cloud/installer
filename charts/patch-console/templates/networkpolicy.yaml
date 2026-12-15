@@ -1,0 +1,147 @@
+{{- if .Values.networkPolicy.enabled }}
+{{- $np := .Values.networkPolicy }}
+{{- $fullname := include "patch-console.fullname" . }}
+# Default deny for every pod of this release, then only what each role needs.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $fullname }}-default-deny
+  labels:
+    {{- include "patch-console.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: {{ include "patch-console.name" . }}
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  policyTypes: [Ingress, Egress]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $fullname }}-allow-dns
+  labels:
+    {{- include "patch-console.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: {{ include "patch-console.name" . }}
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              {{- toYaml $np.dnsNamespaceLabels | nindent 14 }}
+      ports:
+        - { protocol: UDP, port: 53 }
+        - { protocol: TCP, port: 53 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $fullname }}-ui
+  labels:
+    {{- include "patch-console.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: {{ include "patch-console.name" . }}
+      app.kubernetes.io/instance: {{ .Release.Name }}
+      app.kubernetes.io/component: ui
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - {{- with $np.ingressFrom }}
+      from:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      ports:
+        - { protocol: TCP, port: {{ .Values.ui.service.targetPort }} }
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: {{ include "patch-console.name" . }}
+              app.kubernetes.io/instance: {{ .Release.Name }}
+              app.kubernetes.io/component: hub
+      ports:
+        - { protocol: TCP, port: 8080 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $fullname }}-hub
+  labels:
+    {{- include "patch-console.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: {{ include "patch-console.name" . }}
+      app.kubernetes.io/instance: {{ .Release.Name }}
+      app.kubernetes.io/component: hub
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: {{ include "patch-console.name" . }}
+              app.kubernetes.io/instance: {{ .Release.Name }}
+              app.kubernetes.io/component: ui
+        {{- with $np.metricsFrom }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      ports:
+        - { protocol: TCP, port: 8080 }
+  egress:
+    {{- range $name, $rule := dict "postgres" $np.egress.postgres "casdoor" $np.egress.casdoor "nats" $np.egress.nats "otlp" $np.egress.otlp "registry" $np.egress.registry "analytics" $np.egress.analytics }}
+    {{- if $rule.to }}
+    # {{ $name }}
+    - to:
+        {{- toYaml $rule.to | nindent 8 }}
+      ports:
+        - { protocol: TCP, port: {{ $rule.port }} }
+    {{- end }}
+    {{- end }}
+    {{- range $np.egress.providerEndpoints }}
+    # discovery: the {{ .name }} API (cloud sources)
+    - to:
+        {{- toYaml .to | nindent 8 }}
+      ports:
+        {{- range .ports | default (list 443) }}
+        - { protocol: TCP, port: {{ . }} }
+        {{- end }}
+    {{- end }}
+    {{- with $np.egress.discovery }}
+    {{- if .to }}
+    # discovery: the vCenter, Prism Central and Keystone endpoints the sources name (docs/discovery.md)
+    - to:
+        {{- toYaml .to | nindent 8 }}
+      ports:
+        {{- range .ports }}
+        - { protocol: TCP, port: {{ . }} }
+        {{- end }}
+    {{- end }}
+    {{- end }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $fullname }}-migrate
+  labels:
+    {{- include "patch-console.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: {{ include "patch-console.name" . }}
+      app.kubernetes.io/instance: {{ .Release.Name }}
+      app.kubernetes.io/component: migrate
+  policyTypes: [Egress]
+  egress:
+    {{- if $np.egress.postgres.to }}
+    - to:
+        {{- toYaml $np.egress.postgres.to | nindent 8 }}
+      ports:
+        - { protocol: TCP, port: {{ $np.egress.postgres.port }} }
+    {{- else }}
+    []
+    {{- end }}
+{{- end }}

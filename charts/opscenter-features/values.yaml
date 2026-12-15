@@ -166,7 +166,7 @@ helm:
     panopticon:
       version: "v2026.9.18"
     patch-console-agent:
-      version: "0.1.0"
+      version: "v2026.11.15"
     prepare-cluster:
       version: "v2023.12.21"
     prometheus-adapter:

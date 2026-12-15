@@ -1,0 +1,12 @@
+{{- if and .Values.agent.controls.enabled .Values.agent.controls.exceptions }}
+# The exceptions of the controls collector, read from a file so a change takes effect on the next scan without a restart.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "patch-console-agent.fullname" . }}-controls
+  labels:
+    {{- include "patch-console-agent.labels" . | nindent 4 }}
+data:
+  exceptions.yaml: |
+    {{- dict "exceptions" .Values.agent.controls.exceptions | toYaml | nindent 4 }}
+{{- end }}

@@ -1,0 +1,293 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "title": "patch-console",
+  "type": "object",
+  "properties": {
+    "rest": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "rateLimit": {
+          "type": "object",
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "tenant": { "type": "string", "minLength": 1 },
+            "valkey": {
+              "type": "object",
+              "properties": {
+                "addr": { "type": "string", "description": "host:port of a Valkey or Redis-compatible server; empty keeps the counters in memory, per hub replica." },
+                "tls": { "type": "boolean" },
+                "existingSecret": { "type": "string" },
+                "existingSecretPasswordKey": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "production": {
+      "type": "boolean",
+      "description": "Set true for any real install. When true, refuses plain-text secrets, plain http URLs, weaker pod security and a missing NetworkPolicy."
+    },
+    "nameOverride": { "type": "string" },
+    "fullnameOverride": { "type": "string", "maxLength": 50 },
+    "global": { "type": "object", "properties": { "publicUrl": { "type": "string" } } },
+    "imagePullSecrets": {
+      "type": "array",
+      "items": { "anyOf": [{ "type": "string", "minLength": 1 }, { "type": "object", "required": ["name"], "properties": { "name": { "type": "string", "minLength": 1 } } }] }
+    },
+    "publicUrl": { "type": "string" },
+    "basePath": { "type": "string", "pattern": "^/([A-Za-z0-9._~-]+(/[A-Za-z0-9._~-]+)*/?)?$", "description": "Where the console is served and the Path of its cookies, e.g. /patch." },
+    "apiPrefix": { "type": "string", "pattern": "^/[A-Za-z0-9._~-]+(/[A-Za-z0-9._~-]+)*/?$", "description": "Where the browser reaches the hub's API, under basePath, e.g. /patch/api. Never a bare /api on a shared host." },
+    "ingress": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "path": { "type": "string", "pattern": "^/" },
+        "pathType": { "enum": ["Prefix", "Exact", "ImplementationSpecific"] }
+      }
+    },
+    "httpRoute": {
+      "type": "object",
+      "properties": { "enabled": { "type": "boolean" }, "path": { "type": "string", "pattern": "^/" } }
+    },
+    "ui": {
+      "type": "object",
+      "properties": { "service": { "type": "object", "properties": { "type": { "enum": ["ClusterIP", "NodePort", "LoadBalancer"] } } } }
+    },
+    "insecureHttp": { "type": "boolean" },
+    "postgres": {
+      "type": "object",
+      "properties": {
+        "databaseUrlSecret": { "type": "object", "properties": { "name": { "type": "string" } } },
+        "existingSecret": { "type": "string" },
+        "password": { "type": "string" },
+        "sslmode": { "type": "string", "enum": ["disable", "allow", "prefer", "require", "verify-ca", "verify-full"] }
+      }
+    },
+    "iam": {
+      "type": "object",
+      "properties": {
+        "existingSecret": { "type": "string" },
+        "rootKey": { "type": "string" },
+        "generateRootKey": { "type": "boolean" }
+      }
+    },
+    "casdoor": {
+      "type": "object",
+      "properties": {
+        "endpoint": { "type": "string" },
+        "publicUrl": { "type": "string" },
+        "organization": { "type": "string" },
+        "application": { "type": "string" },
+        "clientId": { "type": "string" },
+        "existingSecret": { "type": "string" },
+        "clientSecret": { "type": "string" }
+      }
+    },
+    "image": {
+      "type": "object",
+      "properties": {
+        "patchConsole": { "type": "object", "properties": { "digest": { "type": "string", "pattern": "^(sha256:[0-9a-f]{64})?$" } } },
+        "ui": { "type": "object", "properties": { "digest": { "type": "string", "pattern": "^(sha256:[0-9a-f]{64})?$" } } }
+      }
+    },
+    "akp": {
+      "type": "object",
+      "properties": {
+        "url": { "type": "string" },
+        "tokenSecret": { "type": "object", "properties": { "name": { "type": "string" }, "key": { "type": "string" } } }
+      }
+    },
+    "hub": {
+      "type": "object",
+      "properties": {
+        "service": { "type": "object", "properties": { "type": { "enum": ["ClusterIP", "NodePort", "LoadBalancer"] } } },
+        "clusterDirectory": { "type": "string", "enum": ["table", "akp"] },
+        "resources": { "type": "object" },
+        "tls": { "type": "object", "properties": { "secretName": { "type": "string" }, "clientCASecret": { "type": "string" } } }
+      }
+    },
+    "discovery": {
+      "type": "object",
+      "properties": {
+        "offline": { "type": "boolean" },
+        "registry": { "type": "string" },
+        "pluginDir": { "type": "string" },
+        "cacheSizeLimit": { "type": "string" },
+        "pinsSecret": { "type": "string" }
+      }
+    },
+    "analytics": {
+      "type": "object",
+      "properties": {
+        "backend": { "enum": ["postgres", "clickhouse"] },
+        "dsnSecret": { "type": "string" },
+        "dsnKey": { "type": "string" },
+        "ttlDays": { "type": "integer", "minimum": 1 }
+      },
+      "if": { "properties": { "backend": { "const": "clickhouse" } }, "required": ["backend"] },
+      "then": { "properties": { "dsnSecret": { "minLength": 1, "description": "analytics.backend is clickhouse: name the Secret holding its DSN." } }, "required": ["dsnSecret"] }
+    },
+    "mirror": {
+      "type": "object",
+      "properties": {
+        "quarantine": { "type": "string", "pattern": "^[0-9]+(ms|s|m|h)$" },
+        "requireSignature": { "type": "boolean" },
+        "publicKeysSecret": { "type": "string" },
+        "trivyDb": { "type": "string" },
+        "trivyJavaDb": { "type": "string" },
+        "trivyChecks": { "type": "string" }
+      },
+      "if": { "properties": { "requireSignature": { "const": true } }, "required": ["requireSignature"] },
+      "then": { "properties": { "publicKeysSecret": { "minLength": 1, "description": "mirror.requireSignature is true: name the Secret holding the trusted public keys." } }, "required": ["publicKeysSecret"] }
+    },
+    "podSecurityContext": { "type": "object" },
+    "containerSecurityContext": { "type": "object" },
+    "networkPolicy": { "type": "object", "properties": { "enabled": { "type": "boolean" } } }
+  },
+  "allOf": [
+    {
+      "description": "Always required: where the console is served and which Casdoor application it signs in through.",
+      "required": ["casdoor"],
+      "anyOf": [
+        { "required": ["publicUrl"], "properties": { "publicUrl": { "minLength": 1 } } },
+        { "required": ["global"], "properties": { "global": { "required": ["publicUrl"], "properties": { "publicUrl": { "minLength": 1 } } } } }
+      ],
+      "properties": {
+        "casdoor": {
+          "required": ["endpoint", "publicUrl", "organization", "application", "clientId"],
+          "properties": {
+            "endpoint": { "minLength": 1 },
+            "publicUrl": { "minLength": 1 },
+            "organization": { "minLength": 1 },
+            "application": { "minLength": 1 },
+            "clientId": { "minLength": 1 }
+          }
+        }
+      }
+    },
+    {
+      "description": "Postgres needs a whole-URL Secret, or a host with a password source.",
+      "anyOf": [
+        { "properties": { "postgres": { "properties": { "databaseUrlSecret": { "properties": { "name": { "minLength": 1 } }, "required": ["name"] } }, "required": ["databaseUrlSecret"] } }, "required": ["postgres"] },
+        {
+          "properties": {
+            "postgres": {
+              "properties": { "host": { "minLength": 1 } },
+              "required": ["host"],
+              "anyOf": [
+                { "properties": { "existingSecret": { "minLength": 1 } }, "required": ["existingSecret"] },
+                { "properties": { "password": { "minLength": 1 } }, "required": ["password"] }
+              ]
+            }
+          },
+          "required": ["postgres"]
+        }
+      ]
+    },
+    {
+      "description": "A Casdoor client secret from a Secret or a plain value.",
+      "properties": {
+        "casdoor": {
+          "anyOf": [
+            { "properties": { "existingSecret": { "minLength": 1 } }, "required": ["existingSecret"] },
+            { "properties": { "clientSecret": { "minLength": 1 } }, "required": ["clientSecret"] }
+          ]
+        }
+      }
+    },
+    {
+      "description": "An IAM root key from a Secret, a plain value, or the generated dev Secret.",
+      "properties": {
+        "iam": {
+          "anyOf": [
+            { "properties": { "existingSecret": { "minLength": 1 } }, "required": ["existingSecret"] },
+            { "properties": { "rootKey": { "minLength": 32 } }, "required": ["rootKey"] },
+            { "properties": { "generateRootKey": { "const": true } }, "required": ["generateRootKey"] }
+          ]
+        }
+      }
+    },
+    {
+      "if": { "properties": { "production": { "const": true } }, "required": ["production"] },
+      "then": {
+        "properties": {
+          "insecureHttp": { "const": false, "description": "production is true: insecureHttp must be false (Secure cookies, https only)." },
+          "hub": {
+            "properties": { "clusterDirectory": { "const": "akp", "description": "production is true: AKP's cluster registry is the source of cluster identity (hub.clusterDirectory=akp); the table is a development fallback." } },
+            "required": ["clusterDirectory"]
+          },
+          "akp": {
+            "properties": {
+              "url": { "pattern": "^https://", "description": "production is true: akp.url must be the https URL of the AKP API." },
+              "tokenSecret": { "properties": { "name": { "minLength": 1, "description": "production is true: akp.tokenSecret.name names the Secret holding the AKP service credential." } }, "required": ["name"] }
+            },
+            "required": ["url", "tokenSecret"]
+          },
+          "postgres": {
+            "properties": {
+              "password": { "const": "", "description": "production is true: postgres.password must be empty, set postgres.existingSecret or postgres.databaseUrlSecret.name instead." },
+              "sslmode": { "enum": ["require", "verify-ca", "verify-full"], "description": "production is true: postgres.sslmode must use TLS." }
+            },
+            "anyOf": [
+              { "properties": { "databaseUrlSecret": { "properties": { "name": { "minLength": 1 } }, "required": ["name"] } }, "required": ["databaseUrlSecret"] },
+              { "properties": { "existingSecret": { "minLength": 1 } }, "required": ["existingSecret"] }
+            ]
+          },
+          "iam": {
+            "properties": {
+              "rootKey": { "const": "", "description": "production is true: iam.rootKey must be empty, set iam.existingSecret instead." },
+              "generateRootKey": { "const": false, "description": "production is true: iam.generateRootKey must be false, set iam.existingSecret instead." },
+              "existingSecret": { "minLength": 1 }
+            },
+            "required": ["existingSecret"]
+          },
+          "casdoor": {
+            "properties": {
+              "clientSecret": { "const": "", "description": "production is true: casdoor.clientSecret must be empty, set casdoor.existingSecret instead." },
+              "existingSecret": { "minLength": 1 },
+              "endpoint": { "pattern": "^https://", "description": "production is true: casdoor.endpoint must be an https URL." },
+              "publicUrl": { "pattern": "^https://", "description": "production is true: casdoor.publicUrl must be an https URL." }
+            },
+            "required": ["existingSecret"]
+          },
+          "image": {
+            "properties": {
+              "patchConsole": { "properties": { "digest": { "pattern": "^sha256:[0-9a-f]{64}$", "description": "production is true: image.patchConsole.digest must be a sha256 digest; a tag can be moved." } }, "required": ["digest"] },
+              "ui": { "properties": { "digest": { "pattern": "^sha256:[0-9a-f]{64}$", "description": "production is true: image.ui.digest must be a sha256 digest; a tag can be moved." } }, "required": ["digest"] }
+            },
+            "required": ["patchConsole", "ui"]
+          },
+          "podSecurityContext": {
+            "properties": {
+              "runAsNonRoot": { "const": true },
+              "seccompProfile": { "properties": { "type": { "const": "RuntimeDefault" } }, "required": ["type"] }
+            },
+            "required": ["runAsNonRoot", "seccompProfile"]
+          },
+          "containerSecurityContext": {
+            "properties": {
+              "allowPrivilegeEscalation": { "const": false },
+              "readOnlyRootFilesystem": { "const": true },
+              "capabilities": {
+                "properties": { "drop": { "type": "array", "contains": { "const": "ALL" } } },
+                "required": ["drop"]
+              }
+            },
+            "required": ["allowPrivilegeEscalation", "readOnlyRootFilesystem", "capabilities"]
+          },
+          "networkPolicy": {
+            "properties": { "enabled": { "const": true, "description": "production is true: networkPolicy.enabled must be true." } },
+            "required": ["enabled"]
+          }
+        },
+        "anyOf": [
+          { "required": ["publicUrl"], "properties": { "publicUrl": { "pattern": "^https://", "description": "production is true: publicUrl must be an https URL." } } },
+          { "required": ["global"], "properties": { "global": { "required": ["publicUrl"], "properties": { "publicUrl": { "pattern": "^https://", "description": "production is true: global.publicUrl must be an https URL." } } } } }
+        ],
+        "required": ["hub", "akp", "postgres", "iam", "casdoor", "image", "podSecurityContext", "containerSecurityContext", "networkPolicy"]
+      }
+    }
+  ]
+}

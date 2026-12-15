@@ -56,6 +56,8 @@ for dir in charts/*/; do
         [[ "$dir" = "service-gateway-presets" ]] ||
         [[ "$dir" = "service-provider" ]] ||
         [[ "$dir" = "service-vault" ]] ||
+        [[ "$dir" = "patch-console" ]] ||
+        [[ "$dir" = "patch-console-agent" ]] ||
         [[ "$dir" = "smtprelay" ]] ||
         [[ "$dir" = "trust-console" ]] ||
         [[ "$dir" = "trust-console-agent" ]] ||

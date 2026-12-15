@@ -125,7 +125,7 @@ The following table lists the configurable parameters of the `opscenter-features
 | helm.releases.opencost-grafana-dashboards.version                       |                                 | <code>"v2023.10.1"</code>                  |
 | helm.releases.opscenter-features.version                                |                                 | <code>"v2026.11.15"</code>                 |
 | helm.releases.panopticon.version                                        |                                 | <code>"v2026.9.18"</code>                  |
-| helm.releases.patch-console-agent.version                               |                                 | <code>"0.1.0"</code>                       |
+| helm.releases.patch-console-agent.version                               |                                 | <code>"v2026.11.15"</code>                 |
 | helm.releases.prepare-cluster.version                                   |                                 | <code>"v2023.12.21"</code>                 |
 | helm.releases.prometheus-adapter.version                                |                                 | <code>"4.9.0"</code>                       |
 | helm.releases.otel-nats.version                                         |                                 | <code>"v2026.9.22"</code>                  |

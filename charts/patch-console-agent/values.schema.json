@@ -1,0 +1,260 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "title": "patch-console-agent",
+  "type": "object",
+  "properties": {
+    "production": {
+      "type": "boolean",
+      "description": "Set true for any real install. When true, refuses a plain-text token, unverified TLS, weaker pod security and a missing NetworkPolicy."
+    },
+    "image": { "type": "object", "properties": { "digest": { "type": "string", "pattern": "^(sha256:[0-9a-f]{64})?$" } } },
+    "nameOverride": { "type": "string" },
+    "fullnameOverride": { "type": "string", "maxLength": 50 },
+    "imagePullSecrets": {
+      "type": "array",
+      "items": { "anyOf": [{ "type": "string", "minLength": 1 }, { "type": "object", "required": ["name"], "properties": { "name": { "type": "string", "minLength": 1 } } }] }
+    },
+    "hubUrl": { "type": "string" },
+    "clusterId": { "type": "string" },
+    "externalClusterId": { "type": "string" },
+    "enrollment": {
+      "type": "object",
+      "properties": {
+        "token": { "type": "string" },
+        "existingSecret": { "type": "string" },
+        "existingSecretKey": { "type": "string", "minLength": 1 }
+      }
+    },
+    "nats": {
+      "type": "object",
+      "properties": {
+        "url": { "type": "string" },
+        "credsSecret": { "type": "object", "properties": { "name": { "type": "string" }, "key": { "type": "string" } } }
+      }
+    },
+    "token": {
+      "type": "object",
+      "properties": {
+        "existingSecret": { "type": "string" },
+        "existingSecretKey": { "type": "string", "minLength": 1 },
+        "value": { "type": "string" }
+      }
+    },
+    "tls": {
+      "type": "object",
+      "properties": {
+        "caSecret": { "type": "object", "properties": { "name": { "type": "string" }, "key": { "type": "string" } } },
+        "insecureSkipVerify": { "type": "boolean" }
+      }
+    },
+    "agent": {
+      "type": "object",
+      "properties": {
+        "reportInterval": { "type": "string", "pattern": "^[0-9]+(ms|s|m|h)$" },
+        "heartbeatInterval": { "type": "string", "pattern": "^[0-9]+(ms|s|m|h)$" },
+        "collectors": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "enum": ["inventory", "appscode-scanner", "kyverno", "trivy-operator", "kube-bench", "trivy-compliance", "controls", "node-scan"] }
+        },
+        "controls": {
+          "type": "object",
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "frameworks": { "type": "array", "items": { "enum": ["all", "cis-1.12", "nsa-cisa", "mitre-attack"] } },
+            "excludeNamespaces": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$" } },
+            "exceptions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["controls", "reason"],
+                "additionalProperties": false,
+                "properties": {
+                  "controls": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^(\\*|PCC-[0-9]{3})$" } },
+                  "namespace": { "type": "string" },
+                  "kind": { "type": "string" },
+                  "name": { "type": "string" },
+                  "reason": { "type": "string", "minLength": 1 },
+                  "expires": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "kubeBench": {
+          "type": "object",
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "namespace": { "type": "string", "minLength": 1, "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$" },
+            "jobs": {
+              "type": "object",
+              "properties": {
+                "enabled": { "type": "boolean" },
+                "createNamespace": { "type": "boolean" },
+                "platform": { "enum": ["generic", "ocp", "rke", "rke2", "k3s", "vks", "eks", "gke", "aks", "ack"] },
+                "benchmark": { "type": "string", "pattern": "^([a-z0-9][a-z0-9.-]*)?$" },
+                "schedule": { "type": "string", "minLength": 9 },
+                "skip": { "type": "array", "items": { "type": "string", "pattern": "^[0-9]+(\\.[0-9]+)*$" } },
+                "image": {
+                  "type": "object",
+                  "properties": {
+                    "repository": { "type": "string", "minLength": 1 },
+                    "tag": { "type": "string", "minLength": 1 },
+                    "digest": { "type": "string", "pattern": "^(sha256:[0-9a-f]{64})?$" },
+                    "pullPolicy": { "enum": ["Always", "IfNotPresent", "Never"] }
+                  }
+                },
+                "hostCapabilities": { "type": "array", "items": { "type": "string", "pattern": "^[A-Z_]+$" } },
+                "ttlSecondsAfterFinished": { "type": "integer", "minimum": 3600 },
+                "activeDeadlineSeconds": { "type": "integer", "minimum": 60, "maximum": 3600 },
+                "perNode": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": { "type": "boolean" },
+                    "nodes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": { "name": { "type": "string", "minLength": 1 }, "role": { "enum": ["control-plane", "node"] } },
+                        "required": ["name", "role"]
+                      }
+                    }
+                  }
+                },
+                "api": { "type": "object", "properties": { "enabled": { "type": "boolean" }, "egress": { "type": "object", "properties": { "to": { "type": "array" } } } } }
+              }
+            }
+          }
+        },
+        "kubernetesEngine": { "enum": ["client-go", "steampipe"] },
+        "maxLineageCalls": { "type": "integer", "minimum": 0 },
+        "buffer": {
+          "type": "object",
+          "properties": {
+            "sizeLimit": { "type": "string" },
+            "maxBytes": { "type": "integer", "minimum": 1048576 }
+          }
+        },
+        "metricsPort": { "type": "integer", "minimum": 1, "maximum": 65535 }
+      }
+    },
+    "podSecurityContext": { "type": "object" },
+    "containerSecurityContext": { "type": "object" },
+    "networkPolicy": { "type": "object", "properties": { "enabled": { "type": "boolean" } } }
+  },
+  "allOf": [
+    {
+      "description": "Production with the kube-bench Jobs on: the image is pinned by digest, and the API Job's egress is limited to the API server's address.",
+      "if": {
+        "properties": {
+          "production": { "const": true },
+          "agent": {
+            "properties": { "kubeBench": { "properties": { "jobs": { "properties": { "enabled": { "const": true } }, "required": ["enabled"] } }, "required": ["jobs"] } },
+            "required": ["kubeBench"]
+          }
+        },
+        "required": ["production", "agent"]
+      },
+      "then": {
+        "properties": {
+          "agent": {
+            "properties": {
+              "kubeBench": {
+                "properties": {
+                  "jobs": {
+                    "properties": {
+                      "image": {
+                        "properties": { "digest": { "pattern": "^sha256:[0-9a-f]{64}$", "description": "production is true: agent.kubeBench.jobs.image.digest must be a sha256 digest." } },
+                        "required": ["digest"]
+                      }
+                    },
+                    "required": ["image"],
+                    "if": { "properties": { "api": { "properties": { "enabled": { "const": false } }, "required": ["enabled"] } }, "required": ["api"] },
+                    "else": {
+                      "properties": {
+                        "api": {
+                          "properties": { "egress": { "properties": { "to": { "minItems": 1, "description": "production is true: agent.kubeBench.jobs.api.egress.to names the API server." } }, "required": ["to"] } },
+                          "required": ["egress"]
+                        }
+                      },
+                      "required": ["api"]
+                    }
+                  }
+                },
+                "required": ["jobs"]
+              }
+            },
+            "required": ["kubeBench"]
+          }
+        }
+      }
+    },
+    {
+      "description": "Reports go to the hub over HTTPS or through NATS, and NATS needs the cluster id for its subject.",
+      "anyOf": [
+        { "properties": { "hubUrl": { "minLength": 1 } }, "required": ["hubUrl"] },
+        {
+          "properties": { "nats": { "properties": { "url": { "minLength": 1 } }, "required": ["url"] }, "clusterId": { "minLength": 1 } },
+          "required": ["nats", "clusterId"]
+        }
+      ]
+    },
+    {
+      "description": "The agent token from a Secret or a plain value, or an enrollment token the agent trades for its own (enrollment goes over HTTPS, so it needs hubUrl).",
+      "anyOf": [
+        { "properties": { "token": { "properties": { "existingSecret": { "minLength": 1 } }, "required": ["existingSecret"] } }, "required": ["token"] },
+        { "properties": { "token": { "properties": { "value": { "minLength": 1 } }, "required": ["value"] } }, "required": ["token"] },
+        { "properties": { "hubUrl": { "minLength": 1 }, "enrollment": { "properties": { "token": { "minLength": 1 } }, "required": ["token"] } }, "required": ["hubUrl", "enrollment"] },
+        { "properties": { "hubUrl": { "minLength": 1 }, "enrollment": { "properties": { "existingSecret": { "minLength": 1 } }, "required": ["existingSecret"] } }, "required": ["hubUrl", "enrollment"] }
+      ]
+    },
+    {
+      "if": { "properties": { "production": { "const": true } }, "required": ["production"] },
+      "then": {
+        "properties": {
+          "token": {
+            "properties": {
+              "value": { "const": "", "description": "production is true: token.value must be empty; use token.existingSecret, or enrollment (a one-time token) instead." }
+            }
+          },
+          "tls": {
+            "properties": { "insecureSkipVerify": { "const": false, "description": "production is true: the hub's certificate must be verified." } }
+          },
+          "hubUrl": { "pattern": "^(https://.*)?$", "description": "production is true: hubUrl must be an https URL." },
+          "image": {
+            "properties": { "digest": { "pattern": "^sha256:[0-9a-f]{64}$", "description": "production is true: image.digest must be a sha256 digest; a tag can be moved." } },
+            "required": ["digest"]
+          },
+          "podSecurityContext": {
+            "properties": {
+              "runAsNonRoot": { "const": true },
+              "seccompProfile": { "properties": { "type": { "const": "RuntimeDefault" } }, "required": ["type"] }
+            },
+            "required": ["runAsNonRoot", "seccompProfile"]
+          },
+          "containerSecurityContext": {
+            "properties": {
+              "allowPrivilegeEscalation": { "const": false },
+              "readOnlyRootFilesystem": { "const": true },
+              "capabilities": {
+                "properties": { "drop": { "type": "array", "contains": { "const": "ALL" } } },
+                "required": ["drop"]
+              }
+            },
+            "required": ["allowPrivilegeEscalation", "readOnlyRootFilesystem", "capabilities"]
+          },
+          "networkPolicy": {
+            "properties": { "enabled": { "const": true, "description": "production is true: networkPolicy.enabled must be true." } },
+            "required": ["enabled"]
+          }
+        },
+        "required": ["token", "image", "podSecurityContext", "containerSecurityContext", "networkPolicy"],
+        "anyOf": [
+          { "properties": { "token": { "properties": { "existingSecret": { "minLength": 1 } }, "required": ["existingSecret"] } } },
+          { "properties": { "enrollment": { "properties": { "token": { "minLength": 1 } }, "required": ["token"] } }, "required": ["enrollment"] },
+          { "properties": { "enrollment": { "properties": { "existingSecret": { "minLength": 1 } }, "required": ["existingSecret"] } }, "required": ["enrollment"] }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+# Read-only: get, list and watch, never anything else, and nothing on Secrets. (The agent's own token Secret has a
+# namespaced Role of its own, in enrollment-role.yaml.)
+# hack/check-agent-rbac.sh fails the chart lint if that stops being true.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: {{ include "patch-console-agent.fullname" . }}
+  labels:
+    {{- include "patch-console-agent.labels" . | nindent 4 }}
+rules:
+  - apiGroups: [""]
+    resources: ["nodes", "namespaces", "pods"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["apps"]
+    resources: ["deployments", "replicasets", "statefulsets", "daemonsets"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["batch"]
+    resources: ["jobs", "cronjobs"]
+    verbs: ["get", "list", "watch"]
+  # AppsCode scanner's aggregated APIs.
+  - apiGroups: ["reports.scanner.appscode.com"]
+    resources: ["cvereports", "images"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["scanner.appscode.com"]
+    resources: ["vulnerabilities"]
+    verbs: ["get", "list", "watch"]
+  # Kyverno, when the kyverno collector is on: its standard policy reports, its policies and its PolicyExceptions.
+  - apiGroups: ["wgpolicyk8s.io"]
+    resources: ["policyreports", "clusterpolicyreports"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["kyverno.io"]
+    resources: ["clusterpolicies", "policies", "policyexceptions"]
+    verbs: ["get", "list", "watch"]
+  # Trivy Operator, when the trivy-operator collector is on.
+  - apiGroups: ["aquasecurity.github.io"]
+    resources: ["vulnerabilityreports", "sbomreports", "configauditreports", "clusterconfigauditreports", "exposedsecretreports", "rbacassessmentreports", "clusterrbacassessmentreports"]
+    verbs: ["get", "list", "watch"]
+  # Trivy Operator's compliance report, when the trivy-compliance collector is on.
+  - apiGroups: ["aquasecurity.github.io"]
+    resources: ["clustercompliancereports"]
+    verbs: ["get", "list", "watch"]
+  {{- if .Values.agent.controls.enabled }}
+  # The controls collector evaluates RBAC objects, namespaces and network policies (docs/controls.md): read-only, never the objects
+  # that hold credentials.
+  - apiGroups: ["rbac.authorization.k8s.io"]
+    resources: ["roles", "rolebindings", "clusterroles", "clusterrolebindings"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["networkpolicies"]
+    verbs: ["get", "list", "watch"]
+  {{- end }}
+  {{- if .Values.agent.readiness.enabled }}
+  # Upgrade readiness facts (protocol 1.2): read-only objects of the cluster itself.
+  - apiGroups: ["policy"]
+    resources: ["poddisruptionbudgets"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["admissionregistration.k8s.io"]
+    resources: ["validatingwebhookconfigurations", "mutatingwebhookconfigurations"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["storage.k8s.io"]
+    resources: ["storageclasses", "csidrivers", "volumeattachments"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["snapshot.storage.k8s.io"]
+    resources: ["volumesnapshotclasses"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: [""]
+    resources: ["persistentvolumeclaims"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["discovery.k8s.io"]
+    resources: ["endpointslices"]
+    verbs: ["get", "list", "watch"]
+  # KubeStash backups and restores, read to prove a restore for a pre-change backup.
+  - apiGroups: ["core.kubestash.com"]
+    resources: ["backupsessions", "restoresessions"]
+    verbs: ["get", "list", "watch"]
+  {{- end }}
+  - nonResourceURLs: ["/version", "/api", "/api/*", "/apis", "/apis/*"{{ if .Values.agent.readiness.enabled }}, "/metrics"{{ end }}]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: {{ include "patch-console-agent.fullname" . }}
+  labels:
+    {{- include "patch-console-agent.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: {{ include "patch-console-agent.fullname" . }}
+subjects:
+  - kind: ServiceAccount
+    name: {{ include "patch-console-agent.fullname" . }}
+    namespace: {{ .Release.Namespace }}

@@ -1,0 +1,50 @@
+{{- $kb := .Values.agent.kubeBench }}
+{{- if $kb.jobs.enabled }}
+{{- $platforms := include "patch-console-agent.kubeBench.platforms" . | fromYaml }}
+{{- $platform := get $platforms $kb.jobs.platform }}
+# The host Jobs run under a ServiceAccount with no token and no rights; the API Job's ServiceAccount can only get and list the
+# resources the pinned benchmarks' kubectl checks read, in the whole cluster. Nothing here reads Secrets or impersonates, and
+# hack/check-agent-rbac.sh checks it.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: kube-bench
+  namespace: {{ $kb.namespace }}
+  labels:
+    {{- include "patch-console-agent.kubeBench.labels" . | nindent 4 }}
+automountServiceAccountToken: false
+{{- if and $kb.jobs.api.enabled (has "api" $platform.roles) }}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: kube-bench-api
+  namespace: {{ $kb.namespace }}
+  labels:
+    {{- include "patch-console-agent.kubeBench.labels" . | nindent 4 }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: {{ include "patch-console-agent.fullname" . }}-kube-bench-api
+  labels:
+    {{- include "patch-console-agent.kubeBench.labels" . | nindent 4 }}
+rules:
+  {{- include "patch-console-agent.kubeBench.apiRules" . | nindent 2 }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: {{ include "patch-console-agent.fullname" . }}-kube-bench-api
+  labels:
+    {{- include "patch-console-agent.kubeBench.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: {{ include "patch-console-agent.fullname" . }}-kube-bench-api
+subjects:
+  - kind: ServiceAccount
+    name: kube-bench-api
+    namespace: {{ $kb.namespace }}
+{{- end }}
+{{- end }}

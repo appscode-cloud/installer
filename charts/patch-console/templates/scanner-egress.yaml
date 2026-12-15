@@ -1,0 +1,42 @@
+{{- if .Values.scannerEgress.enabled }}
+{{- $se := .Values.scannerEgress }}
+{{- if not (or $se.allow.mirror.to $se.allow.registry.to) }}
+{{- fail "scannerEgress.enabled needs scannerEgress.allow.mirror.to or scannerEgress.allow.registry.to: a profile that allows nothing would stop the scanners" }}
+{{- end }}
+{{- if not $se.namespaces }}
+{{- fail "scannerEgress.enabled needs scannerEgress.namespaces: the scanner and CI namespaces the profile is applied to" }}
+{{- end }}
+{{- $fullname := include "patch-console.fullname" . }}
+{{- range $ns := $se.namespaces }}
+---
+# Egress deny for scanners and CI scan steps in {{ $ns }}: DNS, the internal mirror and the registry only.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $fullname }}-scanner-egress-deny
+  namespace: {{ $ns }}
+  labels:
+    {{- include "patch-console.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: scanner-egress
+spec:
+  podSelector: {}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              {{- toYaml $se.dnsNamespaceLabels | nindent 14 }}
+      ports:
+        - { protocol: UDP, port: 53 }
+        - { protocol: TCP, port: 53 }
+    {{- range $name, $rule := dict "mirror" $se.allow.mirror "registry" $se.allow.registry }}
+    {{- if $rule.to }}
+    # {{ $name }}
+    - to:
+        {{- toYaml $rule.to | nindent 8 }}
+      ports:
+        - { protocol: TCP, port: {{ $rule.port }} }
+    {{- end }}
+    {{- end }}
+{{- end }}
+{{- end }}
