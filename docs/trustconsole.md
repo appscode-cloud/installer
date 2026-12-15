@@ -57,8 +57,28 @@ The Trust Console has its own host because the hub's API prefix `/api` is AKP's 
 | OpenFGA | `openfga` (Deployment, database `openfga`) | the hub does not start |
 | Valkey | `valkey` (Deployment, no volume) | the hub does not start |
 | iam keys | `trust-iam-csrf-key` in the credentials Secret | the hub does not start |
-| NATS | not wired: the hub opens NATS without credentials and b3's NATS is in operator mode | signal ingest is off |
+| NATS | the chart's, as a user of its own account `trust-console` (below) | live posture, the audit stream and enrolling clusters are off |
 | Cadence, object storage | not run | workflows and evidence bundles that need them are off |
+
+### The hub's NATS account and the agents
+
+NATS runs in operator mode for b3 (`docs/kubepatch.md`). The same NATS keys hook Job also makes, with the same operator,
+an account `trust-console` (JetStream on) with a signing key, and a user `trust-console-hub` signed by that key. It writes
+them to Secret `<release>-trust-console-api-nats` (`user.creds`, `signing.nk`, `account.pub`, `account.jwt`): the hub
+connects as that user (`NATS_CREDS_FILE`) and signs each enrolled cluster's agent credential with the signing key
+(`NATS_ACCOUNT`, `NATS_ACCOUNT_SIGNING_KEY_FILE`); it never holds the account's own key. On a first install the account is
+preloaded in `nats.conf`; on an upgrade of an install made before it, the Job pushes it to the running server with the
+system user and adds it to `nats.conf`'s preload. Like the other NATS Secrets it is not Helm's and outlives the release.
+
+A cluster with databases runs the `trust-console-agent` chart (the opscenter-security Feature `trust-console-agent`). Its
+agent dials out to `wss://<trustConsole.host>/nats`, which the Trust Console's route sends to the NATS WebSocket listener
+(`trust-console-api.agents.natsURLs`), and trusts the CA in `<release>-trust-console-api-agent-ca`: the self-signed
+certificate with `tls.mode: selfSigned`, otherwise `trustConsole.agentCA` (empty: the system roots). Enroll the cluster in
+the console (Clusters > Enroll) and apply the Secret it answers with in the cluster's `kubeops` namespace.
+
+The sub-chart's `nats` and `agents` values are rendered with `tpl` and name this chart's objects by release. With
+`nats.enabled: false` empty them (or point them at your NATS); with `fullnameOverride` set `trust-console-api.nats.url`
+(the chart says which).
 
 The console's first administrator is the Casdoor user `casdoor.admin.username` (`CONSOLE_BOOTSTRAP_ADMINS`,
 `charts/trust-console-api/templates/deployment.yaml:90`); the same user is AKP's first site administrator

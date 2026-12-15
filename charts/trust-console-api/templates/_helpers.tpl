@@ -63,3 +63,15 @@ imagePullSecrets:
 {{- $g := (default dict .Values.global).credentials | default dict -}}
 {{- default (printf "%s-credentials" .Release.Name) $g.secretName -}}
 {{- end }}
+
+{{/* The address people reach the console at: publicUrl, or https://trust.<global.platform.host>[:<httpsPort>]. */}}
+{{- define "trust-console-api.publicUrl" -}}
+{{- $g := (default dict .Values.global).platform | default dict -}}
+{{- $port := ternary "" (printf ":%d" (int $g.httpsPort)) (or (not $g.httpsPort) (eq (int $g.httpsPort) 443)) -}}
+{{- default (printf "https://trust.%s%s" (required "global.platform.host (or publicUrl) is required" $g.host) $port) .Values.publicUrl -}}
+{{- end }}
+
+{{/* tpl: dict "value" <string> "root" . ; a parent chart names its own objects in these values. */}}
+{{- define "trust-console-api.tpl" -}}
+{{- if .value }}{{ tpl (toString .value) .root }}{{ end -}}
+{{- end }}

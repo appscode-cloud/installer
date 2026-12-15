@@ -4,12 +4,34 @@
 {{- $c := .Values.casdoor }}
 {{- $g := (default dict .Values.global).platform | default dict }}
 {{- $port := ternary "" (printf ":%d" (int $g.httpsPort)) (or (not $g.httpsPort) (eq (int $g.httpsPort) 443)) }}
-{{- $public := default (printf "https://trust.%s%s" (required "global.platform.host (or publicUrl) is required" $g.host) $port) .Values.publicUrl }}
+{{- $public := include "trust-console-api.publicUrl" . }}
 {{- $casdoorEndpoint := default (printf "http://%s-casdoor.%s.svc:8000" .Release.Name .Release.Namespace) $c.endpoint }}
 {{- $casdoorPublic := default (printf "https://casdoor.%s%s" (required "global.platform.host (or casdoor.publicUrl) is required" $g.host) $port) $c.publicUrl }}
 {{- $openfga := default (printf "http://%s-openfga.%s.svc:8080" .Release.Name .Release.Namespace) .Values.openfga.apiUrl }}
 {{- $valkey := default (printf "%s-valkey.%s.svc:6379" .Release.Name .Release.Namespace) .Values.valkey.addr }}
 {{- $dbEnv := dict "name" "TRUST_CONSOLE_DATABASE_URL" "valueFrom" (dict "secretKeyRef" (dict "name" (default (printf "%s-database" $fn) .Values.database.secretName) "key" .Values.database.secretKey)) }}
+{{- /* NATS and the agents: the Secrets mounted into the hub, each {name, secret, key, dir}, and the env naming them. */}}
+{{- $t := dict "root" . }}
+{{- $natsUrl := include "trust-console-api.tpl" (merge (dict "value" .Values.nats.url) $t) }}
+{{- $mounts := list }}
+{{- with include "trust-console-api.tpl" (merge (dict "value" .Values.nats.credentials.existingSecret) $t) }}
+{{- $mounts = append $mounts (dict "name" "nats-creds" "secret" . "key" $.Values.nats.credentials.key "env" "NATS_CREDS_FILE") }}
+{{- end }}
+{{- with include "trust-console-api.tpl" (merge (dict "value" .Values.nats.ca.existingSecret) $t) }}
+{{- $mounts = append $mounts (dict "name" "nats-ca" "secret" . "key" $.Values.nats.ca.key "env" "NATS_CA_FILE") }}
+{{- end }}
+{{- $signing := include "trust-console-api.tpl" (merge (dict "value" .Values.agents.signingKey.existingSecret) $t) }}
+{{- with $signing }}
+{{- $mounts = append $mounts (dict "name" "nats-account-signing" "secret" . "key" $.Values.agents.signingKey.key "env" "NATS_ACCOUNT_SIGNING_KEY_FILE") }}
+{{- end }}
+{{- with include "trust-console-api.tpl" (merge (dict "value" .Values.agents.ca.existingSecret) $t) }}
+{{- $mounts = append $mounts (dict "name" "agent-nats-ca" "secret" . "key" $.Values.agents.ca.key "env" "AGENT_NATS_CA_FILE") }}
+{{- end }}
+{{- $natsURLs := list }}
+{{- range .Values.agents.natsURLs }}
+{{- $natsURLs = append $natsURLs (include "trust-console-api.tpl" (merge (dict "value" .) $t)) }}
+{{- end }}
+{{- $account := include "trust-console-api.tpl" (merge (dict "value" .Values.agents.account) $t) }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -32,7 +54,8 @@ spec:
         {{- include "trust-console-api.selectorLabels" . | nindent 8 }}
     spec:
       serviceAccountName: {{ include "trust-console-api.serviceAccountName" . }}
-      automountServiceAccountToken: false
+      # The hub reads Secrets in its own namespace and the evidence key's AppBinding (rbac.yaml).
+      automountServiceAccountToken: true
       {{- include "trust-console-api.imagePullSecrets" . | nindent 6 }}
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
@@ -89,6 +112,44 @@ spec:
         - { name: OPENFGA_API_URL, value: {{ $openfga | quote }} }
         - { name: CONSOLE_BOOTSTRAP_ADMINS, value: {{ $c.bootstrapAdmins | quote }} }
         - { name: SESSION_COOKIE_SECURE, value: "true" }
+        {{- with $natsUrl }}
+        - { name: NATS_URL, value: {{ . | quote }} }
+        {{- end }}
+        {{- range $mounts }}
+        - { name: {{ .env }}, value: {{ printf "/var/run/secrets/trust-console/%s/%s" .name .key | quote }} }
+        {{- end }}
+        {{- if $signing }}
+        {{- if $account }}
+        - { name: NATS_ACCOUNT, value: {{ $account | quote }} }
+        {{- else }}
+        - name: NATS_ACCOUNT
+          valueFrom: { secretKeyRef: { name: {{ $signing }}, key: {{ .Values.agents.signingKey.accountKey }} } }
+        {{- end }}
+        {{- end }}
+        # The enroll answer's install command runs the agents on the hub's own image: one binary is both.
+        - { name: AGENT_IMAGE, value: {{ $image | quote }} }
+        {{- with $natsURLs }}
+        - { name: AGENT_NATS_URLS, value: {{ join "," . | quote }} }
+        {{- end }}
+        {{- with .Values.agents.namespace }}
+        - { name: AGENT_NAMESPACE, value: {{ . | quote }} }
+        {{- end }}
+        {{- with .Values.agents.chart }}
+        - { name: AGENT_CHART, value: {{ . | quote }} }
+        {{- end }}
+        {{- with .Values.agents.homeCluster }}
+        - { name: AGENTS_HOME_CLUSTER, value: {{ . | quote }} }
+        {{- end }}
+        {{- with .Values.evidence.signingKey.vault }}
+        {{- if .appBinding }}
+        - { name: EVIDENCE_SIGNING_KEY_VAULT_APPBINDING, value: {{ .appBinding | quote }} }
+        - { name: EVIDENCE_SIGNING_KEY_VAULT_ROLE, value: {{ required "evidence.signingKey.vault.role is required with appBinding" .role | quote }} }
+        - { name: EVIDENCE_SIGNING_KEY_VAULT_PATH, value: {{ required "evidence.signingKey.vault.path is required with appBinding" .path | quote }} }
+        {{- with .namespace }}
+        - { name: EVIDENCE_SIGNING_KEY_VAULT_NAMESPACE, value: {{ . | quote }} }
+        {{- end }}
+        {{- end }}
+        {{- end }}
         {{- with .Values.extraEnv }}
         {{- toYaml . | nindent 8 }}
         {{- end }}
@@ -100,8 +161,18 @@ spec:
           {{- toYaml .Values.resources | nindent 10 }}
         volumeMounts:
         - { name: tmp, mountPath: /tmp }
+        {{- range $mounts }}
+        - { name: {{ .name }}, mountPath: /var/run/secrets/trust-console/{{ .name }}, readOnly: true }
+        {{- end }}
       volumes:
       - { name: tmp, emptyDir: {} }
+      {{- range $mounts }}
+      - name: {{ .name }}
+        secret:
+          secretName: {{ .secret }}
+          items:
+          - { key: {{ .key }}, path: {{ .key }} }
+      {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}

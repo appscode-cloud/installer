@@ -416,7 +416,87 @@ type TrustConsoleApiSpec struct {
 	Openfga   TrustConsoleApiOpenfga `json:"openfga"`
 	Valkey    TrustConsoleApiValkey  `json:"valkey"`
 	// +optional
+	NATS TrustConsoleApiNATS `json:"nats"`
+	// +optional
+	Agents TrustConsoleApiAgents `json:"agents"`
+	// +optional
+	Evidence TrustConsoleApiEvidence `json:"evidence"`
+	// +optional
 	ExtraEnv []core.EnvVar `json:"extraEnv"`
+}
+
+// TrustConsoleApiNATS is the hub's NATS. An empty URL is no NATS. The strings are rendered with tpl.
+type TrustConsoleApiNATS struct {
+	// +optional
+	URL string `json:"url"`
+	// User credentials for a NATS in operator mode: a Secret holding the user's .creds file.
+	// +optional
+	Credentials ConsoleExistingSecretKey `json:"credentials"`
+	// The CA of a NATS that serves TLS with a private CA's certificate.
+	// +optional
+	CA ConsoleExistingSecretKey `json:"ca"`
+}
+
+// ConsoleExistingSecretKey names a key of an existing Secret; an empty ExistingSecret is none.
+type ConsoleExistingSecretKey struct {
+	// +optional
+	ExistingSecret string `json:"existingSecret"`
+	// +optional
+	Key string `json:"key"`
+}
+
+// TrustConsoleApiAgents is how the enrolled clusters' agents reach the hub, and how the hub signs their credentials.
+type TrustConsoleApiAgents struct {
+	// The hub's NATS as the enrolled clusters reach it: wss:// addresses only. Empty: no cluster can be enrolled.
+	// +optional
+	NatsURLs []string `json:"natsURLs"`
+	// The CA the agents trust for NatsURLs: the CA of the gateway's HTTPS certificate.
+	// +optional
+	CA ConsoleExistingSecretKey `json:"ca"`
+	// +optional
+	Namespace string `json:"namespace"`
+	// +optional
+	Chart string `json:"chart"`
+	// +optional
+	HomeCluster string `json:"homeCluster"`
+	// The public key of the NATS account the hub's credential is a user of. Empty: read from SigningKey's Secret.
+	// +optional
+	Account string `json:"account"`
+	// +optional
+	SigningKey TrustConsoleApiSigningKey `json:"signingKey"`
+}
+
+// TrustConsoleApiSigningKey is a Secret holding a signing key seed of the hub's NATS account, and its public key.
+type TrustConsoleApiSigningKey struct {
+	// +optional
+	ExistingSecret string `json:"existingSecret"`
+	// +optional
+	Key string `json:"key"`
+	// +optional
+	AccountKey string `json:"accountKey"`
+}
+
+type TrustConsoleApiEvidence struct {
+	// +optional
+	SigningKey TrustConsoleApiEvidenceSigningKey `json:"signingKey"`
+}
+
+type TrustConsoleApiEvidenceSigningKey struct {
+	// +optional
+	Vault TrustConsoleApiEvidenceVault `json:"vault"`
+}
+
+// TrustConsoleApiEvidenceVault is the Vault the hub reads the evidence signing key from, through its AppBinding.
+type TrustConsoleApiEvidenceVault struct {
+	// <namespace>/<name> of the VaultServer's AppBinding. Empty: no Vault.
+	// +optional
+	AppBinding string `json:"appBinding"`
+	// +optional
+	Role string `json:"role"`
+	// +optional
+	Path string `json:"path"`
+	// +optional
+	Namespace string `json:"namespace"`
 }
 
 type TrustConsoleApiCasdoor struct {

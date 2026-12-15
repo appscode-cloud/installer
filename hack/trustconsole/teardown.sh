@@ -20,7 +20,8 @@
 #   hack/trustconsole/teardown.sh --yes    # remove it
 #
 # What the demo creates: the helm release `trustconsole` in namespace trustconsole, its PVCs and the Secrets that are not
-# Helm's (trustconsole-credentials, trustconsole-tls, trustconsole-nats-creds, trustconsole-nats-server), the namespace, and
+# Helm's (trustconsole-credentials, trustconsole-tls, trustconsole-nats-creds, trustconsole-nats-server,
+# trustconsole-trust-console-api-nats), the namespace, and
 # the images imported by build-images.sh. The Gateway controller and the Gateway API CRDs are not its own and stay.
 
 set -uo pipefail
@@ -43,7 +44,7 @@ run() {
 
 run $H uninstall trustconsole -n "$NS"
 run $K -n "$NS" delete pvc --all
-run $K -n "$NS" delete secret trustconsole-credentials trustconsole-tls trustconsole-nats-creds trustconsole-nats-server --ignore-not-found
+run $K -n "$NS" delete secret trustconsole-credentials trustconsole-tls trustconsole-nats-creds trustconsole-nats-server trustconsole-trust-console-api-nats --ignore-not-found
 # Only if you made the read-only ServiceAccount to link a cluster to AKP (docs/trustconsole.md).
 run $K delete clusterrolebinding trustconsole-akp-link --ignore-not-found
 run $K delete namespace "$NS" --ignore-not-found

@@ -105,9 +105,72 @@ valkey:
   # host:port. Empty: `<release>-valkey.<namespace>.svc:6379`.
   addr: ""
 
-# Extra environment for the hub, e.g. NATS_URL, CADENCE_HOST_PORT, EVIDENCE_BUCKET_URL: the hub starts
-# without them and the features behind them stay off. NATS_URL needs a server without operator mode:
-# the hub opens its NATS connection without credentials.
+# The hub's NATS: live posture, the audit stream and the enrolled clusters' agents. Empty url: no NATS, the hub
+# starts without it and the features behind it stay off (Enroll refuses). The strings of `nats` and `agents` are
+# rendered with tpl, so a parent chart can name its own objects (`{{ .Release.Name }}-...`).
+nats:
+  # e.g. `nats://nats.ace.svc:4222`.
+  url: ""
+  # User credentials for a NATS in operator/JWT mode: a Secret holding the user's .creds file (the user JWT and its
+  # nkey seed), mounted into the hub and named by NATS_CREDS_FILE. Empty: the hub connects without credentials. A
+  # named file the hub cannot use stops it at startup; it never falls back to connecting anonymously.
+  credentials:
+    existingSecret: ""
+    key: user.creds
+  # CA for a NATS that serves TLS with a private CA's certificate: a Secret holding the PEM, mounted into the hub and
+  # named by NATS_CA_FILE. Setting it makes the hub require TLS. Empty: the system roots, and TLS only when the URL
+  # or the server asks for it.
+  ca:
+    existingSecret: ""
+    key: ca.crt
+
+# Enrolled clusters. Each cluster with databases runs the trust-console-agent chart, which dials out to the hub's
+# NATS (nothing dials into a cluster). Enrolling needs NATS in operator mode: the hub signs each agent's credential
+# with a signing key of its NATS account.
+agents:
+  # The hub's NATS as the enrolled clusters reach it, e.g. `wss://trust.example.com/nats`. wss:// addresses only: an
+  # agent refuses a mix of wss:// and nats://. Empty: no cluster can be enrolled.
+  natsURLs: []
+  # The CA the agents trust for natsURLs, given to each in its bootstrap: the CA of the gateway's HTTPS certificate.
+  # A Secret holding the PEM, mounted into the hub and named by AGENT_NATS_CA_FILE. Empty: the system roots.
+  ca:
+    existingSecret: ""
+    key: ca.crt
+  # The namespace the agent chart is installed in, for the bootstrap Secret: `kubeops`, where the opscenter Feature
+  # `trust-console-agent` installs it. Empty: the agent chart's own default, `trust-console-agent`.
+  namespace: kubeops
+  # The agent chart's reference the enroll answer's helm command installs, e.g.
+  # `oci://ghcr.io/appscode-charts/trust-console-agent`. Empty: the chart's path in a trust-console checkout.
+  chart: ""
+  # The name the cluster the hub runs in was enrolled under. The hub reads that cluster through its agent and holds
+  # no RBAC beyond its own namespace and the evidence key's AppBinding.
+  homeCluster: ""
+  # The public key ("A...") of the NATS account the hub's credential (nats.credentials) is a user of. Empty with
+  # signingKey set: read from signingKey's Secret, key `accountKey`.
+  account: ""
+  # A Secret holding a signing key seed ("SA...") of that account. Empty: no signer, and Enroll refuses.
+  signingKey:
+    existingSecret: ""
+    key: signing.nk
+    accountKey: account.pub
+
+# The evidence signing key (ed25519, PEM, field "key" of a KV v2 secret), read by the hub from Vault with its
+# service account (Kubernetes auth). appBinding names the AppBinding KubeVault keeps for the VaultServer, which gives
+# the hub the address, the CA and the auth path: the one object outside its own namespace the hub reads.
+evidence:
+  signingKey:
+    vault:
+      # <namespace>/<name> of the VaultServer's AppBinding. Empty: no Vault.
+      appBinding: ""
+      # The Kubernetes auth role the hub signs in as.
+      role: ""
+      # The KV v2 path of the key: <mount>/data/<name>.
+      path: ""
+      # The OpenBao/Vault namespace of the KV engine; empty is the root namespace.
+      namespace: ""
+
+# Extra environment for the hub, e.g. CADENCE_HOST_PORT, EVIDENCE_BUCKET_URL: the hub starts without them and the
+# features behind them stay off. NATS is `nats` above.
 extraEnv: []
 
 # Read from the parent chart's `global`.

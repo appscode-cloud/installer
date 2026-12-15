@@ -277,6 +277,7 @@ k3s ctr images import images/appscode-charts-tenant-operator-v2026.9.22.tar
 k3s ctr images import images/appscode-charts-thanos-operator-v2026.6.2.tar
 k3s ctr images import images/appscode-charts-topolvm-15.0.0.tar
 k3s ctr images import images/appscode-charts-trivy-operator-0.38.1.tar
+k3s ctr images import images/appscode-charts-trust-console-agent-0.1.0.tar
 k3s ctr images import images/appscode-charts-uibytebuildersdev-component-alert-v0.12.0.tar
 k3s ctr images import images/appscode-charts-uibytebuildersdev-component-backup-option-v0.12.0.tar
 k3s ctr images import images/appscode-charts-uibytebuildersdev-component-backupconfiguration-v0.12.0.tar
