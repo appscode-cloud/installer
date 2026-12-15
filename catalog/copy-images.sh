@@ -355,6 +355,7 @@ $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode/capi-ops-
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode/gcp-credential-manager:v0.1.0 $IMAGE_REGISTRY/appscode/gcp-credential-manager:v0.1.0
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode/kube-rbac-proxy:v0.11.0 $IMAGE_REGISTRY/appscode/kube-rbac-proxy:v0.11.0
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode/kube-rbac-proxy:v0.15.0 $IMAGE_REGISTRY/appscode/kube-rbac-proxy:v0.15.0
+$CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode/trust-console:v2026.11.15 $IMAGE_REGISTRY/appscode/trust-console:v2026.11.15
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/external-secrets/external-secrets:v0.9.12 $IMAGE_REGISTRY/external-secrets/external-secrets:v0.9.12
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/kedacore/http-add-on-interceptor:0.12.0 $IMAGE_REGISTRY/kedacore/http-add-on-interceptor:0.12.0
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/kedacore/http-add-on-operator:0.12.0 $IMAGE_REGISTRY/kedacore/http-add-on-operator:0.12.0
