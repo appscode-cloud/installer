@@ -1,0 +1,202 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "title": "trust-console",
+  "type": "object",
+  "definitions": {
+    "restNumber": {
+      "description": "A whole number of at least 1, or empty for the default.",
+      "oneOf": [
+        { "type": "string", "pattern": "^$|^[1-9][0-9]*$" },
+        { "type": "integer", "minimum": 1 }
+      ]
+    },
+    "restBucket": {
+      "type": "object",
+      "properties": {
+        "perMinute": { "$ref": "#/definitions/restNumber" },
+        "burst": { "$ref": "#/definitions/restNumber" }
+      }
+    }
+  },
+  "properties": {
+    "production": {
+      "type": "boolean",
+      "description": "Set true for any real institution's install. When true, refuses the plain-value secret fallbacks below and the development-only authentication bypass."
+    },
+    "postgres": {
+      "type": "object",
+      "properties": {
+        "existingSecret": { "type": "string" },
+        "password": { "type": "string" }
+      }
+    },
+    "objectStorage": {
+      "type": "object",
+      "properties": {
+        "existingSecret": { "type": "string" },
+        "accessKeyId": { "type": "string" },
+        "secretAccessKey": { "type": "string" }
+      }
+    },
+    "rest": {
+      "type": "object",
+      "description": "The public REST API. Off unless enabled.",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "rateLimit": {
+          "type": "object",
+          "properties": {
+            "read": { "$ref": "#/definitions/restBucket" },
+            "write": { "$ref": "#/definitions/restBucket" },
+            "heavy": { "$ref": "#/definitions/restBucket" },
+            "organizationPerMinute": { "$ref": "#/definitions/restNumber" },
+            "addressPerMinute": { "$ref": "#/definitions/restNumber" },
+            "maxFailuresPerAddress": { "$ref": "#/definitions/restNumber" },
+            "maxFailuresPerToken": { "$ref": "#/definitions/restNumber" }
+          }
+        }
+      }
+    },
+    "auth": {
+      "type": "object",
+      "properties": {
+        "disabled": { "type": "boolean" },
+        "casdoor": {
+          "type": "object",
+          "properties": {
+            "clientSecret": { "type": "string" },
+            "existingSecret": { "type": "string" }
+          }
+        },
+        "iam": {
+          "type": "object",
+          "properties": {
+            "csrfKey": { "type": "string" },
+            "federationKey": { "type": "string" },
+            "existingSecret": { "type": "string" },
+            "trustedProxyHops": { "type": "integer", "minimum": 0 },
+            "federation": {
+              "type": "object",
+              "properties": {
+                "enabled": { "type": "boolean" },
+                "returnToHosts": { "type": "array", "items": { "type": "string" } },
+                "reservedIssuers": { "type": "array", "items": { "type": "string" } },
+                "allowPrivateNetworks": { "type": "boolean" },
+                "ratePerAddress": { "type": ["integer", "string"] },
+                "ratePerIdp": { "type": ["integer", "string"] },
+                "rateWindow": { "type": "string" }
+              }
+            },
+            "scim": {
+              "type": "object",
+              "properties": {
+                "enabled": { "type": "boolean" },
+                "maxBodyBytes": { "type": ["integer", "string"] },
+                "maxFailuresPerAddress": { "type": ["integer", "string"] },
+                "maxFailuresPerToken": { "type": ["integer", "string"] },
+                "rateWindow": { "type": "string" }
+              }
+            }
+          }
+        },
+        "valkey": {
+          "type": "object",
+          "properties": {
+            "password": { "type": "string" },
+            "existingSecret": { "type": "string" }
+          }
+        },
+        "session": {
+          "type": "object",
+          "properties": {
+            "cookieSecure": { "type": "boolean" },
+            "cookieSameSite": { "type": "string", "enum": ["lax", "strict", "none"] }
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "description": "Postgres always needs a credential from this chart's own two paths (there is no ambient-auth path for Postgres here, unlike object storage): at least one of existingSecret or password must be set, in dev or in production.",
+      "anyOf": [
+        { "properties": { "postgres": { "properties": { "existingSecret": { "minLength": 1 } } } } },
+        { "properties": { "postgres": { "properties": { "password": { "minLength": 1 } } } } }
+      ]
+    },
+    {
+      "if": {
+        "properties": { "production": { "const": true } },
+        "required": ["production"]
+      },
+      "then": {
+        "properties": {
+          "postgres": {
+            "properties": {
+              "password": {
+                "const": "",
+                "description": "production is true: postgres.password must be empty, set postgres.existingSecret instead."
+              }
+            }
+          },
+          "objectStorage": {
+            "properties": {
+              "secretAccessKey": {
+                "const": "",
+                "description": "production is true: objectStorage.secretAccessKey must be empty, set objectStorage.existingSecret or rely on the ambient credential instead."
+              }
+            }
+          },
+          "auth": {
+            "properties": {
+              "casdoor": {
+                "properties": {
+                  "clientSecret": {
+                    "const": "",
+                    "description": "production is true: auth.casdoor.clientSecret must be empty, set auth.casdoor.existingSecret instead."
+                  }
+                }
+              },
+              "iam": {
+                "properties": {
+                  "csrfKey": {
+                    "const": "",
+                    "description": "production is true: auth.iam.csrfKey must be empty, set auth.iam.existingSecret instead."
+                  },
+                  "federationKey": {
+                    "const": "",
+                    "description": "production is true: auth.iam.federationKey must be empty, set auth.iam.existingSecret instead."
+                  },
+                  "federation": {
+                    "properties": {
+                      "allowPrivateNetworks": {
+                        "const": false,
+                        "description": "production is true: the SSRF guard of identity-provider fetches stays on."
+                      }
+                    }
+                  }
+                }
+              },
+              "valkey": {
+                "properties": {
+                  "password": {
+                    "const": "",
+                    "description": "production is true: auth.valkey.password must be empty, set auth.valkey.existingSecret instead."
+                  }
+                }
+              },
+              "session": {
+                "properties": {
+                  "cookieSecure": {
+                    "const": true,
+                    "description": "production is true: the session cookie must be Secure."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

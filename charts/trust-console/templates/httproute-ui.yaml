@@ -1,0 +1,52 @@
+{{- if .Values.gateway.enabled -}}
+# HTTPRoute for the console UI: the Gateway API replacement for
+# ui/default.conf.template's own "/trust/" static-serving location
+# block and its "= /" redirect. Attaches to a Gateway this chart never
+# creates (see values.yaml's own gateway block and DECISIONS.md).
+#
+# Deliberately runs alongside the pre-cutover UI Service's own NodePort
+# through phase 4: this route and that Service answer the same static
+# assets independently, on different ports, so the two paths can be
+# compared directly rather than cut over blind. Phase 5 removes the
+# old NodePort once this route (plus the API and NATS WebSocket routes
+# phases 3 and 4 add) is the only path left.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ include "trust-console.fullname" . }}-ui
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "trust-console.labels" . | nindent 4 }}
+    app.kubernetes.io/component: ui
+spec:
+  parentRefs:
+    - name: {{ .Values.gateway.name }}
+      namespace: {{ .Values.gateway.namespace }}
+      sectionName: http
+  rules:
+    # Matches ui/default.conf.template's `location = / { return 301
+    # /trust/; }` exactly: the SPA lives under /trust/, nothing is
+    # served at the bare origin root.
+    - matches:
+        - path:
+            type: Exact
+            value: /
+      filters:
+        - type: RequestRedirect
+          requestRedirect:
+            path:
+              type: ReplaceFullPath
+              replaceFullPath: /trust/
+    # Matches `location /trust/ { try_files $uri $uri/ /trust/index.html; }`:
+    # the UI's own nginx still owns SPA-fallback routing for anything
+    # under this prefix (a client-side route with no matching static
+    # file falls back to index.html inside that container), this route
+    # only gets the request to the right Service.
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /trust
+      backendRefs:
+        - name: {{ include "trust-console.fullname" . }}-ui
+          port: {{ .Values.ui.service.port }}
+{{- end -}}

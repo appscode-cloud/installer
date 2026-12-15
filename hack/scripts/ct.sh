@@ -57,6 +57,8 @@ for dir in charts/*/; do
         [[ "$dir" = "service-provider" ]] ||
         [[ "$dir" = "service-vault" ]] ||
         [[ "$dir" = "smtprelay" ]] ||
+        [[ "$dir" = "trust-console" ]] ||
+        [[ "$dir" = "trust-console-agent" ]] ||
         [[ "$dir" = "website" ]]; then
         make ct CT_COMMAND=lint TEST_CHARTS=charts/$dir
     elif [[ "$dir" = "cert-manager-webhook-ace" ]]; then

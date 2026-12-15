@@ -1,0 +1,27 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "trust-console.fullname" . }}-catalog-seed-{{ .Release.Revision }}
+  labels:
+    {{- include "trust-console.labels" . | nindent 4 }}
+    app.kubernetes.io/component: catalog-seed
+  annotations:
+    "helm.sh/hook": pre-install,pre-upgrade
+    "helm.sh/hook-weight": "1"
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: {{ .Values.catalogSeed.backoffLimit }}
+  template:
+    metadata:
+      labels:
+        {{- include "trust-console.selectorLabels" (dict "component" "catalog-seed" "Release" .Release "Chart" .Chart) | nindent 8 }}
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: catalog-seed
+          image: {{ include "trust-console.image" (dict "root" . "image" .Values.image.trustConsole) }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["/usr/local/bin/trust-console"]
+          args: ["catalog", "seed"]
+          env:
+            {{- include "trust-console.sharedEnv" . | nindent 12 }}

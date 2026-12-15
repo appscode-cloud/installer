@@ -1,0 +1,88 @@
+{{- if .Values.gateway.enabled -}}
+# HTTPRoute for the hub API: the Gateway API replacement for
+# ui/default.conf.template's own "/api/" reverse-proxy location block.
+# Two rules, not one, because streaming and unary calls need different
+# timeouts (section 3.3 of the Envoy Gateway migration: "route
+# streaming and unary separately if the timeouts have to differ,
+# splitting on the RPC path") and Gateway API resolves overlapping
+# matches by specificity regardless of rule order, so the exact-path
+# "streaming" rule below always wins over the prefix "unary" rule for
+# the one RPC it names.
+#
+# PostureService.WatchPosture is the only server-streaming RPC this
+# console exposes today (see api/proto/trustconsole/v1/posture.proto);
+# a future streaming RPC gets its own "matches" entry on the streaming
+# rule, not a new route.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ include "trust-console.fullname" . }}-api
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "trust-console.labels" . | nindent 4 }}
+    app.kubernetes.io/component: hub
+spec:
+  parentRefs:
+    - name: {{ .Values.gateway.name }}
+      namespace: {{ .Values.gateway.namespace }}
+      sectionName: http
+  rules:
+    - name: streaming
+      matches:
+        - path:
+            type: Exact
+            value: /api/trustconsole.v1.PostureService/WatchPosture
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplaceFullPath
+              replaceFullPath: /trustconsole.v1.PostureService/WatchPosture
+      backendRefs:
+        - name: {{ include "trust-console.fullname" . }}-hub
+          port: {{ .Values.hub.service.port }}
+    - name: unary
+      matches:
+        - path:
+            type: PathPrefix
+            value: /api
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /
+      backendRefs:
+        - name: {{ include "trust-console.fullname" . }}-hub
+          port: {{ .Values.hub.service.port }}
+---
+# Long stream idle timeout for the streaming rule only, not a global
+# change: BackendTrafficPolicy.spec.timeout.http.streamIdleTimeout,
+# explicitly set on a route, overrides the inherited listener-level
+# default for that route alone (confirmed against this pinned
+# version's own API doc comment); every other route on the same
+# Gateway, including the "unary" rule right above, keeps Envoy
+# Gateway's own default (5 minutes idle, itself already generous for a
+# request that is supposed to complete quickly). requestTimeout is
+# disabled outright for this rule: it bounds how long Envoy waits for
+# "the entire response," which for an RPC that is a stream by design
+# has no defined end.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: {{ include "trust-console.fullname" . }}-api-streaming-timeout
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "trust-console.labels" . | nindent 4 }}
+    app.kubernetes.io/component: hub
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: {{ include "trust-console.fullname" . }}-api
+      sectionName: streaming
+  timeout:
+    http:
+      requestTimeout: 0s
+      streamIdleTimeout: 1h
+{{- end -}}

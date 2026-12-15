@@ -1,0 +1,50 @@
+{{- if not .Values.gateway.enabled -}}
+{{- if not .Values.ingress.className -}}
+{{- fail "ingress.className is required when gateway.enabled is false; this chart never assumes which Ingress controller an institution already operates, and refuses to default to ingress-nginx (end of life, no security patches since March 2026)." -}}
+{{- end -}}
+# Fallback for an institution that has not adopted Gateway API yet. No
+# vendor-specific annotation of any kind: className names whatever
+# Ingress controller the institution already operates and supports.
+# See the chart README for what this mode gives up: streaming
+# behavior becomes controller dependent (the Ingress API has no
+# equivalent of BackendTrafficPolicy's own stream-aware timeout or a
+# guaranteed h2c backend hop), and there is no NATS WebSocket route at
+# all in this mode, since a plain Ingress has no standard mechanism
+# for a WebSocket upgrade either.
+#
+# No path rewrite anywhere: /trust forwards to the UI exactly as
+# written (its own nginx already expects that real prefix), and
+# everything else falls through to the hub, which accepts both its
+# own bare RPC paths and the /api/ prefix the frontend always sends
+# (internal/hub/run.go's own stripAPIPrefix), so this Ingress needs no
+# controller-specific rewrite annotation to make either path work.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "trust-console.fullname" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "trust-console.labels" . | nindent 4 }}
+spec:
+  ingressClassName: {{ .Values.ingress.className }}
+  rules:
+    - {{- if .Values.ingress.host }}
+      host: {{ .Values.ingress.host }}
+      {{- end }}
+      http:
+        paths:
+          - path: /trust
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "trust-console.fullname" . }}-ui
+                port:
+                  number: {{ .Values.ui.service.port }}
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "trust-console.fullname" . }}-hub
+                port:
+                  number: {{ .Values.hub.service.port }}
+{{- end -}}

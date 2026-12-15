@@ -1,0 +1,146 @@
+# A StatefulSet so each pod keeps its own outbox volume, and with it its outbox id, across restarts.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ include "agent.name" . }}
+  namespace: {{ .Release.Namespace }}
+  labels: {{- include "agent.labels" . | nindent 4 }}
+spec:
+  serviceName: {{ include "agent.name" . }}-pods
+  replicas: {{ .Values.replicaCount }}
+  podManagementPolicy: Parallel
+  selector:
+    matchLabels: {{- include "agent.selector" . | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "agent.labels" . | nindent 8 }}
+    spec:
+      serviceAccountName: {{ include "agent.name" . }}
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      # Long enough for the outbox to drain after the receiver stops taking exports.
+      terminationGracePeriodSeconds: 45
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        fsGroup: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: agent
+          image: {{ include "agent.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args: ["agent"]
+          env:
+            - name: POD_NAME
+              valueFrom: {fieldRef: {fieldPath: metadata.name}}
+            - name: POD_NAMESPACE
+              valueFrom: {fieldRef: {fieldPath: metadata.namespace}}
+            - name: BOOTSTRAP_SECRET
+              value: {{ .Values.bootstrapSecret | quote }}
+            - name: DATA_DIR
+              value: /var/lib/trust-console-agent
+            - name: OTLP_GRPC_PORT
+              value: {{ .Values.otlp.grpcPort | quote }}
+            - name: OTLP_HTTP_ADDR
+              value: ":{{ .Values.otlp.httpPort }}"
+            - name: OTLP_SERVICE
+              value: {{ include "agent.name" . }}
+            - name: OUTBOX_BYTES
+              value: {{ .Values.outbox.maxBytes | int64 | quote }}
+            - name: HEARTBEAT_INTERVAL
+              value: {{ .Values.heartbeatInterval | quote }}
+            {{- with .Values.writes.grants }}
+            {{- if .certNamespace }}
+            - name: GRANT_CERT_NAMESPACE
+              value: {{ .certNamespace | quote }}
+            {{- end }}
+            {{- if .certIssuerName }}
+            - name: GRANT_CERT_ISSUER_NAME
+              value: {{ .certIssuerName | quote }}
+            {{- end }}
+            {{- if .certIssuerKind }}
+            - name: GRANT_CERT_ISSUER_KIND
+              value: {{ .certIssuerKind | quote }}
+            {{- end }}
+            {{- if .vaultRequestNamespace }}
+            - name: GRANT_VAULT_REQUEST_NAMESPACE
+              value: {{ .vaultRequestNamespace | quote }}
+            {{- end }}
+            {{- end }}
+            {{- if .Values.admission.enabled }}
+            - name: ADMISSION_ADDR
+              value: ":8443"
+            - name: ADMISSION_TLS_CERT_FILE
+              value: /var/run/admission-tls/tls.crt
+            - name: ADMISSION_TLS_KEY_FILE
+              value: /var/run/admission-tls/tls.key
+            {{- end }}
+          ports:
+            - name: otlp-grpc
+              containerPort: {{ .Values.otlp.grpcPort }}
+            - name: otlp-http
+              containerPort: {{ .Values.otlp.httpPort }}
+            - name: health
+              containerPort: 8080
+            {{- if .Values.admission.enabled }}
+            - name: admission
+              containerPort: 8443
+            {{- end }}
+          readinessProbe:
+            httpGet: {path: /readyz, port: health}
+            periodSeconds: 5
+            failureThreshold: 1
+          livenessProbe:
+            httpGet: {path: /healthz, port: health}
+            periodSeconds: 20
+          resources: {{- toYaml .Values.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/trust-console-agent
+            {{- if .Values.admission.enabled }}
+            - name: admission-tls
+              mountPath: /var/run/admission-tls
+              readOnly: true
+            {{- end }}
+      {{- if .Values.admission.enabled }}
+      volumes:
+        - name: admission-tls
+          secret:
+            secretName: {{ include "agent.name" . }}-admission-tls
+      {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      affinity:
+        {{- if .Values.affinity }}
+        {{- toYaml .Values.affinity | nindent 8 }}
+        {{- else }}
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                topologyKey: kubernetes.io/hostname
+                labelSelector:
+                  matchLabels: {{- include "agent.selector" . | nindent 20 }}
+        {{- end }}
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        {{- if .Values.outbox.storageClass }}
+        storageClassName: {{ .Values.outbox.storageClass }}
+        {{- end }}
+        resources:
+          requests:
+            storage: {{ .Values.outbox.size }}
