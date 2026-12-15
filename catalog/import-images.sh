@@ -130,12 +130,12 @@ $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-k
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-kube-grafana-dashboards-v2023.10.1.tar $IMAGE_REGISTRY/appscode-charts/kube-grafana-dashboards:v2023.10.1
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-kube-prometheus-stack-69.2.2.tar $IMAGE_REGISTRY/appscode-charts/kube-prometheus-stack:69.2.2
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-kube-ui-server-v2026.11.15.tar $IMAGE_REGISTRY/appscode-charts/kube-ui-server:v2026.11.15
-$CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-kubedb-opscenter-v2026.11.15.tar $IMAGE_REGISTRY/appscode-charts/kubedb-opscenter:v2026.11.15
+$CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-kubedb-opscenter-v2026.12.15.tar $IMAGE_REGISTRY/appscode-charts/kubedb-opscenter:v2026.12.15
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-kubedb-provider-aws-v2024.1.31.tar $IMAGE_REGISTRY/appscode-charts/kubedb-provider-aws:v2024.1.31
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-kubedb-provider-azure-v2024.1.31.tar $IMAGE_REGISTRY/appscode-charts/kubedb-provider-azure:v2024.1.31
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-kubedb-provider-gcp-v2024.1.31.tar $IMAGE_REGISTRY/appscode-charts/kubedb-provider-gcp:v2024.1.31
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-kubedb-ui-presets-v2026.11.15.tar $IMAGE_REGISTRY/appscode-charts/kubedb-ui-presets:v2026.11.15
-$CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-kubedb-v2026.11.15.tar $IMAGE_REGISTRY/appscode-charts/kubedb:v2026.11.15
+$CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-kubedb-v2026.12.15.tar $IMAGE_REGISTRY/appscode-charts/kubedb:v2026.12.15
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-kubedbcom-aerospike-editor-v0.40.0.tar $IMAGE_REGISTRY/appscode-charts/kubedbcom-aerospike-editor:v0.40.0
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-kubedbcom-cassandra-editor-options-v0.40.0.tar $IMAGE_REGISTRY/appscode-charts/kubedbcom-cassandra-editor-options:v0.40.0
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-kubedbcom-cassandra-editor-v0.40.0.tar $IMAGE_REGISTRY/appscode-charts/kubedbcom-cassandra-editor:v0.40.0
@@ -199,7 +199,7 @@ $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-k
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-kubedbcom-weaviate-editor-v0.40.0.tar $IMAGE_REGISTRY/appscode-charts/kubedbcom-weaviate-editor:v0.40.0
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-kubedbcom-zookeeper-editor-options-v0.40.0.tar $IMAGE_REGISTRY/appscode-charts/kubedbcom-zookeeper-editor-options:v0.40.0
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-kubedbcom-zookeeper-editor-v0.40.0.tar $IMAGE_REGISTRY/appscode-charts/kubedbcom-zookeeper-editor:v0.40.0
-$CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-kubestash-v2026.11.15.tar $IMAGE_REGISTRY/appscode-charts/kubestash:v2026.11.15
+$CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-kubestash-v2026.12.15.tar $IMAGE_REGISTRY/appscode-charts/kubestash:v2026.12.15
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-kubevault-opscenter-v2026.11.15.tar $IMAGE_REGISTRY/appscode-charts/kubevault-opscenter:v2026.11.15
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-kubevault-v2026.11.15.tar $IMAGE_REGISTRY/appscode-charts/kubevault:v2026.11.15
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-kyverno-policies-3.2.5.tar $IMAGE_REGISTRY/appscode-charts/kyverno-policies:3.2.5

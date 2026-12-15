@@ -128,7 +128,7 @@ type ConsoleUiGlobal struct {
 type ConsoleGlobalPlatform struct {
 	Host string `json:"host"`
 	// +optional
-	ConsoleHost string `json:"consoleHost,omitempty"`
+	ConsoleHost string `json:"consoleHost"`
 	// The public HTTPS port when it is not 443.
 	HTTPSPort int `json:"httpsPort"`
 }

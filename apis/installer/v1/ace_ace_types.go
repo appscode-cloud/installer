@@ -125,8 +125,9 @@ type AcePatchConsoleApi struct {
 }
 
 type AcePatchConsoleUi struct {
-	Enabled             bool `json:"enabled"`
-	*PatchConsoleUiSpec `json:",inline,omitempty"`
+	Enabled bool `json:"enabled"`
+	// +optional
+	Config PatchConsoleUiConfig `json:"config"`
 }
 
 type AceTrustConsoleApi struct {
@@ -135,13 +136,18 @@ type AceTrustConsoleApi struct {
 }
 
 type AceTrustConsoleUi struct {
-	Enabled             bool `json:"enabled"`
-	*TrustConsoleUiSpec `json:",inline,omitempty"`
+	Enabled bool `json:"enabled"`
+	// +optional
+	Config TrustConsoleUiConfig `json:"config"`
 }
 
 type AceCasdoor struct {
-	Enabled      bool `json:"enabled"`
-	*CasdoorSpec `json:",inline,omitempty"`
+	Enabled  bool               `json:"enabled"`
+	Database AceCasdoorDatabase `json:"database"`
+}
+
+type AceCasdoorDatabase struct {
+	Name string `json:"name"`
 }
 
 type AcePlatformUi struct {
@@ -292,7 +298,7 @@ type AceGlobalValues struct {
 
 type AcePlatformSettings struct {
 	HostInfo           `json:",inline"`
-	ConsoleHost        string         `json:"consoleHost,omitempty"`
+	ConsoleHost        string         `json:"consoleHost"`
 	DeploymentType     DeploymentType `json:"deploymentType"`
 	ProxyServiceDomain string         `json:"proxyServiceDomain,omitempty"`
 	Token              string         `json:"token,omitempty"`
@@ -662,7 +668,7 @@ type OpenFGASettings struct {
 type TrustConsoleSettings struct {
 	// The organization whose members use the console; its owners administer it. Empty: setupJob.config.admin.orgname.
 	// +optional
-	Org string `json:"org,omitempty"`
+	Org string `json:"org"`
 	// Its own database on settings.db's server.
 	// +optional
 	DatabaseName string `json:"databaseName,omitempty"`
@@ -672,7 +678,7 @@ type TrustConsoleSettings struct {
 type PatchConsoleSettings struct {
 	// The organization whose members use the console; its owners administer it. Empty: setupJob.config.admin.orgname.
 	// +optional
-	Org string `json:"org,omitempty"`
+	Org string `json:"org"`
 	// Its own database on settings.db's server.
 	// +optional
 	DatabaseName string `json:"databaseName,omitempty"`
