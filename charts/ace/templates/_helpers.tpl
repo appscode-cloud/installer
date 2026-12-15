@@ -477,3 +477,16 @@ tls:
 {{- $a := .Values.settings.db.auth -}}
 {{- printf "postgres://%s:%s@%s/%s?sslmode=disable" (urlquery $a.username) (urlquery $a.password) (include "settings.database.host" .) .Values.settings.db.databaseName -}}
 {{- end }}
+
+{{/*
+The tables outbox-syncer syncs to OpenFGA in global.akp.mode, which pgoutbox publishes (b3's
+models/outboxsyncables.OpenFGASyncables): AKP's product tables in every mode, its identity tables (ac_*) in v1_only
+and dual, iam's in dual and v2_only.
+*/}}
+{{- define "ace.outboxTables" -}}
+{{- $mode := include "ace.akpMode" . -}}
+{{- $t := list "ac_contract" "ac_cluster_info" -}}
+{{- if ne $mode "v2_only" }}{{ $t = concat $t (list "ac_user" "ac_team" "ac_team_user" "ac_role" "ac_role_principal_binding") }}{{ end -}}
+{{- if has $mode (list "dual" "v2_only") }}{{ $t = concat $t (list "iam_role" "iam_role_permission" "iam_grant" "iam_api_token" "iam_team" "iam_team_member" "iam_org_member" "iam_account" "akp_account_profile") }}{{ end -}}
+{{- join " " $t -}}
+{{- end -}}
