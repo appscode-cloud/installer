@@ -206,7 +206,7 @@ helm:
     trivy-operator:
       version: "0.38.1"
     trust-console-agent:
-      version: "0.1.0"
+      version: "v2026.11.15"
     victoria-metrics-operator:
       version: 0.67.3
     topolvm:

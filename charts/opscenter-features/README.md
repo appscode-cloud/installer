@@ -145,7 +145,7 @@ The following table lists the configurable parameters of the `opscenter-features
 | helm.releases.tenant-operator.version                                   |                                 | <code>"v2026.9.22"</code>                  |
 | helm.releases.thanos-operator.version                                   |                                 | <code>"v2026.6.2"</code>                   |
 | helm.releases.trivy-operator.version                                    |                                 | <code>"0.38.1"</code>                      |
-| helm.releases.trust-console-agent.version                               |                                 | <code>"0.1.0"</code>                       |
+| helm.releases.trust-console-agent.version                               |                                 | <code>"v2026.11.15"</code>                 |
 | helm.releases.victoria-metrics-operator.version                         |                                 | <code>0.67.3</code>                        |
 | helm.releases.topolvm.version                                           |                                 | <code>"15.0.0"</code>                      |
 | helm.releases.voyager.version                                           |                                 | <code>"v2026.3.23"</code>                  |

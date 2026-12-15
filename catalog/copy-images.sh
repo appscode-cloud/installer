@@ -288,7 +288,7 @@ $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/te
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/thanos-operator:v2026.6.2 $IMAGE_REGISTRY/appscode-charts/thanos-operator:v2026.6.2
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/topolvm:15.0.0 $IMAGE_REGISTRY/appscode-charts/topolvm:15.0.0
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/trivy-operator:0.38.1 $IMAGE_REGISTRY/appscode-charts/trivy-operator:0.38.1
-$CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/trust-console-agent:0.1.0 $IMAGE_REGISTRY/appscode-charts/trust-console-agent:0.1.0
+$CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/trust-console-agent:v2026.11.15 $IMAGE_REGISTRY/appscode-charts/trust-console-agent:v2026.11.15
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/uibytebuildersdev-component-alert:v0.12.0 $IMAGE_REGISTRY/appscode-charts/uibytebuildersdev-component-alert:v0.12.0
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/uibytebuildersdev-component-backup-option:v0.12.0 $IMAGE_REGISTRY/appscode-charts/uibytebuildersdev-component-backup-option:v0.12.0
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/uibytebuildersdev-component-backupconfiguration:v0.12.0 $IMAGE_REGISTRY/appscode-charts/uibytebuildersdev-component-backupconfiguration:v0.12.0
