@@ -72,7 +72,6 @@ type AceOptionsSpec struct {
 	Perses               AceOptionsComponentSpec         `json:"perses"`
 	KubedbUi             AceOptionsComponentSpec         `json:"kubedb-ui"`
 	PlatformApi          AceOptionsComponentSpec         `json:"platform-api"`
-	PatchConsoleApi      AceOptionsComponentSpec         `json:"patch-console-api"`
 	PatchConsoleUi       AceOptionsComponentSpec         `json:"patch-console-ui"`
 	TrustConsoleUi       AceOptionsComponentSpec         `json:"trust-console-ui"`
 	Casdoor              AceOptionsComponentSpec         `json:"casdoor"`

@@ -83,7 +83,7 @@ func (p ProductLine) NeedsCasdoor(requested AkpMode) bool {
 func (p ProductLine) Components() (need, refuse []string) {
 	web := []string{"platform-api", "platform-ui", "cluster-ui"}
 	trust := []string{"trust-console-ui"}
-	patch := []string{"patch-console-api", "patch-console-ui"}
+	patch := []string{"patch-console-ui"}
 	join := func(lists ...[]string) []string {
 		var out []string
 		for _, l := range lists {
@@ -95,9 +95,9 @@ func (p ProductLine) Components() (need, refuse []string) {
 	case ProductLineTrustConsole:
 		return join([]string{"casdoor", "trust-console-ui"}, web), join([]string{"kubedb-ui"}, patch)
 	case ProductLineKubePatch:
-		return join([]string{"casdoor", "patch-console-ui"}, web), join([]string{"kubedb-ui", "patch-console-api"}, trust)
+		return join([]string{"casdoor", "patch-console-ui"}, web), join([]string{"kubedb-ui"}, trust)
 	case ProductLineAKPPlus:
-		return join([]string{"casdoor", "trust-console-ui", "patch-console-ui"}, web), []string{"patch-console-api"}
+		return join([]string{"casdoor", "trust-console-ui", "patch-console-ui"}, web), nil
 	default:
 		return nil, nil
 	}
@@ -158,104 +158,6 @@ type ConsoleCasdoor struct {
 	Application  string           `json:"application"`
 	ClientID     string           `json:"clientId"`
 	ClientSecret ConsoleSecretKey `json:"clientSecret"`
-}
-
-type ConsoleDatabase struct {
-	// +optional
-	SecretName string `json:"secretName"`
-	SecretKey  string `json:"secretKey"`
-}
-
-const (
-	ResourceKindPatchConsoleApi = "PatchConsoleApi"
-	ResourcePatchConsoleApi     = "patchconsoleapi"
-	ResourcePatchConsoleApis    = "patchconsoleapis"
-)
-
-// PatchConsoleApi defines the schema for Patch Console API Installer.
-
-// +genclient
-// +genclient:skipVerbs=updateStatus
-// +k8s:openapi-gen=true
-// +k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object
-
-// +kubebuilder:object:root=true
-// +kubebuilder:resource:path=patchconsoleapis,singular=patchconsoleapi,categories={kubeops,appscode}
-type PatchConsoleApi struct {
-	metav1.TypeMeta   `json:",inline,omitempty"`
-	metav1.ObjectMeta `json:"metadata,omitempty"`
-	Spec              PatchConsoleApiSpec `json:"spec,omitempty"`
-}
-
-// PatchConsoleApiSpec is the schema for PatchConsoleApi values file
-type PatchConsoleApiSpec struct {
-	Global       ConsoleGlobal `json:"global"`
-	ReplicaCount int           `json:"replicaCount"`
-	// +optional
-	RegistryFQDN string       `json:"registryFQDN"`
-	Image        ConsoleImage `json:"image"`
-	// +optional
-	ImagePullSecrets []string `json:"imagePullSecrets"`
-	// +optional
-	NameOverride string `json:"nameOverride"`
-	// +optional
-	FullnameOverride string               `json:"fullnameOverride"`
-	ServiceAccount   LocalObjectReference `json:"serviceAccount"`
-	// +optional
-	PodAnnotations map[string]string `json:"podAnnotations"`
-	// +optional
-	PodSecurityContext *core.PodSecurityContext `json:"podSecurityContext"`
-	// +optional
-	SecurityContext *core.SecurityContext `json:"securityContext"`
-	Service         ConsoleService        `json:"service"`
-	// +optional
-	Resources core.ResourceRequirements `json:"resources"`
-	// +optional
-	NodeSelector map[string]string `json:"nodeSelector"`
-	// +optional
-	Tolerations []core.Toleration `json:"tolerations"`
-	// +optional
-	Affinity   *core.Affinity `json:"affinity"`
-	Production bool           `json:"production"`
-	// +optional
-	PublicURL string             `json:"publicUrl"`
-	Database  ConsoleDatabase    `json:"database"`
-	IAM       PatchConsoleApiIAM `json:"iam"`
-	Casdoor   ConsoleCasdoor     `json:"casdoor"`
-	// +optional
-	ClusterDirectory string                   `json:"clusterDirectory"`
-	AKP              PatchConsoleApiAKP       `json:"akp"`
-	BlobStore        PatchConsoleApiBlobStore `json:"blobStore"`
-	// +optional
-	ExtraEnv []core.EnvVar `json:"extraEnv"`
-}
-
-type PatchConsoleApiIAM struct {
-	RootKey ConsoleSecretKey `json:"rootKey"`
-}
-
-type PatchConsoleApiAKP struct {
-	// +optional
-	URL string `json:"url"`
-	// +optional
-	TokenSecret string               `json:"tokenSecret"`
-	CASecret    LocalObjectReference `json:"caSecret"`
-}
-
-type PatchConsoleApiBlobStore struct {
-	// +optional
-	ExistingClaim string `json:"existingClaim"`
-	SizeLimit     string `json:"sizeLimit"`
-}
-
-// +k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object
-
-// PatchConsoleApiList is a list of PatchConsoleApis
-type PatchConsoleApiList struct {
-	metav1.TypeMeta `json:",inline"`
-	metav1.ListMeta `json:"metadata,omitempty"`
-	// Items is a list of PatchConsoleApi CRD objects
-	Items []PatchConsoleApi `json:"items,omitempty"`
 }
 
 const (

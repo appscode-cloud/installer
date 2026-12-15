@@ -17,6 +17,9 @@ platform-api:
   trustConsole:
     database:
       create: true
+  patchConsole:
+    database:
+      create: true
 
 grafana:
   enabled: true
@@ -96,28 +99,15 @@ openfga:
 cadence:
   enabled: true
 
-# The consoles and their standalone hubs (development on the AKP line), so their images reach the catalog.
-patch-console-api:
-  enabled: true
-  casdoor:
-    organization: sample
-  database:
-    secretName: sample
-
+# The consoles, so their images reach the catalog.
 patch-console-ui:
   enabled: true
-  # The standalone hub (patch-console-api) serves the API: the image's defaults.
-  config:
-    apiPrefix: ""
-    csrfCookie: ""
-    csrfHeader: ""
-    identity: ""
-    signInURL: ""
-    signOutURL: ""
 
 trust-console-ui:
   enabled: true
 
 settings:
   trustConsole:
+    org: sample
+  patchConsole:
     org: sample

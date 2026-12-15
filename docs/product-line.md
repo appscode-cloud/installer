@@ -1,8 +1,8 @@
 # Product lines and AKP modes
 
 This is the reference for how the `ace` chart decides which products an install runs and how people sign in to them.
-The demo documents (`docs/kubepatch.md`, `docs/akp-v2-demo.md`) describe standalone demo
-installs; this file describes the installer path.
+The demo document `docs/akp-v2-demo.md` describes a standalone demo
+install; this file describes the installer path.
 
 ## Terms
 
@@ -16,7 +16,6 @@ installs; this file describes the installer path.
 - **Console**: the patch console (product KubePatch) or the Trust Console. Where b3 runs, b3 serves both consoles' APIs:
   the Trust Console's under a license with the `trustconsole-enterprise` feature, the patch console's under one with
   `kubepatch-enterprise` (see "The consoles in b3"); their UIs are `trust-console-ui` and `patch-console-ui`.
-  `patch-console-api` is the patch console's standalone hub, for development on the AKP line only.
 - **Product line** (`ProductLine`): which products one install runs.
 - **AKP mode**: b3's `[iam] MODE`, how people sign in to AKP: `v1_only` (b3's own accounts), `v2_only` (Casdoor only),
   `dual` (both).
@@ -59,7 +58,6 @@ Source: `charts/ace/templates/_helpers.tpl:312` (`ace.productLine`), `apis/insta
 TrustConsole and KubePatch run b3 web and refuse `kubedb-ui`. For example, `helm template ace charts/ace -f charts/ace/profiles/trustconsole.yaml --set
 kubedb-ui.enabled=true` fails with `ProductLine TrustConsole does not use kubedb-ui: set kubedb-ui.enabled to false`.
 
-The patch console's standalone hub is run from the `patch-console` image (`charts/patch-console-api/values.yaml:16`).
 In b3, the consoles' APIs are `go.bytebuilders.dev/trust-console/pkg/console` and `go.appscode.dev/patch-console/pkg/console`,
 served by `b3 api`.
 
@@ -113,7 +111,6 @@ render (`charts/ace/templates/_helpers.tpl`, `ace.akpMode`).
 | grafana, perses, trickster, s3proxy, cadence, pgoutbox, outbox-syncer, platform-opscenter, postgres-alerts, redis-alerts | optional | optional | optional | optional |
 | trust-console-ui | optional | needed | refused | needed |
 | patch-console-ui | optional | refused | needed | needed |
-| patch-console-api (standalone hub, development) | optional | refused | refused | refused |
 
 pgoutbox and outbox-syncer are also refused in `v2_only`, so on TrustConsole, KubePatch and AKP_Plus.
 
@@ -146,8 +143,7 @@ and `charts/ace/profiles/trustconsole.yaml` (b3 web in `v2_only`, Casdoor, the G
   `casdoor.database.host`/`port`/`password` are set as values; the profiles use ace's Pgpool, `ace-pgpool.ace.svc:9999`.
 - **One organization** (`casdoor.organization`, `charts/casdoor/values.yaml:60-65`) holds every user; each product is an
   application in `casdoor.applications` (name, client id, client secret, redirect URIs). Each product's own Casdoor
-  settings must name that organization (`settings.iam.casdoor.organization`,
-  `patch-console-api.casdoor.organization`); ace does not check that they agree.
+  settings must name that organization (`settings.iam.casdoor.organization`); ace does not check that they agree.
 - **Seeded once**: applications and users are written into an empty Casdoor database only (`initDataNewOnly`,
   `charts/casdoor/templates/secret.yaml:117`). Changing `casdoor.applications` later changes nothing in a running
   Casdoor.
@@ -193,7 +189,7 @@ organization is made by its first owner after AKP starts; until then only site a
 
 ### The patch console
 
-On a line with `patch-console-ui` and `platform-api` on and `patch-console-api` off (`ace.patchConsoleInB3`), ace does
+On a line with `patch-console-ui` and `platform-api` on (`ace.patchConsoleInB3`), ace does
 as for the Trust Console:
 
 - writes b3's `[patch_console]`: `DATABASE_URL` on `settings.patchConsole.databaseName` (default `patch_console`),
@@ -208,17 +204,10 @@ as for the Trust Console:
   `X-Csrf-Token`, identity `host`. The UI reads the CSRF cookie, so `settings.platform.enableCSRFCookieHttpOnly` must be
   false; `validate.yaml` checks it.
 
-b3 serves the console only when its license has the `kubepatch-enterprise` feature. With `patch-console-api` on
-(AKP line only, development), `patch-console-ui.config` must be empty (`ace.sample.yaml`); `validate.yaml` fails on
-identity `host` with the hub.
+b3 serves the console only when its license has the `kubepatch-enterprise` feature.
 
 ## The consoles in ace
 
-- **Database**: the hubs share b3's database (`settings.db.databaseName`, default `bb`). For each enabled hub, ace makes
-  the Secret `<release>-<hub>-database` (e.g. `ace-patch-console-api-database`) with key `url`,
-  `postgres://<user>:<password>@<db host>/<database>?sslmode=disable`, unless the hub's `database.secretName` is set
-  (`charts/ace/templates/db/console-database.yaml`, `charts/ace/templates/_helpers.tpl:430`). With the `db` feature off,
-  `database.secretName` is required (`validate.yaml:28-32`).
 - **Credentials**: the credentials Secret (`global.credentials.secretName`) is made outside ace. Keys:
   `patch-iam-root-key`, `patch-casdoor-client-secret` (patch console); `trust-casdoor-client-secret`,
   `trust-iam-csrf-key` (Trust Console) (comments in `charts/ace/profiles/*.yaml`).
@@ -230,7 +219,7 @@ With `global.platform.hostType: domain` and `global.platform.host: ace.example.c
 | Product | URL | Why |
 |---|---|---|
 | AKP | `https://ace.example.com/` (`/id`, `/console`, `/api`, ...) | |
-| patch console | `https://ace.example.com/patch/` | b3 serves its API at `/patch/api`; with the standalone hub (AKP line, development), its UI's nginx serves `/patch` and proxies `/patch/api` to the hub |
+| patch console | `https://ace.example.com/patch/` | b3 serves its API at `/patch/api` |
 | Trust Console | `https://ace.example.com/trust/` | b3 serves its API at `/trust/api` |
 | Casdoor | `https://casdoor.ace.example.com/` | it cannot live under a path |
 
@@ -269,9 +258,6 @@ settings:
   iam:
     casdoor:
       publicUrl: https://10.2.0.9:8443   # AKP in dual / v2_only
-patch-console-api:
-  casdoor:
-    publicUrl: https://10.2.0.9:8443
 ```
 
 Otherwise rendering fails with, e.g., `global.platform.hostType is ip: set casdoor.publicUrl to https://10.2.0.9:8443`.
@@ -282,10 +268,9 @@ ports of one IP must not use the same cookie name.
 
 ## Standalone demo charts
 
-`charts/kubepatch` and `charts/akp-prereqs`, with `hack/kubepatch` and
-`hack/akp-v2-demo`, are standalone demo installs, kept as they are. They are not the installer path:
+`charts/akp-prereqs`, with `hack/akp-v2-demo`, is a standalone demo install, kept as it is. It is not the installer
+path:
 
-- `docs/kubepatch.md`: the patch console next to AKP v2, without ace.
 - `docs/akp-v2-demo.md`: ace with `ProductLine: AKP` and `global.akp.mode: v2_only` on a bare k3s, with `akp-prereqs`
   standing in for KubeDB, cert-manager and lib-selfhost.
 

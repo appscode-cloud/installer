@@ -11,7 +11,7 @@ This document describes a **standalone demo install** (PR #1432): `charts/ace/pr
 platform-ui and cluster-ui are the frontends. Traffic goes through the Gateway of **Voyager Gateway** (Envoy Gateway
 based, no Traefik), and NATS runs in **operator mode**. There is no Trust Console and no patch console.
 
-Unlike the kubepatch demo, this one uses the `ace` chart itself, with the profile above. The demo
+This demo uses the `ace` chart itself, with the profile above. The demo
 cluster is a bare k3s: no KubeDB, KubeStash, cert-manager or lib-selfhost, which ace normally relies on. The rest of
 this document is about filling that gap.
 

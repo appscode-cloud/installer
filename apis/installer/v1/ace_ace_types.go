@@ -64,7 +64,6 @@ type AceSpec struct {
 	Perses            AcePerses            `json:"perses"`
 	KubedbUi          AceKubedbUi          `json:"kubedb-ui"`
 	PlatformApi       AcePlatformApi       `json:"platform-api"`
-	PatchConsoleApi   AcePatchConsoleApi   `json:"patch-console-api"`
 	PatchConsoleUi    AcePatchConsoleUi    `json:"patch-console-ui"`
 	TrustConsoleUi    AceTrustConsoleUi    `json:"trust-console-ui"`
 	Casdoor           AceCasdoor           `json:"casdoor"`
@@ -116,11 +115,6 @@ type AceSpec struct {
 	// +listType=map
 	// +listMapKey=name
 	Env []core.EnvVar `json:"env"`
-}
-
-type AcePatchConsoleApi struct {
-	Enabled              bool `json:"enabled"`
-	*PatchConsoleApiSpec `json:",inline,omitempty"`
 }
 
 type AcePatchConsoleUi struct {

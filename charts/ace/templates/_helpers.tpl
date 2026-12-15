@@ -374,11 +374,10 @@ license), and the UI is routed there too.
 
 {{/*
 "true" or nothing: b3 serves the Patch Console's API at /patch/api on AKP's host (under a kubepatch-enterprise
-license); patch-console-ui serves its pages at /patch. With patch-console-api on (development, AKP line only), the
-standalone hub serves the API behind the UI's nginx instead.
+license); patch-console-ui serves its pages at /patch.
 */}}
 {{- define "ace.patchConsoleInB3" -}}
-{{- if and (index .Values "patch-console-ui" "enabled") (index .Values "platform-api" "enabled") (not (index .Values "patch-console-api" "enabled")) }}true{{ end -}}
+{{- if and (index .Values "patch-console-ui" "enabled") (index .Values "platform-api" "enabled") }}true{{ end -}}
 {{- end }}
 
 {{- define "ace.consoleHost" -}}
@@ -455,12 +454,6 @@ tls:
 {{- define "ace.trustConsoleServerUrl" -}}
 {{- $a := .Values.settings.db.auth -}}
 {{- printf "postgres://%s:%s@%s/postgres?sslmode=disable" (urlquery $a.username) (urlquery $a.password) (include "settings.database.host" .) -}}
-{{- end }}
-
-{{/* postgres://user:pass@host/<settings.db.databaseName>: the database the console hubs share with b3. */}}
-{{- define "ace.consoleDatabaseUrl" -}}
-{{- $a := .Values.settings.db.auth -}}
-{{- printf "postgres://%s:%s@%s/%s?sslmode=disable" (urlquery $a.username) (urlquery $a.password) (include "settings.database.host" .) .Values.settings.db.databaseName -}}
 {{- end }}
 
 {{/*
