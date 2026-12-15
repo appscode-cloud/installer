@@ -1,11 +1,12 @@
 {{- /*
 pgoutbox's config, when the values give none. The installer's generated values give one (lib-selfhost); a profile
 installed with helm directly gets this: b3's database (settings.db), this chart's NATS, and the tables outbox-syncer
-syncs to OpenFGA in global.akp.mode (ace.outboxTables). The pgoutbox sub-chart mounts it by app.configSecretName.
+syncs to OpenFGA in global.akp.mode (ace.outboxTables). It is written to app.configSecretName, by which the pgoutbox
+sub-chart mounts it: without that name nothing is written, as before.
 */ -}}
 {{- $po := default dict (index .Values "pgoutbox") -}}
 {{- $app := default dict $po.app -}}
-{{- if and $po.enabled (not $app.config) }}
+{{- if and $po.enabled (not $app.config) $app.configSecretName }}
 {{- $db := splitList ":" (include "settings.database.host" .) }}
 apiVersion: v1
 kind: Secret

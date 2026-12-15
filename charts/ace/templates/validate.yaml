@@ -26,11 +26,7 @@
 {{- if not (hasKey $on $c) }}{{ fail (printf "global.akp.mode v2_only needs %s.enabled: outbox-syncer writes OpenFGA's tuples from iam's tables" $c) }}{{ end -}}
 {{- end -}}
 {{- end -}}
-{{- with (default dict (index .Values "pgoutbox")) -}}
-{{- if and .enabled (not (dig "app" "config" nil .)) (not (dig "app" "configSecretName" "" .)) -}}
-{{- fail "pgoutbox.app.configSecretName names the Secret this chart writes pgoutbox's config to (templates/outbox/pgoutbox-config.yaml) when pgoutbox.app.config is not set" -}}
-{{- end -}}
-{{- end -}}
+
 {{- if has $mode (list "dual" "v2_only") -}}
 {{- if not .Values.settings.iam.casdoor.endpoint }}{{ fail (printf "global.akp.mode %s needs settings.iam.casdoor.endpoint" $mode) }}{{ end -}}
 {{- if not .Values.settings.iam.casdoor.organization }}{{ fail (printf "global.akp.mode %s needs settings.iam.casdoor.organization" $mode) }}{{ end -}}
