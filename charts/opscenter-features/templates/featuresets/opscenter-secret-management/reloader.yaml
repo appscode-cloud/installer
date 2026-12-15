@@ -1,8 +1,7 @@
 {{ $defaults := printf `
+image:
+  repository: %s
 reloader:
-  deployment:
-    image:
-      name: %s
   securityContext:
     seccompProfile:
       type: RuntimeDefault
@@ -12,7 +11,7 @@ reloader:
         - ALL
     allowPrivilegeEscalation: false
   readOnlyRootFileSystem: true
-` (include "image.ghcr" (merge (dict "_repo" "appscode/reloader") $)) | fromYaml }}
+` (include "image.ghcr" (merge (dict "_repo" "stakater/reloader") $)) | fromYaml }}
 
 {{ $vals := dig "reloader" "values" (dict) .Values.helm.releases }}
 {{ $vals = mergeOverwrite $defaults $vals }}
