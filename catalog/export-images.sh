@@ -352,6 +352,7 @@ $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode/capi-op
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode/gcp-credential-manager:v0.1.0 images/appscode-gcp-credential-manager-v0.1.0.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode/kube-rbac-proxy:v0.11.0 images/appscode-kube-rbac-proxy-v0.11.0.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode/kube-rbac-proxy:v0.15.0 images/appscode-kube-rbac-proxy-v0.15.0.tar
+$CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode/trust-console:v2026.11.15 images/appscode-trust-console-v2026.11.15.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/external-secrets/external-secrets:v0.9.12 images/external-secrets-external-secrets-v0.9.12.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/kedacore/http-add-on-interceptor:0.12.0 images/kedacore-http-add-on-interceptor-0.12.0.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/kedacore/http-add-on-operator:0.12.0 images/kedacore-http-add-on-operator-0.12.0.tar

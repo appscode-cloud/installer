@@ -344,6 +344,7 @@ k3s ctr images import images/appscode-capi-ops-manager-v0.0.5.tar
 k3s ctr images import images/appscode-gcp-credential-manager-v0.1.0.tar
 k3s ctr images import images/appscode-kube-rbac-proxy-v0.11.0.tar
 k3s ctr images import images/appscode-kube-rbac-proxy-v0.15.0.tar
+k3s ctr images import images/appscode-trust-console-v2026.11.15.tar
 k3s ctr images import images/external-secrets-external-secrets-v0.9.12.tar
 k3s ctr images import images/kedacore-http-add-on-interceptor-0.12.0.tar
 k3s ctr images import images/kedacore-http-add-on-operator-0.12.0.tar

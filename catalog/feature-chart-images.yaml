@@ -24,6 +24,7 @@
 - ghcr.io/appscode/gcp-credential-manager:v0.1.0
 - ghcr.io/appscode/kube-rbac-proxy:v0.11.0
 - ghcr.io/appscode/kube-rbac-proxy:v0.15.0
+- ghcr.io/appscode/trust-console:v2026.11.15
 - ghcr.io/external-secrets/external-secrets:v0.9.12
 - ghcr.io/kedacore/http-add-on-interceptor:0.12.0
 - ghcr.io/kedacore/http-add-on-operator:0.12.0

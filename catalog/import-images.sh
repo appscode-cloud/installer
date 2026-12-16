@@ -346,6 +346,7 @@ $CMD push --allow-nondistributable-artifacts --insecure images/appscode-capi-ops
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-gcp-credential-manager-v0.1.0.tar $IMAGE_REGISTRY/appscode/gcp-credential-manager:v0.1.0
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-kube-rbac-proxy-v0.11.0.tar $IMAGE_REGISTRY/appscode/kube-rbac-proxy:v0.11.0
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-kube-rbac-proxy-v0.15.0.tar $IMAGE_REGISTRY/appscode/kube-rbac-proxy:v0.15.0
+$CMD push --allow-nondistributable-artifacts --insecure images/appscode-trust-console-v2026.11.15.tar $IMAGE_REGISTRY/appscode/trust-console:v2026.11.15
 $CMD push --allow-nondistributable-artifacts --insecure images/external-secrets-external-secrets-v0.9.12.tar $IMAGE_REGISTRY/external-secrets/external-secrets:v0.9.12
 $CMD push --allow-nondistributable-artifacts --insecure images/kedacore-http-add-on-interceptor-0.12.0.tar $IMAGE_REGISTRY/kedacore/http-add-on-interceptor:0.12.0
 $CMD push --allow-nondistributable-artifacts --insecure images/kedacore-http-add-on-operator-0.12.0.tar $IMAGE_REGISTRY/kedacore/http-add-on-operator:0.12.0
