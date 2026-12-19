@@ -2,6 +2,28 @@
 {{- if .enabled }}
 
 {{ $defaults := dict }}
+{{- if eq (include "distro.openshift" $) "true" }}
+{{ $defaults = `
+kubestash:
+  runtimeSettings:
+    pod:
+      securityContext:
+        runAsUser: 65534
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+    container:
+      securityContext:
+        runAsUser: 65534
+        runAsNonRoot: true
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop:
+          - ALL
+        seccompProfile:
+          type: RuntimeDefault
+` | fromYaml }}
+{{- end }}
 
 {{ $vals := dig "values" dict . | deepCopy }}
 {{- include "ace-installer.featureCred.unsetPaths" (dict "vals" $vals "paths" (index (include "ace-installer.featureCred.credPaths" $ | fromYaml) "stash-presets")) }}
