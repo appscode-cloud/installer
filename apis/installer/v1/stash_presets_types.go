@@ -20,6 +20,7 @@ import (
 	wizardsapi "go.bytebuilders.dev/ui-wizards/apis/wizards/v1alpha1"
 
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	ofst "kmodules.xyz/offshoot-api/api/v1"
 )
 
 const (
@@ -72,6 +73,8 @@ type KubeStashInfo struct {
 	EncryptionSecret string                      `json:"encryptionSecret"`
 	StorageSecret    wizardsapi.OptionalResource `json:"storageSecret"`
 	Backend          wizardsapi.KubeStashBackend `json:"backend"`
+	// +optional
+	RuntimeSettings *ofst.RuntimeSettings `json:"runtimeSettings,omitempty"`
 }
 
 // +kubebuilder:validation:Enum=keep-1wk;keep-1mo;keep-3mo;keep-1yr

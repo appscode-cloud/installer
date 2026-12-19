@@ -47,3 +47,5 @@ kubestash:
     local:
       persistentVolumeClaim:
         claimName: ""
+
+  runtimeSettings: {}
