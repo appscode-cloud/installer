@@ -163,6 +163,8 @@ func addKnownTypes(scheme *runtime.Scheme) error {
 		&ServiceBackendList{},
 		&Website{},
 		&WebsiteList{},
+		&WorkloadGuard{},
+		&WorkloadGuardList{},
 	)
 
 	scheme.AddKnownTypes(

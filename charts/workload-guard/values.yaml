@@ -1,0 +1,46 @@
+# Default values for workload-guard.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+
+nameOverride: ""
+fullnameOverride: ""
+
+# Namespaces of privileged controllers. Pods and workloads (Deployments, StatefulSets,
+# DaemonSets, ReplicaSets, ReplicationControllers, Jobs, CronJobs) in them may only be created,
+# or have their pod spec or pod template changed, by trustedUsernames or trustedGroups, and bare pods
+# (no ownerReferences) only by trustedGroups.
+namespaces: # +doc-gen:break
+- kubeops
+- flux-system
+
+# The kube-controller-manager (one shared user, or one ServiceAccount per controller with
+# --use-service-account-credentials), the Flux helm-controller and the OCM work agent.
+# Check the warnings and the audit log for other legitimate requesters before using Deny.
+# Trusting helm-controller lets anyone who can create a HelmRelease that installs into these
+# namespaces through, unless Flux runs with --default-service-account (multi-tenancy lockdown).
+trustedUsernames: # +doc-gen:break
+- system:kube-controller-manager
+- system:serviceaccount:kube-system:replicaset-controller
+- system:serviceaccount:kube-system:job-controller
+- system:serviceaccount:kube-system:cronjob-controller
+- system:serviceaccount:kube-system:statefulset-controller
+- system:serviceaccount:kube-system:daemon-set-controller
+- system:serviceaccount:kube-system:deployment-controller
+- system:serviceaccount:kube-system:replication-controller
+- system:serviceaccount:flux-system:helm-controller
+- system:serviceaccount:open-cluster-management-agent:klusterlet-work-sa
+
+# Groups that are always allowed (break glass). system:masters holds the cluster admins only on
+# some distributions: kubeadm 1.29+ admin.conf uses kubeadm:cluster-admins (only
+# super-admin.conf is in system:masters), and EKS, GKE and AKS admins are normally not in it.
+# Add the admin group of your distribution before using Deny.
+trustedGroups: # +doc-gen:break
+- system:masters
+
+# Warn and Audit only report the requests the policy would reject. Set to [Deny, Audit] to
+# reject them, after checking that (1) the warnings and audit log show no other legitimate
+# requester, (2) trustedGroups holds your cluster admins and (3) HelmRelease creation for these
+# namespaces is restricted (see trustedUsernames).
+validationActions: # +doc-gen:break
+- Warn
+- Audit

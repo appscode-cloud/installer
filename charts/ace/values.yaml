@@ -99,6 +99,19 @@ nats:
 nats-dns:
   enabled: false
 
+networkPolicy:
+  # NetworkPolicy for the NATS server pods, rendered when nats is enabled. The client (4222),
+  # WebSocket and metrics (7777) ports stay open; the cluster (6222) and monitoring (8222,
+  # no authentication) ports only accept the NATS pods. Other NATS ports (leafnodes, gateways,
+  # MQTT, profiling) are blocked unless added in extraIngress. Without a CNI that enforces
+  # NetworkPolicy, the object has no effect. Do not also set nats.networkPolicy.enabled.
+  nats:
+    enabled: true
+    # Extra ingress rules (networking.k8s.io/v1 NetworkPolicyIngressRule), for example
+    # [{from: [{namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: monitoring}}}], ports: [{port: 8222}]}]
+    # to let the monitoring namespace read 8222
+    extraIngress: []
+
 trickster:
   enabled: false
   ## configured in lib-selfhost

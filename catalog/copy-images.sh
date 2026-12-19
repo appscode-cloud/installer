@@ -338,6 +338,7 @@ $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/vi
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/virtual-secrets-server:v2026.2.27 $IMAGE_REGISTRY/appscode-charts/virtual-secrets-server:v2026.2.27
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/voyager-gateway:v2026.1.15 $IMAGE_REGISTRY/appscode-charts/voyager-gateway:v2026.1.15
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/voyager:v2026.3.23 $IMAGE_REGISTRY/appscode-charts/voyager:v2026.3.23
+$CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/workload-guard:v2026.11.15 $IMAGE_REGISTRY/appscode-charts/workload-guard:v2026.11.15
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-images/cert-manager-acmesolver:v1.19.3 $IMAGE_REGISTRY/appscode-images/cert-manager-acmesolver:v1.19.3
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-images/cert-manager-cainjector:v1.19.3 $IMAGE_REGISTRY/appscode-images/cert-manager-cainjector:v1.19.3
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-images/cert-manager-controller:v1.19.3 $IMAGE_REGISTRY/appscode-images/cert-manager-controller:v1.19.3

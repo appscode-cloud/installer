@@ -329,6 +329,7 @@ $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-v
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-virtual-secrets-server-v2026.2.27.tar $IMAGE_REGISTRY/appscode-charts/virtual-secrets-server:v2026.2.27
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-voyager-gateway-v2026.1.15.tar $IMAGE_REGISTRY/appscode-charts/voyager-gateway:v2026.1.15
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-voyager-v2026.3.23.tar $IMAGE_REGISTRY/appscode-charts/voyager:v2026.3.23
+$CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-workload-guard-v2026.11.15.tar $IMAGE_REGISTRY/appscode-charts/workload-guard:v2026.11.15
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-images-cert-manager-acmesolver-v1.19.3.tar $IMAGE_REGISTRY/appscode-images/cert-manager-acmesolver:v1.19.3
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-images-cert-manager-cainjector-v1.19.3.tar $IMAGE_REGISTRY/appscode-images/cert-manager-cainjector:v1.19.3
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-images-cert-manager-controller-v1.19.3.tar $IMAGE_REGISTRY/appscode-images/cert-manager-controller:v1.19.3
