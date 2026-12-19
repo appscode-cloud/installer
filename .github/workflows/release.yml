@@ -8,7 +8,8 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}-release
-  cancel-in-progress: true
+  # never cancel a release half-way
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -18,6 +19,21 @@ jobs:
       contents: read
       packages: write
     steps:
+      - name: Refuse non-tag runs and moved tags
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          CREATED: ${{ github.event.created }}
+        run: |
+          if [[ "$REF" != refs/tags/* ]]; then
+            echo "::error::releases are only built from a release tag; run this workflow on a tag, not on $REF"
+            exit 1
+          fi
+          if [[ "$EVENT_NAME" == "push" && "$CREATED" != "true" ]]; then
+            echo "::error::tag ${REF#refs/tags/} was moved to another commit; released tags must never be moved. Release a new version instead."
+            exit 1
+          fi
+
       - name: Check out code into the Go module directory
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
@@ -48,6 +64,34 @@ jobs:
           make update-chart-dependencies
           make docker-buildx
           make bundle-build bundle-push
+
+      - name: Record image digests
+        env:
+          DIGESTS_FILE: ${{ runner.temp }}/image-digests.txt
+        run: |
+          # the same image references "make docker-buildx" and "make bundle-push" pushed
+          # shellcheck disable=SC2016 # $(IMG) is expanded by make, not by the shell
+          images=$(make -s --no-print-directory --eval 'print-release-images: ; @echo $(IMG) $(BUNDLE_IMG)' print-release-images)
+          for img in $images; do
+            digest=$(docker buildx imagetools inspect "$img" --format '{{json .Manifest}}' | jq -r .digest)
+            if [[ "$digest" != sha256:* ]]; then
+              echo "::error::could not read the digest of $img"
+              exit 1
+            fi
+            echo "$img@$digest" >> "$DIGESTS_FILE"
+          done
+          {
+            echo "### Image digests"
+            echo '```'
+            cat "$DIGESTS_FILE"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload image digests
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: image-digests
+          path: ${{ runner.temp }}/image-digests.txt
 
       - name: Publish to Red Hat Ecosystem Catalog
         env:
@@ -84,3 +128,34 @@ jobs:
             export REPO_DIR=testing
           fi
           ./hack/scripts/open-pr.sh $GITHUB_WORKSPACE
+
+  release-notes:
+    name: Attach image digests to the GitHub release
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write # create the GitHub release and attach the digests
+    steps:
+      - name: Download image digests
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: image-digests
+          path: ${{ runner.temp }}
+
+      - name: Attach image digests to the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          DIGESTS_FILE: ${{ runner.temp }}/image-digests.txt
+        run: |
+          tag="${GITHUB_REF#refs/tags/}"
+          flags=()
+          if [[ "$tag" == *-* ]]; then
+            flags+=(--prerelease)
+          fi
+          # publish-oci.yml attaches the chart digests to the same release; whichever runs first creates it
+          gh release view "$tag" >/dev/null 2>&1 ||
+            gh release create "$tag" --verify-tag --title "$tag" "${flags[@]}" \
+              --notes "Chart and image digests of this release are attached as chart-digests.txt and image-digests.txt." ||
+            gh release view "$tag" >/dev/null
+          gh release upload "$tag" "$DIGESTS_FILE" --clobber
