@@ -23,6 +23,8 @@ ace-user-roles:
     secrets-store: true
     stash: true
     virtual-secrets: true
+  licenseRoleAnnotations:
+    helm.sh/resource-policy: keep
 `
   (include "registry.ghcr" $)
   | fromYaml }}
