@@ -25,6 +25,9 @@ kubedb-metrics:
   enabled: false
 sidekick:
   enabled: false
+ace-user-roles:
+  enableClusterRoles:
+    license-proxyserver: false
 ` (include "registry.ghcr" $)
   ($ips | toJson)
   ($.Values.image.proxies | toJson )

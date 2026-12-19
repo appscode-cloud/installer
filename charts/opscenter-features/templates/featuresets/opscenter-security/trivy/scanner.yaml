@@ -1,4 +1,4 @@
-{{ $defaults := dict "registryFQDN" (include "registry.ghcr" $) }}
+{{ $defaults := dict "registryFQDN" (include "registry.ghcr" $) "licenseRoles" (dict "create" false) }}
 
 {{ $vals := dig "scanner" "values" (dict) .Values.helm.releases }}
 {{ $vals = mergeOverwrite $defaults $vals }}

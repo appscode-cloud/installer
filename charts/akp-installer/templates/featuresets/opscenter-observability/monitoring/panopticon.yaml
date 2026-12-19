@@ -1,7 +1,7 @@
 {{- with (index .Values "helm" "releases" "panopticon") }}
 {{- if .enabled }}
 
-{{ $defaults := dict "registryFQDN" (include "registry.ghcr" $) }}
+{{ $defaults := dict "registryFQDN" (include "registry.ghcr" $) "ace-user-roles" (dict "enableClusterRoles" (dict "license-proxyserver" false)) }}
 
 {{ $platformCA := dig "releases" "ace" "values" "global" "infra" "tls" "ca" "cert" "" $.Values.helm }}
 {{ if $platformCA }}
