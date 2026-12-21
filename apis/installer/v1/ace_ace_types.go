@@ -702,9 +702,6 @@ type TrustConsoleSettings struct {
 	// enrolled under on the console's Clusters > Enroll. "ace", the name AKP imports it under, when empty.
 	// +optional
 	Cluster string `json:"cluster,omitempty"`
-	// Its own database on settings.db's server.
-	// +optional
-	DatabaseName string `json:"databaseName,omitempty"`
 }
 
 // PatchConsoleSettings is b3's [patch_console]: the Patch Console b3 serves at /patch/api.
@@ -712,9 +709,6 @@ type PatchConsoleSettings struct {
 	// The organization whose members use the console; its owners administer it. Empty: setupJob.config.admin.orgname.
 	// +optional
 	Org string `json:"org"`
-	// Its own database on settings.db's server.
-	// +optional
-	DatabaseName string `json:"databaseName,omitempty"`
 }
 
 // CadenceSettings configures the [cadence] section of the platform config read

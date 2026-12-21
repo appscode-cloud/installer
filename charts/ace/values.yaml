@@ -521,18 +521,16 @@ settings:
     # The platform cluster's name in the console, and its agents' home cluster. It must be the name the platform cluster
     # is enrolled under on the console's Clusters > Enroll; "ace" is the name AKP imports it under.
     cluster: ace
-    # Its own database on settings.db's server, created if missing by platform-api before b3 starts
-    # (platform-api.trustConsole.database.create).
-    databaseName: trust_console
+    # Its tables, its own iam's among them, are in schema tc of b3's database (settings.db), where the outbox syncs
+    # its iam to OpenFGA.
 
   # b3's [patch_console]: the Patch Console that b3 serves at /patch/api (patch-console-ui and platform-api on),
   # under a license with the kubepatch-enterprise feature.
   patchConsole:
     # The organization whose members use the console; its owners administer it. Empty: setupJob.config.admin.orgname.
     org: ""
-    # Its own database on settings.db's server, created if missing by platform-api before b3 starts
-    # (platform-api.patchConsole.database.create).
-    databaseName: patch_console
+    # Its tables, its own iam's among them, are in schema kp of b3's database (settings.db), where the outbox syncs
+    # its iam to OpenFGA.
 
   # cadence server
   cadence:

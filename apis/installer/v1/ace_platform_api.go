@@ -93,10 +93,6 @@ type PlatformApiSpec struct {
 	ExtraInitContainers []core.Container `json:"extraInitContainers"`
 	// +optional
 	Iam PlatformApiIam `json:"iam"`
-	// +optional
-	TrustConsole PlatformApiTrustConsole `json:"trustConsole"`
-	// +optional
-	PatchConsole PlatformApiPatchConsole `json:"patchConsole"`
 	Volumes      []core.Volume           `json:"volumes"`
 	VolumeMounts []core.VolumeMount      `json:"volumeMounts"`
 	Persistence  PersistenceSpec         `json:"persistence"`
@@ -138,28 +134,6 @@ type AceAPISettingsSecretName struct {
 // PlatformApiIam is read when global.akp.mode is v2_only.
 type PlatformApiIam struct {
 	BootstrapAdmin PlatformApiBootstrapAdmin `json:"bootstrapAdmin"`
-}
-
-type PlatformApiTrustConsole struct {
-	Database PlatformApiTrustConsoleDatabase `json:"database"`
-}
-
-// PlatformApiTrustConsoleDatabase creates b3's [trust_console] database before b3 starts, if it is missing. It reads
-// keys trust-console-db-server-url and trust-console-db-name of settings.secretName.platformConfig.
-type PlatformApiTrustConsoleDatabase struct {
-	Create bool           `json:"create"`
-	Image  ImageReference `json:"image"`
-}
-
-type PlatformApiPatchConsole struct {
-	Database PlatformApiPatchConsoleDatabase `json:"database"`
-}
-
-// PlatformApiPatchConsoleDatabase creates b3's [patch_console] database before b3 starts, if it is missing. It reads
-// keys patch-console-db-server-url and patch-console-db-name of settings.secretName.platformConfig.
-type PlatformApiPatchConsoleDatabase struct {
-	Create bool           `json:"create"`
-	Image  ImageReference `json:"image"`
 }
 
 // PlatformApiBootstrapAdmin is the first site administrator, made by `b3 admin iam-bootstrap-admin` before the API starts.

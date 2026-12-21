@@ -145,7 +145,7 @@ stringData:
 {{- if include "ace.trustConsoleInB3" . }}
 
     [trust_console]
-    DATABASE_URL = {{ include "ace.trustConsoleDatabaseUrl" . }}
+    ; No DATABASE_URL: the console's tables are in schema tc of b3's database, where the outbox syncs its iam.
     ORG = {{ required "the Trust Console needs settings.trustConsole.org or setupJob.config.admin.orgname: the organization whose members use it" (default .Values.setupJob.config.admin.orgname .Values.settings.trustConsole.org) }}
     ; The platform cluster's name in the console: the one to give on Clusters > Enroll for it.
     CLUSTER = {{ .Values.settings.trustConsole.cluster | default "ace" }}
@@ -160,7 +160,7 @@ stringData:
 {{- if include "ace.patchConsoleInB3" . }}
 
     [patch_console]
-    DATABASE_URL = {{ include "ace.patchConsoleDatabaseUrl" . }}
+    ; No DATABASE_URL: the console's tables are in schema kp of b3's database, where the outbox syncs its iam.
     ORG = {{ required "the Patch Console needs settings.patchConsole.org or setupJob.config.admin.orgname: the organization whose members use it" (default .Values.setupJob.config.admin.orgname .Values.settings.patchConsole.org) }}
 {{- if eq (include "ace.akpMode" .) "v2_only" }}
     SIGN_IN_URL = {{ .Values.settings.iam.publicPath }}/casdoor/login
@@ -308,11 +308,3 @@ stringData:
     {{- end }}
   {{- end }}
   {{- end }}
-{{- if include "ace.trustConsoleInB3" . }}
-  trust-console-db-server-url: {{ include "ace.trustConsoleServerUrl" . | quote }}
-  trust-console-db-name: {{ .Values.settings.trustConsole.databaseName | quote }}
-{{- end }}
-{{- if include "ace.patchConsoleInB3" . }}
-  patch-console-db-server-url: {{ include "ace.trustConsoleServerUrl" . | quote }}
-  patch-console-db-name: {{ .Values.settings.patchConsole.databaseName | quote }}
-{{- end }}
