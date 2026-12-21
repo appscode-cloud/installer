@@ -521,7 +521,7 @@ settings:
     # The platform cluster's name in the console, and its agents' home cluster. It must be the name the platform cluster
     # is enrolled under on the console's Clusters > Enroll; "ace" is the name AKP imports it under.
     cluster: ace
-    # Its tables, its own iam's among them, are in schema tc of b3's database (settings.db), where the outbox syncs
+    # Its tables, its own iam's among them, are in b3's database (settings.db), prefixed tc_, where the outbox syncs
     # its iam to OpenFGA.
 
   # b3's [patch_console]: the Patch Console that b3 serves at /patch/api (patch-console-ui and platform-api on),
@@ -529,7 +529,7 @@ settings:
   patchConsole:
     # The organization whose members use the console; its owners administer it. Empty: setupJob.config.admin.orgname.
     org: ""
-    # Its tables, its own iam's among them, are in schema kp of b3's database (settings.db), where the outbox syncs
+    # Its tables, its own iam's among them, are in b3's database (settings.db), prefixed kp_, where the outbox syncs
     # its iam to OpenFGA.
 
   # cadence server

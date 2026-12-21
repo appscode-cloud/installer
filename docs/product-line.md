@@ -164,8 +164,9 @@ own on an IP (next sections).
 
 On a line with `trust-console-ui` and `platform-api` on (`ace.trustConsoleInB3`), ace:
 
-- writes b3's `[trust_console]` (`charts/ace/templates/platform/config.yaml`): `DATABASE_URL`, its own database
-  `settings.trustConsole.databaseName` (default `trust_console`) on `settings.db`'s server; `ORG`,
+- writes b3's `[trust_console]` (`charts/ace/templates/platform/config.yaml`) with no `DATABASE_URL`: b3 keeps the
+  console's tables in its own database (`settings.db`), every one prefixed `tc_`, its iam's too (`tc_iam_account`), and
+  runs their migrations itself; `ORG`,
   `settings.trustConsole.org`, else `setupJob.config.admin.orgname` (render fails when both are empty); `CLUSTER`,
   `settings.trustConsole.cluster` (default `ace`, the name AKP imports the platform cluster under): the platform
   cluster's name in the console and its agents' home cluster, so the platform cluster must be enrolled on the console's
@@ -177,14 +178,8 @@ On a line with `trust-console-ui` and `platform-api` on (`ace.trustConsoleInB3`)
   uninstall, which b3 reads through the Kubernetes API. b3 writes evidence packs and bundles to its own `[storage]`
   bucket (`global.infra.objstore`, with the credentials and CA platform-api already has), at keys `evidence/` and
   `bundles/`. Without both the console reports KDB-C-040 Violated and refuses to export bundles.
-- has platform-api create that database before b3 starts, on a new or an existing Postgres, or an external one
-  (`settings.db.host`): with `platform-api.trustConsole.database.create`, the init container `create-trust-console-db`
-  (`charts/platform-api/templates/statefulset.yaml`) waits for the server and runs `CREATE DATABASE` if the database is
-  missing. It reads the server's URL and the database's name from keys `trust-console-db-server-url` and
-  `trust-console-db-name` of ace's config Secret (`platform-api.settings.secretName.platformConfig`), which ace writes.
-  A sub-chart cannot read `ace.trustConsoleInB3`, so the flag is a value: `validate.yaml` fails when it is off while b3
-  serves the console, or on when it does not (`profiles/trustconsole.yaml` sets it). The settings.db user needs the
-  right to create databases. b3 runs the console's migrations itself.
+- has the outbox publish the console's iam tables (`tc_iam_role`, ..., `ace.outboxTables`), which outbox-syncer syncs
+  to OpenFGA, where the console's iam asks.
 - routes on AKP's host (`charts/ace/templates/gateway/route-main.yaml`): `/trust/api` to platform-api (the streams
   `/trust/api/trustconsole.v1.PostureService/WatchPosture` and `/trust/api/trustconsole.v1.ActivityService/WatchActivity`
   with no request timeout, `charts/ace/templates/gateway/backend-traffic-policy.yaml`), `/trust` to trust-console-ui. On `TrustConsole`, `/`
@@ -201,11 +196,9 @@ organization is made by its first owner after AKP starts; until then only site a
 On a line with `patch-console-ui` and `platform-api` on (`ace.patchConsoleInB3`), ace does
 as for the Trust Console:
 
-- writes b3's `[patch_console]`: `DATABASE_URL` on `settings.patchConsole.databaseName` (default `patch_console`),
-  `ORG` (`settings.patchConsole.org`, else `setupJob.config.admin.orgname`), and in `v2_only` `SIGN_IN_URL`.
-- has platform-api create that database (`platform-api.patchConsole.database.create`, init container
-  `create-patch-console-db`, keys `patch-console-db-server-url` and `patch-console-db-name`); `validate.yaml` checks
-  the flag as for the Trust Console.
+- writes b3's `[patch_console]` with no `DATABASE_URL` (its tables in b3's database, prefixed `kp_`), `ORG`
+  (`settings.patchConsole.org`, else `setupJob.config.admin.orgname`), and in `v2_only` `SIGN_IN_URL`.
+- has the outbox publish the console's iam tables (`kp_iam_role`, ...).
 - routes `/patch/api` to platform-api (agents' `IngestService` and `CiService` uploads with 120s timeouts) and `/patch`
   to patch-console-ui (`charts/ace/templates/gateway/route-patch-console.yaml`). The UI's nginx proxies `/patch/api` to
   platform-api too (`HUB_UPSTREAM`): nginx resolves its upstream at start, and there is no hub Service.
