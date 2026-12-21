@@ -1782,18 +1782,6 @@ properties:
         required:
         - annotations
         type: object
-      nats:
-        properties:
-          tcp:
-            properties:
-              enabled:
-                type: boolean
-            required:
-            - enabled
-            type: object
-        required:
-        - tcp
-        type: object
       tls:
         properties:
           enabled:
