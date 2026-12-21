@@ -256,7 +256,7 @@ helm:
     hub-cluster-robot:
       version: "v2026.11.11"
     fluxcd-manager:
-      version: "v2026.9.18"
+      version: "v2026.12.22"
     license-proxyserver-manager:
       version: "v2026.9.18"
     config-syncer-manager:
