@@ -1,6 +1,8 @@
 {{ $defaults := printf `
 mode: enterprise
 registryFQDN: %q
+licenseRoles:
+  create: false
 `
   (include "registry.ghcr" $)
   | fromYaml }}

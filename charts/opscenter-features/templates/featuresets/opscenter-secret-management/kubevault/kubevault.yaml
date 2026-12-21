@@ -1,6 +1,9 @@
 {{ $defaults := printf `
 global:
   registryFQDN: %q
+ace-user-roles:
+  enableClusterRoles:
+    license-proxyserver: false
 ` (include "registry.ghcr" $) | fromYaml }}
 {{ $_ := set $defaults "kubevault-catalog" $.Values.image }}
 

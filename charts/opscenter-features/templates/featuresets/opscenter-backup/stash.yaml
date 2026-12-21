@@ -6,6 +6,9 @@ stash-enterprise:
     registry: %s
 features:
   enterprise: true
+ace-user-roles:
+  enableClusterRoles:
+    license-proxyserver: false
 `
   (include "registry.ghcr" $)
   (include "image.dockerLibrary" (merge (dict "_repo" "prom") $))

@@ -1,4 +1,4 @@
-{{ $defaults := dict "registryFQDN" (include "registry.ghcr" $) }}
+{{ $defaults := dict "registryFQDN" (include "registry.ghcr" $) "ace-user-roles" (dict "enableClusterRoles" (dict "license-proxyserver" false)) }}
 
 {{ $vals := dig "panopticon" "values" (dict) .Values.helm.releases }}
 {{ $vals = mergeOverwrite $defaults $vals }}
