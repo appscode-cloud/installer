@@ -48,9 +48,6 @@ outbox-syncer:
   enabled: true
 platform-api:
   enabled: true
-  trustConsole:
-    database:
-      create: true
 platform-ui:
   enabled: true
 cluster-ui:

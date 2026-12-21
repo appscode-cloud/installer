@@ -443,19 +443,7 @@ tls:
 {{- end }}
 {{- end }}
 
-{{/* postgres://user:pass@host/<settings.trustConsole.databaseName>: the Trust Console's own database on b3's server. */}}
-{{- define "ace.trustConsoleDatabaseUrl" -}}
-{{- $a := .Values.settings.db.auth -}}
-{{- printf "postgres://%s:%s@%s/%s?sslmode=disable" (urlquery $a.username) (urlquery $a.password) (include "settings.database.host" .) .Values.settings.trustConsole.databaseName -}}
-{{- end }}
-
-{{/* postgres://user:pass@host/<settings.patchConsole.databaseName>: the Patch Console's own database on b3's server. */}}
-{{- define "ace.patchConsoleDatabaseUrl" -}}
-{{- $a := .Values.settings.db.auth -}}
-{{- printf "postgres://%s:%s@%s/%s?sslmode=disable" (urlquery $a.username) (urlquery $a.password) (include "settings.database.host" .) .Values.settings.patchConsole.databaseName -}}
-{{- end }}
-
-{{/* postgres://user:pass@host/postgres: settings.db's server, where platform-api creates the consoles' databases. */}}
+{{/* postgres://user:pass@host/postgres: settings.db's server. */}}
 {{- define "ace.trustConsoleServerUrl" -}}
 {{- $a := .Values.settings.db.auth -}}
 {{- printf "postgres://%s:%s@%s/postgres?sslmode=disable" (urlquery $a.username) (urlquery $a.password) (include "settings.database.host" .) -}}
@@ -464,12 +452,18 @@ tls:
 {{/*
 The tables outbox-syncer syncs to OpenFGA in global.akp.mode, which pgoutbox publishes (b3's
 models/outboxsyncables.OpenFGASyncables): AKP's product tables in every mode, its identity tables (ac_*) in v1_only
-and dual, iam's in dual and v2_only.
+and dual, iam's in dual and v2_only. A console b3 serves keeps its tables, its own iam's among them, prefixed in b3's
+database (tc_ for the Trust Console, kp_ for the Patch Console: b3's outboxsyncables.ConsoleSyncables), synced in every
+mode.
 */}}
 {{- define "ace.outboxTables" -}}
 {{- $mode := include "ace.akpMode" . -}}
 {{- $t := list "ac_contract" "ac_cluster_info" -}}
 {{- if ne $mode "v2_only" }}{{ $t = concat $t (list "ac_user" "ac_team" "ac_team_user" "ac_role" "ac_role_principal_binding") }}{{ end -}}
 {{- if has $mode (list "dual" "v2_only") }}{{ $t = concat $t (list "iam_role" "iam_role_permission" "iam_grant" "iam_api_token" "iam_team" "iam_team_member" "iam_org_member" "iam_account" "akp_account_profile") }}{{ end -}}
+{{- $consoleIAM := (list "iam_role" "iam_role_permission" "iam_grant" "iam_api_token" "iam_team" "iam_team_member" "iam_org_member" "iam_account") -}}
+{{- range $prefix, $on := dict "tc_" (include "ace.trustConsoleInB3" .) "kp_" (include "ace.patchConsoleInB3" .) }}
+{{- if $on }}{{ range $consoleIAM }}{{ $t = append $t (printf "%s%s" $prefix .) }}{{ end }}{{ end -}}
+{{- end -}}
 {{- join " " $t -}}
 {{- end -}}

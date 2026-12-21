@@ -33,18 +33,6 @@
 {{- if not .Values.settings.iam.casdoor.clientSecret }}{{ fail (printf "global.akp.mode %s needs settings.iam.casdoor.clientSecret" $mode) }}{{ end -}}
 {{- end -}}
 {{- if hasKey $on "platform-api" -}}
-{{- $create := dig "trustConsole" "database" "create" false (index .Values "platform-api") -}}
-{{- if and (include "ace.trustConsoleInB3" .) (not $create) -}}
-{{- fail "b3 serves the Trust Console: set platform-api.trustConsole.database.create, which creates its database on existing Postgres too" -}}
-{{- else if and $create (not (include "ace.trustConsoleInB3" .)) -}}
-{{- fail "platform-api.trustConsole.database.create needs the Trust Console in b3 (trust-console-ui on): set it to false" -}}
-{{- end -}}
-{{- $create = dig "patchConsole" "database" "create" false (index .Values "platform-api") -}}
-{{- if and (include "ace.patchConsoleInB3" .) (not $create) -}}
-{{- fail "b3 serves the Patch Console: set platform-api.patchConsole.database.create, which creates its database on existing Postgres too" -}}
-{{- else if and $create (not (include "ace.patchConsoleInB3" .)) -}}
-{{- fail "platform-api.patchConsole.database.create needs the Patch Console in b3 (patch-console-ui on): set it to false" -}}
-{{- end -}}
 {{- if and (include "ace.patchConsoleInB3" .) .Values.settings.platform.enableCSRFCookieHttpOnly -}}
 {{- fail "the Patch Console's UI reads b3's CSRF cookie: set settings.platform.enableCSRFCookieHttpOnly to false" -}}
 {{- end -}}
