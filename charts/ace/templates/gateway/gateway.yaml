@@ -32,6 +32,8 @@ spec:
 {{- end }}
 {{- /* Without TCPRoute (e.g. OpenShift), NATS and s3proxy use their own LoadBalancer Services. */}}
 {{- if include "gatewayAPI.tcpRouteVersion" . }}
+{{- /* Raw NATS (4222) is opt-in: the console reaches NATS by WebSocket at /nats on the https listener. */}}
+{{- if .Values.gateway.nats.tcp.enabled }}
   - allowedRoutes:
       namespaces:
         from: Same
@@ -41,6 +43,7 @@ spec:
     name: nats-tcp
     port: 4222
     protocol: TCP
+{{- end }}
   - allowedRoutes:
       namespaces:
         from: Same
