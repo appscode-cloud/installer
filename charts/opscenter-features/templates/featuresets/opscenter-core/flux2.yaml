@@ -33,7 +33,7 @@ imageAutomationController:
 imageReflectionController:
   create: false
 kustomizeController:
-  create: true
+  create: false
   labels:
     ace.appscode.com/managed: "true"
 notificationController:

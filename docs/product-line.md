@@ -1,8 +1,8 @@
 # Product lines and AKP modes
 
 This is the reference for how the `ace` chart decides which products an install runs and how people sign in to them.
-The three demo documents (`docs/kubepatch.md`, `docs/trustconsole.md`, `docs/akp-v2-demo.md`) describe standalone demo
-installs; this file describes the installer path.
+The demo document `docs/akp-v2-demo.md` describes a standalone demo
+install; this file describes the installer path.
 
 ## Terms
 
@@ -16,7 +16,6 @@ installs; this file describes the installer path.
 - **Console**: the patch console (product KubePatch) or the Trust Console. Where b3 runs, b3 serves both consoles' APIs:
   the Trust Console's under a license with the `trustconsole-enterprise` feature, the patch console's under one with
   `kubepatch-enterprise` (see "The consoles in b3"); their UIs are `trust-console-ui` and `patch-console-ui`.
-  `trust-console-api` and `patch-console-api` are the consoles' standalone hubs, for development on the AKP line only.
 - **Product line** (`ProductLine`): which products one install runs.
 - **AKP mode**: b3's `[iam] MODE`, how people sign in to AKP: `v1_only` (b3's own accounts), `v2_only` (Casdoor only),
   `dual` (both).
@@ -59,7 +58,6 @@ Source: `charts/ace/templates/_helpers.tpl:312` (`ace.productLine`), `apis/insta
 TrustConsole and KubePatch run b3 web and refuse `kubedb-ui`. For example, `helm template ace charts/ace -f charts/ace/profiles/trustconsole.yaml --set
 kubedb-ui.enabled=true` fails with `ProductLine TrustConsole does not use kubedb-ui: set kubedb-ui.enabled to false`.
 
-The patch console's standalone hub is run from the `patch-console` image (`charts/patch-console-api/values.yaml:16`).
 In b3, the consoles' APIs are `go.bytebuilders.dev/trust-console/pkg/console` and `go.appscode.dev/patch-console/pkg/console`,
 served by `b3 api`.
 
@@ -108,16 +106,18 @@ render (`charts/ace/templates/_helpers.tpl`, `ace.akpMode`).
 | Sub-chart | AKP | TrustConsole | KubePatch | AKP_Plus |
 |---|---|---|---|---|
 | casdoor | optional | needed | needed | needed |
-| openfga | optional | needed | refused (the patch console uses no OpenFGA) | needed |
 | platform-api, platform-ui, cluster-ui | optional | needed | needed | needed |
 | kubedb-ui | optional | refused | refused | optional |
 | grafana, perses, trickster, s3proxy, cadence, pgoutbox, outbox-syncer, platform-opscenter, postgres-alerts, redis-alerts | optional | optional | optional | optional |
 | trust-console-ui | optional | needed | refused | needed |
-| trust-console-api (standalone hub, development) | optional | refused | refused | refused |
 | patch-console-ui | optional | refused | needed | needed |
-| patch-console-api (standalone hub, development) | optional | refused | refused | refused |
 
 pgoutbox and outbox-syncer are also refused in `v2_only`, so on TrustConsole, KubePatch and AKP_Plus.
+
+OpenFGA and NATS are not in the table: like NATS, OpenFGA is on for every line and mode (b3 asks it for every
+authorization decision), so it has no switch in AceOptions and `validate.yaml` does not check it. An install that
+turns it on later gets its `openfga` database from the `<release>-openfga-create-db` hook
+(`charts/ace/templates/openfga/create-db-job.yaml`).
 
 ace's own templates are grouped in features (`ace.feature`, `charts/ace/templates/_helpers.tpl:332`):
 
@@ -143,8 +143,7 @@ and `charts/ace/profiles/trustconsole.yaml` (b3 web in `v2_only`, Casdoor, the G
   `casdoor.database.host`/`port`/`password` are set as values; the profiles use ace's Pgpool, `ace-pgpool.ace.svc:9999`.
 - **One organization** (`casdoor.organization`, `charts/casdoor/values.yaml:60-65`) holds every user; each product is an
   application in `casdoor.applications` (name, client id, client secret, redirect URIs). Each product's own Casdoor
-  settings must name that organization (`settings.iam.casdoor.organization`, `trust-console-api.casdoor.organization`,
-  `patch-console-api.casdoor.organization`); ace does not check that they agree.
+  settings must name that organization (`settings.iam.casdoor.organization`); ace does not check that they agree.
 - **Seeded once**: applications and users are written into an empty Casdoor database only (`initDataNewOnly`,
   `charts/casdoor/templates/secret.yaml:117`). Changing `casdoor.applications` later changes nothing in a running
   Casdoor.
@@ -163,12 +162,21 @@ own on an IP (next sections).
 
 ### The Trust Console
 
-On a line with `trust-console-ui` and `platform-api` on and `trust-console-api` off (`ace.trustConsoleInB3`), ace:
+On a line with `trust-console-ui` and `platform-api` on (`ace.trustConsoleInB3`), ace:
 
 - writes b3's `[trust_console]` (`charts/ace/templates/platform/config.yaml`): `DATABASE_URL`, its own database
   `settings.trustConsole.databaseName` (default `trust_console`) on `settings.db`'s server; `ORG`,
-  `settings.trustConsole.org`, else `setupJob.config.admin.orgname` (render fails when both are empty); and in
-  `v2_only` `SIGN_IN_URL = <settings.iam.publicPath>/casdoor/login`.
+  `settings.trustConsole.org`, else `setupJob.config.admin.orgname` (render fails when both are empty); `CLUSTER`,
+  `settings.trustConsole.cluster` (default `ace`, the name AKP imports the platform cluster under): the platform
+  cluster's name in the console and its agents' home cluster, so the platform cluster must be enrolled on the console's
+  Clusters > Enroll under that name; `NAMESPACE`, the release namespace, where the console reads cloud accounts'
+  credential Secrets; `EVIDENCE_SIGNING_KEY_SECRET`, below; and in `v2_only`
+  `SIGN_IN_URL = <settings.iam.publicPath>/casdoor/login`.
+- makes the evidence signing key once (`charts/ace/templates/platform/trust-console-evidence-key.yaml`): an ed25519
+  PKCS#8 PEM at key `key.pem` of `<release>-trust-console-evidence-key`, reused on every upgrade (`lookup`) and kept on
+  uninstall, which b3 reads through the Kubernetes API. b3 writes evidence packs and bundles to its own `[storage]`
+  bucket (`global.infra.objstore`, with the credentials and CA platform-api already has), at keys `evidence/` and
+  `bundles/`. Without both the console reports KDB-C-040 Violated and refuses to export bundles.
 - has platform-api create that database before b3 starts, on a new or an existing Postgres, or an external one
   (`settings.db.host`): with `platform-api.trustConsole.database.create`, the init container `create-trust-console-db`
   (`charts/platform-api/templates/statefulset.yaml`) waits for the server and runs `CREATE DATABASE` if the database is
@@ -177,9 +185,9 @@ On a line with `trust-console-ui` and `platform-api` on and `trust-console-api` 
   A sub-chart cannot read `ace.trustConsoleInB3`, so the flag is a value: `validate.yaml` fails when it is off while b3
   serves the console, or on when it does not (`profiles/trustconsole.yaml` sets it). The settings.db user needs the
   right to create databases. b3 runs the console's migrations itself.
-- routes on AKP's host (`charts/ace/templates/gateway/route-main.yaml`): `/trust/api` to platform-api (the stream
-  `/trust/api/trustconsole.v1.PostureService/WatchPosture` with no request timeout,
-  `charts/ace/templates/gateway/backend-traffic-policy.yaml`), `/trust` to trust-console-ui. On `TrustConsole`, `/`
+- routes on AKP's host (`charts/ace/templates/gateway/route-main.yaml`): `/trust/api` to platform-api (the streams
+  `/trust/api/trustconsole.v1.PostureService/WatchPosture` and `/trust/api/trustconsole.v1.ActivityService/WatchActivity`
+  with no request timeout, `charts/ace/templates/gateway/backend-traffic-policy.yaml`), `/trust` to trust-console-ui. On `TrustConsole`, `/`
   redirects to `/trust/`.
 - configures the UI for b3 (`trust-console-ui.config` in `charts/ace/values.yaml`): API `/trust/api`, CSRF cookie
   `_csrf` and header `X-Csrf-Token` (AKP's), identity `host`.
@@ -188,13 +196,9 @@ b3 serves the console only when its license has the `trustconsole-enterprise` fe
 When `ORG` is `setupJob.config.admin.orgname`, the setup Job creates it with the admin as its owner. Any other
 organization is made by its first owner after AKP starts; until then only site admins get in. The database must be PostgreSQL 18 or newer (iam's migrations call `uuidv7()`).
 
-With `trust-console-api` on (AKP line only), the standalone hub serves the console on a host of its own instead
-(`charts/ace/templates/gateway/route-trust-console.yaml`); `trust-console-ui.config` must then be empty, which
-`validate.yaml` checks (`ace.sample.yaml` does this).
-
 ### The patch console
 
-On a line with `patch-console-ui` and `platform-api` on and `patch-console-api` off (`ace.patchConsoleInB3`), ace does
+On a line with `patch-console-ui` and `platform-api` on (`ace.patchConsoleInB3`), ace does
 as for the Trust Console:
 
 - writes b3's `[patch_console]`: `DATABASE_URL` on `settings.patchConsole.databaseName` (default `patch_console`),
@@ -209,17 +213,10 @@ as for the Trust Console:
   `X-Csrf-Token`, identity `host`. The UI reads the CSRF cookie, so `settings.platform.enableCSRFCookieHttpOnly` must be
   false; `validate.yaml` checks it.
 
-b3 serves the console only when its license has the `kubepatch-enterprise` feature. With `patch-console-api` on
-(AKP line only, development), `patch-console-ui.config` must be empty (`ace.sample.yaml`); `validate.yaml` fails on
-identity `host` with the hub.
+b3 serves the console only when its license has the `kubepatch-enterprise` feature.
 
 ## The consoles in ace
 
-- **Database**: the hubs share b3's database (`settings.db.databaseName`, default `bb`). For each enabled hub, ace makes
-  the Secret `<release>-<hub>-database` (e.g. `ace-patch-console-api-database`) with key `url`,
-  `postgres://<user>:<password>@<db host>/<database>?sslmode=disable`, unless the hub's `database.secretName` is set
-  (`charts/ace/templates/db/console-database.yaml`, `charts/ace/templates/_helpers.tpl:430`). With the `db` feature off,
-  `database.secretName` is required (`validate.yaml:28-32`).
 - **Credentials**: the credentials Secret (`global.credentials.secretName`) is made outside ace. Keys:
   `patch-iam-root-key`, `patch-casdoor-client-secret` (patch console); `trust-casdoor-client-secret`,
   `trust-iam-csrf-key` (Trust Console) (comments in `charts/ace/profiles/*.yaml`).
@@ -231,25 +228,24 @@ With `global.platform.hostType: domain` and `global.platform.host: ace.example.c
 | Product | URL | Why |
 |---|---|---|
 | AKP | `https://ace.example.com/` (`/id`, `/console`, `/api`, ...) | |
-| patch console | `https://ace.example.com/patch/` | b3 serves its API at `/patch/api`; with the standalone hub (AKP line, development), its UI's nginx serves `/patch` and proxies `/patch/api` to the hub |
-| Trust Console | `https://ace.example.com/trust/` | b3 serves its API at `/trust/api`; with the standalone hub (AKP line, development), `https://trust.ace.example.com/trust/`, as the hub's API prefix `/api` is AKP's too |
+| patch console | `https://ace.example.com/patch/` | b3 serves its API at `/patch/api` |
+| Trust Console | `https://ace.example.com/trust/` | b3 serves its API at `/trust/api` |
 | Casdoor | `https://casdoor.ace.example.com/` | it cannot live under a path |
 
 All are on the Gateway listener `https` (443). On `KubePatch`, `/` redirects to `/patch/`; on `TrustConsole`, to
-`/trust/` (`charts/ace/templates/gateway/route-home.yaml`); with the standalone hub, `trust.<host>/` redirects to `/trust/`
-(`charts/ace/templates/gateway/route-trust-console.yaml:14-24`).
-Hosts: `charts/ace/templates/_helpers.tpl:362-368`.
+`/trust/` (`charts/ace/templates/gateway/route-home.yaml`).
+Hosts: `charts/ace/templates/_helpers.tpl:384-390`.
 
 **Certificate gap.** The Gateway serves `ace-gw-cert`, which `charts/service-gateway` issues
 (values via service-gateway-presets → GatewayConfig → catalog-manager). On a domain that certificate has only the
 platform host in `dnsNames` (`charts/service-gateway/templates/gateway-tls/certificate.yaml:34-45`), so
-`casdoor.<host>` and (with the standalone hub) `trust.<host>` get a certificate that does not match them. Adding those names is not done yet.
-DNS for both names must also point at the Gateway.
+`casdoor.<host>` gets a certificate that does not match it. Adding that name is not done yet.
+DNS for it must also point at the Gateway.
 
 ## Routing on an IP
 
-An IP has no subdomains, so on `global.platform.hostType: ip` Casdoor and the Trust Console's standalone hub each get an
-HTTPS listener of their own on the ace Gateway, with the same certificate (`charts/ace/templates/gateway/gateway.yaml:19-32`). Its IP SAN
+An IP has no subdomains, so on `global.platform.hostType: ip` Casdoor gets an
+HTTPS listener of its own on the ace Gateway, with the same certificate (`charts/ace/templates/gateway/gateway.yaml:19-32`). Its IP SAN
 (`certificate.yaml:22-24`) matches on every port, because certificates are not tied to a port.
 
 | | domain (`ace.example.com`) | IP (`10.2.0.9`) |
@@ -257,13 +253,12 @@ HTTPS listener of their own on the ace Gateway, with the same certificate (`char
 | AKP, patch console | `https://ace.example.com/`, `/patch/` | `https://10.2.0.9/`, `/patch/` |
 | Casdoor | `https://casdoor.ace.example.com` | `https://10.2.0.9:8443` (listener `casdoor`) |
 | Trust Console (b3) | `https://ace.example.com/trust/` | `https://10.2.0.9/trust/` |
-| Trust Console (standalone hub) | `https://trust.ace.example.com` | `https://10.2.0.9:9443` (listener `trust-console`) |
 
-Ports: `charts/ace/templates/_helpers.tpl:371-372`. Ports 8443 and 9443 must be reachable next to 443; Envoy Gateway
+Port: `charts/ace/templates/_helpers.tpl:393`. Port 8443 must be reachable next to 443; Envoy Gateway
 publishes each listener port on the Gateway's Service (unverified here).
 
-The sub-charts cannot compute these URLs (their defaults are `casdoor.<host>` / `trust.<host>`), so on an IP ace refuses
-a values file unless each is set to the value above (`charts/ace/templates/validate.yaml:36-57`):
+The sub-charts cannot compute these URLs (their default is `casdoor.<host>`), so on an IP ace refuses
+a values file unless each is set to the value above (`charts/ace/templates/validate.yaml:61-77`):
 
 ```yaml
 casdoor:
@@ -272,13 +267,6 @@ settings:
   iam:
     casdoor:
       publicUrl: https://10.2.0.9:8443   # AKP in dual / v2_only
-trust-console-api:
-  publicUrl: https://10.2.0.9:9443
-  casdoor:
-    publicUrl: https://10.2.0.9:8443
-patch-console-api:
-  casdoor:
-    publicUrl: https://10.2.0.9:8443
 ```
 
 Otherwise rendering fails with, e.g., `global.platform.hostType is ip: set casdoor.publicUrl to https://10.2.0.9:8443`.
@@ -289,11 +277,9 @@ ports of one IP must not use the same cookie name.
 
 ## Standalone demo charts
 
-`charts/kubepatch`, `charts/trustconsole` and `charts/akp-prereqs`, with `hack/kubepatch`, `hack/trustconsole` and
-`hack/akp-v2-demo`, are standalone demo installs, kept as they are. They are not the installer path:
+`charts/akp-prereqs`, with `hack/akp-v2-demo`, is a standalone demo install, kept as it is. It is not the installer
+path:
 
-- `docs/kubepatch.md`: the patch console next to AKP v2, without ace.
-- `docs/trustconsole.md`: the Trust Console next to AKP v2, without ace.
 - `docs/akp-v2-demo.md`: ace with `ProductLine: AKP` and `global.akp.mode: v2_only` on a bare k3s, with `akp-prereqs`
   standing in for KubeDB, cert-manager and lib-selfhost.
 

@@ -126,9 +126,9 @@ helm:
     kube-ui-server:
       version: "v2026.11.15"
     kubedb:
-      version: "v2026.11.15"
+      version: "v2026.12.15"
     kubedb-opscenter:
-      version: "v2026.11.15"
+      version: "v2026.12.15"
     kubedb-provider-aws:
       version: "v2024.1.31"
     kubedb-provider-azure:
@@ -136,7 +136,7 @@ helm:
     kubedb-provider-gcp:
       version: "v2024.1.31"
     kubestash:
-      version: "v2026.11.15"
+      version: "v2026.12.15"
     kubevault:
       version: "v2026.11.15"
     kubevault-opscenter:
@@ -166,7 +166,7 @@ helm:
     panopticon:
       version: "v2026.9.18"
     patch-console-agent:
-      version: "0.1.0"
+      version: "v2026.11.15"
     prepare-cluster:
       version: "v2023.12.21"
     prometheus-adapter:
@@ -205,6 +205,8 @@ helm:
       version: "v2026.6.2"
     trivy-operator:
       version: "0.38.1"
+    trust-console-agent:
+      version: "v2026.11.15"
     victoria-metrics-operator:
       version: 0.67.3
     topolvm:
@@ -254,7 +256,7 @@ helm:
     hub-cluster-robot:
       version: "v2026.11.11"
     fluxcd-manager:
-      version: "v2026.9.18"
+      version: "v2026.12.22"
     license-proxyserver-manager:
       version: "v2026.9.18"
     config-syncer-manager:

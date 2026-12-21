@@ -12,6 +12,7 @@ fluxcdConfig:
   imageReflectionController:
     image: %s
   kustomizeController:
+    create: false
     image: %s
   notificationController:
     image: %s

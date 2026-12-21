@@ -366,25 +366,23 @@ v2_only
 
 {{/*
 "true" or nothing: b3 serves the Trust Console's API at /trust/api on AKP's host (under a trustconsole-enterprise
-license), and the UI is routed there too. With trust-console-api on (development, AKP line only), the standalone hub
-serves it on a host of its own instead (route-trust-console.yaml).
+license), and the UI is routed there too.
 */}}
 {{- define "ace.trustConsoleInB3" -}}
-{{- if and (index .Values "trust-console-ui" "enabled") (index .Values "platform-api" "enabled") (not (index .Values "trust-console-api" "enabled")) }}true{{ end -}}
+{{- if and (index .Values "trust-console-ui" "enabled") (index .Values "platform-api" "enabled") }}true{{ end -}}
 {{- end }}
 
 {{/*
 "true" or nothing: b3 serves the Patch Console's API at /patch/api on AKP's host (under a kubepatch-enterprise
-license); patch-console-ui serves its pages at /patch. With patch-console-api on (development, AKP line only), the
-standalone hub serves the API behind the UI's nginx instead.
+license); patch-console-ui serves its pages at /patch.
 */}}
 {{- define "ace.patchConsoleInB3" -}}
-{{- if and (index .Values "patch-console-ui" "enabled") (index .Values "platform-api" "enabled") (not (index .Values "patch-console-api" "enabled")) }}true{{ end -}}
+{{- if and (index .Values "patch-console-ui" "enabled") (index .Values "platform-api" "enabled") }}true{{ end -}}
 {{- end }}
 
-{{/* trust.<global.platform.host>: the Trust Console's hub shares AKP's /api prefix, so it has a host of its own. */}}
-{{- define "ace.trustConsoleHost" -}}
-{{- printf "trust.%s" .Values.global.platform.host -}}
+{{/* The Secret holding the evidence signing key of the Trust Console that b3 serves (trust-console-evidence-key.yaml). */}}
+{{- define "ace.trustConsoleEvidenceKeySecret" -}}
+{{- printf "%s-trust-console-evidence-key" (include "ace.fullname" .) -}}
 {{- end }}
 
 {{- define "ace.consoleHost" -}}
@@ -395,23 +393,14 @@ standalone hub serves the API behind the UI's nginx instead.
 {{- printf "casdoor.%s" .Values.global.platform.host -}}
 {{- end }}
 
-{{/* Gateway listener ports of Casdoor and the Trust Console when global.platform.hostType is ip. */}}
+{{/* Gateway listener port of Casdoor when global.platform.hostType is ip. */}}
 {{- define "ace.casdoorPort" -}}8443{{- end }}
-{{- define "ace.trustConsolePort" -}}9443{{- end }}
 
 {{- define "ace.casdoorPublicUrl" -}}
 {{- if eq .Values.global.platform.hostType "ip" -}}
 {{- printf "https://%s:%s" .Values.global.platform.host (include "ace.casdoorPort" .) -}}
 {{- else -}}
 {{- printf "https://%s" (include "ace.casdoorHost" .) -}}
-{{- end -}}
-{{- end }}
-
-{{- define "ace.trustConsolePublicUrl" -}}
-{{- if eq .Values.global.platform.hostType "ip" -}}
-{{- printf "https://%s:%s" .Values.global.platform.host (include "ace.trustConsolePort" .) -}}
-{{- else -}}
-{{- printf "https://%s" (include "ace.trustConsoleHost" .) -}}
 {{- end -}}
 {{- end }}
 
@@ -472,8 +461,15 @@ tls:
 {{- printf "postgres://%s:%s@%s/postgres?sslmode=disable" (urlquery $a.username) (urlquery $a.password) (include "settings.database.host" .) -}}
 {{- end }}
 
-{{/* postgres://user:pass@host/<settings.db.databaseName>: the database the console hubs share with b3. */}}
-{{- define "ace.consoleDatabaseUrl" -}}
-{{- $a := .Values.settings.db.auth -}}
-{{- printf "postgres://%s:%s@%s/%s?sslmode=disable" (urlquery $a.username) (urlquery $a.password) (include "settings.database.host" .) .Values.settings.db.databaseName -}}
-{{- end }}
+{{/*
+The tables outbox-syncer syncs to OpenFGA in global.akp.mode, which pgoutbox publishes (b3's
+models/outboxsyncables.OpenFGASyncables): AKP's product tables in every mode, its identity tables (ac_*) in v1_only
+and dual, iam's in dual and v2_only.
+*/}}
+{{- define "ace.outboxTables" -}}
+{{- $mode := include "ace.akpMode" . -}}
+{{- $t := list "ac_contract" "ac_cluster_info" -}}
+{{- if ne $mode "v2_only" }}{{ $t = concat $t (list "ac_user" "ac_team" "ac_team_user" "ac_role" "ac_role_principal_binding") }}{{ end -}}
+{{- if has $mode (list "dual" "v2_only") }}{{ $t = concat $t (list "iam_role" "iam_role_permission" "iam_grant" "iam_api_token" "iam_team" "iam_team_member" "iam_org_member" "iam_account" "akp_account_profile") }}{{ end -}}
+{{- join " " $t -}}
+{{- end -}}

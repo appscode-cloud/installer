@@ -1,0 +1,94 @@
+# Values for the trust-console agent chart.
+#
+# Enroll the cluster in the console first (Clusters > Enroll, or ClusterService/EnrollCluster). The console answers
+# with a Secret manifest: apply it in this release's namespace before or after installing the chart. The agent waits
+# for it.
+
+image:
+  registry: ghcr.io
+  repository: appscode/trust-console
+  tag: v2026.11.15
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+
+# Two pods: Envoy's audit exports go to either, so one can restart without a hole.
+replicaCount: 2
+
+# The Secret the console's EnrollCluster answer holds.
+bootstrapSecret: trust-console-agent-bootstrap
+
+otlp:
+  grpcPort: 4317
+  httpPort: 4318
+
+# The outbox keeps audit records and evidence on disk until the hub's NATS acknowledges them: size it for the
+# longest hub outage the cluster must ride out at its audit rate.
+outbox:
+  size: 2Gi
+  # Bytes the outbox may use; past it audit exports are refused (the gap scan reports the hole).
+  maxBytes: 1800000000
+  storageClass: ""
+
+heartbeatInterval: 30s
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    memory: 256Mi
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+# writes: what the agent may change on its cluster for the console, which changes every cluster through its agent:
+# setting databases up (bindings, audit policies, Vault roles), DAM policies, and the
+# credentials of a grant (a cert-manager Certificate and its key's Secret, a KubeVault SecretAccessRequest).
+writes:
+  enabled: true
+  # secretNamespaces are the namespaces whose Secrets the agent may read and delete: where a grant's certificate key is
+  # written (the hub's access.certNamespace) and every managed database's namespace, where its login is written. Empty:
+  # any namespace.
+  secretNamespaces: []
+  # directActuator lets the agent change an unmanaged Postgres StatefulSet for the direct actuator (the hub's
+  # TARGET_NAMESPACE/TARGET_STATEFULSET). Off: the direct actuator's changes are refused by the API server.
+  directActuator: false
+  # provisioning lets the agent make the Postgres StatefulSets and Services Fleet's "Provision database" asks for.
+  provisioning: false
+  # grants is where this cluster makes a grant's client certificate and database login, when that is not where the
+  # console's settings say (they are one for every cluster): a cluster whose gateway's issuer is in another namespace
+  # names it here. Empty keeps the console's. The certificate's namespace must be among secretNamespaces when that is
+  # set.
+  grants:
+    certNamespace: ""
+    certIssuerName: ""
+    certIssuerKind: ""
+    vaultRequestNamespace: ""
+
+# admission: License Compliance's admission webhook, answered by every agent pod from the licence facts the console
+# last sent, so the cluster keeps deciding while the console is away. Decisions go to the console as evidence.
+admission:
+  enabled: false
+  # A cert-manager Issuer in this namespace that signs the webhook's serving certificate. Empty: the chart makes a
+  # self-signed one, which only the API server needs to trust.
+  tlsIssuer: ""
+  # Ignore: an outage of the agent never becomes an outage of self-service database creation.
+  failurePolicy: Ignore
+  # The kubedb.com kinds the webhook is registered for: every engine this build classifies as quantity-licensed or
+  # source-available (docs/license-engine-classification.md).
+  engines:
+    - MySQL
+    - RabbitMQ
+    - Oracle
+    - MSSQLServer
+    - DB2
+    - HanaDB
+    - Qdrant
+    - Singlestore
+    - Hazelcast
+    - Neo4j
+    - MongoDB
+    - Elasticsearch
+    - Aerospike

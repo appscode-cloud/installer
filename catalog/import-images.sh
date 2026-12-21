@@ -29,6 +29,7 @@ CMD="./crane"
 $CMD push --allow-nondistributable-artifacts --insecure images/bitnami-kubectl-1.28.5.tar $IMAGE_REGISTRY/bitnami/kubectl:1.28.5
 $CMD push --allow-nondistributable-artifacts --insecure images/library-busybox-1.35.tar $IMAGE_REGISTRY/busybox:1.35
 $CMD push --allow-nondistributable-artifacts --insecure images/curlimages-curl-7.83.1.tar $IMAGE_REGISTRY/curlimages/curl:7.83.1
+$CMD push --allow-nondistributable-artifacts --insecure images/aquasec-trivy-operator-0.36.1.tar $IMAGE_REGISTRY/aquasec/trivy-operator:0.36.1
 $CMD push --allow-nondistributable-artifacts --insecure images/bitnami-sealed-secrets-controller-0.25.0.tar $IMAGE_REGISTRY/bitnami/sealed-secrets-controller:0.25.0
 $CMD push --allow-nondistributable-artifacts --insecure images/falcosecurity-falco-no-driver-0.37.0.tar $IMAGE_REGISTRY/falcosecurity/falco-no-driver:0.37.0
 $CMD push --allow-nondistributable-artifacts --insecure images/falcosecurity-falcoctl-0.7.1.tar $IMAGE_REGISTRY/falcosecurity/falcoctl:0.7.1
@@ -130,12 +131,12 @@ $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-k
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-kube-grafana-dashboards-v2023.10.1.tar $IMAGE_REGISTRY/appscode-charts/kube-grafana-dashboards:v2023.10.1
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-kube-prometheus-stack-69.2.2.tar $IMAGE_REGISTRY/appscode-charts/kube-prometheus-stack:69.2.2
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-kube-ui-server-v2026.11.15.tar $IMAGE_REGISTRY/appscode-charts/kube-ui-server:v2026.11.15
-$CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-kubedb-opscenter-v2026.11.15.tar $IMAGE_REGISTRY/appscode-charts/kubedb-opscenter:v2026.11.15
+$CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-kubedb-opscenter-v2026.12.15.tar $IMAGE_REGISTRY/appscode-charts/kubedb-opscenter:v2026.12.15
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-kubedb-provider-aws-v2024.1.31.tar $IMAGE_REGISTRY/appscode-charts/kubedb-provider-aws:v2024.1.31
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-kubedb-provider-azure-v2024.1.31.tar $IMAGE_REGISTRY/appscode-charts/kubedb-provider-azure:v2024.1.31
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-kubedb-provider-gcp-v2024.1.31.tar $IMAGE_REGISTRY/appscode-charts/kubedb-provider-gcp:v2024.1.31
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-kubedb-ui-presets-v2026.11.15.tar $IMAGE_REGISTRY/appscode-charts/kubedb-ui-presets:v2026.11.15
-$CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-kubedb-v2026.11.15.tar $IMAGE_REGISTRY/appscode-charts/kubedb:v2026.11.15
+$CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-kubedb-v2026.12.15.tar $IMAGE_REGISTRY/appscode-charts/kubedb:v2026.12.15
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-kubedbcom-aerospike-editor-v0.40.0.tar $IMAGE_REGISTRY/appscode-charts/kubedbcom-aerospike-editor:v0.40.0
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-kubedbcom-cassandra-editor-options-v0.40.0.tar $IMAGE_REGISTRY/appscode-charts/kubedbcom-cassandra-editor-options:v0.40.0
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-kubedbcom-cassandra-editor-v0.40.0.tar $IMAGE_REGISTRY/appscode-charts/kubedbcom-cassandra-editor:v0.40.0
@@ -199,7 +200,7 @@ $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-k
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-kubedbcom-weaviate-editor-v0.40.0.tar $IMAGE_REGISTRY/appscode-charts/kubedbcom-weaviate-editor:v0.40.0
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-kubedbcom-zookeeper-editor-options-v0.40.0.tar $IMAGE_REGISTRY/appscode-charts/kubedbcom-zookeeper-editor-options:v0.40.0
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-kubedbcom-zookeeper-editor-v0.40.0.tar $IMAGE_REGISTRY/appscode-charts/kubedbcom-zookeeper-editor:v0.40.0
-$CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-kubestash-v2026.11.15.tar $IMAGE_REGISTRY/appscode-charts/kubestash:v2026.11.15
+$CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-kubestash-v2026.12.15.tar $IMAGE_REGISTRY/appscode-charts/kubestash:v2026.12.15
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-kubevault-opscenter-v2026.11.15.tar $IMAGE_REGISTRY/appscode-charts/kubevault-opscenter:v2026.11.15
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-kubevault-v2026.11.15.tar $IMAGE_REGISTRY/appscode-charts/kubevault:v2026.11.15
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-kyverno-policies-3.2.5.tar $IMAGE_REGISTRY/appscode-charts/kyverno-policies:3.2.5
@@ -247,7 +248,7 @@ $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-o
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-opskubedbcom-zookeeperopsrequest-editor-v0.40.0.tar $IMAGE_REGISTRY/appscode-charts/opskubedbcom-zookeeperopsrequest-editor:v0.40.0
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-otel-nats-v2026.9.22.tar $IMAGE_REGISTRY/appscode-charts/otel-nats:v2026.9.22
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-panopticon-v2026.9.18.tar $IMAGE_REGISTRY/appscode-charts/panopticon:v2026.9.18
-$CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-patch-console-agent-0.1.0.tar $IMAGE_REGISTRY/appscode-charts/patch-console-agent:0.1.0
+$CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-patch-console-agent-v2026.11.15.tar $IMAGE_REGISTRY/appscode-charts/patch-console-agent:v2026.11.15
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-prepare-cluster-v2023.12.21.tar $IMAGE_REGISTRY/appscode-charts/prepare-cluster:v2023.12.21
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-prom-label-proxy-v2026.9.22.tar $IMAGE_REGISTRY/appscode-charts/prom-label-proxy:v2026.9.22
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-prometheus-adapter-4.9.0.tar $IMAGE_REGISTRY/appscode-charts/prometheus-adapter:4.9.0
@@ -279,6 +280,7 @@ $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-t
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-thanos-operator-v2026.6.2.tar $IMAGE_REGISTRY/appscode-charts/thanos-operator:v2026.6.2
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-topolvm-15.0.0.tar $IMAGE_REGISTRY/appscode-charts/topolvm:15.0.0
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-trivy-operator-0.38.1.tar $IMAGE_REGISTRY/appscode-charts/trivy-operator:0.38.1
+$CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-trust-console-agent-v2026.11.15.tar $IMAGE_REGISTRY/appscode-charts/trust-console-agent:v2026.11.15
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-uibytebuildersdev-component-alert-v0.12.0.tar $IMAGE_REGISTRY/appscode-charts/uibytebuildersdev-component-alert:v0.12.0
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-uibytebuildersdev-component-backup-option-v0.12.0.tar $IMAGE_REGISTRY/appscode-charts/uibytebuildersdev-component-backup-option:v0.12.0
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-uibytebuildersdev-component-backupconfiguration-v0.12.0.tar $IMAGE_REGISTRY/appscode-charts/uibytebuildersdev-component-backupconfiguration:v0.12.0
@@ -334,7 +336,6 @@ $CMD push --allow-nondistributable-artifacts --insecure images/appscode-images-c
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-images-cert-manager-webhook-v1.19.3.tar $IMAGE_REGISTRY/appscode-images/cert-manager-webhook:v1.19.3
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-images-fluxcd-cli-v2.9.6.tar $IMAGE_REGISTRY/appscode-images/fluxcd-cli:v2.9.6
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-images-fluxcd-helm-controller-v1.6.4.tar $IMAGE_REGISTRY/appscode-images/fluxcd-helm-controller:v1.6.4
-$CMD push --allow-nondistributable-artifacts --insecure images/appscode-images-fluxcd-kustomize-controller-v1.9.5.tar $IMAGE_REGISTRY/appscode-images/fluxcd-kustomize-controller:v1.9.5
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-images-fluxcd-notification-controller-v1.9.4.tar $IMAGE_REGISTRY/appscode-images/fluxcd-notification-controller:v1.9.4
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-images-fluxcd-source-controller-v1.9.5.tar $IMAGE_REGISTRY/appscode-images/fluxcd-source-controller:v1.9.5
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-aws-credential-manager-v0.0.3.tar $IMAGE_REGISTRY/appscode/aws-credential-manager:v0.0.3
@@ -344,6 +345,7 @@ $CMD push --allow-nondistributable-artifacts --insecure images/appscode-capi-ops
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-gcp-credential-manager-v0.1.0.tar $IMAGE_REGISTRY/appscode/gcp-credential-manager:v0.1.0
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-kube-rbac-proxy-v0.11.0.tar $IMAGE_REGISTRY/appscode/kube-rbac-proxy:v0.11.0
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-kube-rbac-proxy-v0.15.0.tar $IMAGE_REGISTRY/appscode/kube-rbac-proxy:v0.15.0
+$CMD push --allow-nondistributable-artifacts --insecure images/appscode-trust-console-v2026.11.15.tar $IMAGE_REGISTRY/appscode/trust-console:v2026.11.15
 $CMD push --allow-nondistributable-artifacts --insecure images/external-secrets-external-secrets-v0.9.12.tar $IMAGE_REGISTRY/external-secrets/external-secrets:v0.9.12
 $CMD push --allow-nondistributable-artifacts --insecure images/kedacore-http-add-on-interceptor-0.12.0.tar $IMAGE_REGISTRY/kedacore/http-add-on-interceptor:0.12.0
 $CMD push --allow-nondistributable-artifacts --insecure images/kedacore-http-add-on-operator-0.12.0.tar $IMAGE_REGISTRY/kedacore/http-add-on-operator:0.12.0

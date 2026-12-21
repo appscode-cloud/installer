@@ -1,0 +1,49 @@
+{{- $kb := .Values.agent.kubeBench }}
+{{- if $kb.jobs.enabled }}
+{{- $platforms := include "patch-console-agent.kubeBench.platforms" . | fromYaml }}
+{{- $platform := get $platforms $kb.jobs.platform }}
+{{- $benchmark := default (get $platform "benchmark") $kb.jobs.benchmark }}
+# Nothing reaches the kube-bench pods, and they reach nothing but what the policy below allows: their output is read from the pod's log by the agent.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: kube-bench-deny-all
+  namespace: {{ $kb.namespace }}
+  labels:
+    {{- include "patch-console-agent.kubeBench.labels" . | nindent 4 }}
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+{{- if and $kb.jobs.api.enabled (has "api" $platform.roles) $kb.jobs.api.egress.to }}
+---
+# The API Job (and, when the benchmark is not named, the host Jobs: kubectl detects the version) reaches the Kubernetes API server
+# and the cluster DNS, nothing else; no kube-bench pod ever reaches the hub.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: kube-bench-api-egress
+  namespace: {{ $kb.namespace }}
+  labels:
+    {{- include "patch-console-agent.kubeBench.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: kube-bench
+      {{- if $benchmark }}
+      app.kubernetes.io/component: api
+      {{- end }}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              {{- toYaml $.Values.networkPolicy.dnsNamespaceLabels | nindent 14 }}
+      ports:
+        - { protocol: UDP, port: 53 }
+        - { protocol: TCP, port: 53 }
+    - to:
+        {{- toYaml $kb.jobs.api.egress.to | nindent 8 }}
+      ports:
+        - { protocol: TCP, port: {{ $kb.jobs.api.egress.port }} }
+{{- end }}
+{{- end }}

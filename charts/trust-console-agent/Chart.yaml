@@ -1,0 +1,6 @@
+apiVersion: v2
+name: trust-console-agent
+description: The trust-console agent, the one console component in a workload cluster (design note 42)
+type: application
+version: v2026.11.15
+appVersion: v2026.11.15

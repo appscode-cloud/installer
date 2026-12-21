@@ -1,0 +1,15 @@
+{{- $kb := .Values.agent.kubeBench }}
+{{- if and $kb.jobs.enabled $kb.jobs.createNamespace }}
+# The namespace the kube-bench Jobs and nothing else run in. Pod Security's baseline refuses hostPID and hostPath, which the
+# node checks need to see the node's processes and files, so this namespace and only this one is `privileged`
+# (docs/kube-bench.md, "Privileges"). Nothing else should ever be created in it.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: {{ $kb.namespace }}
+  labels:
+    {{- include "patch-console-agent.kubeBench.labels" . | nindent 4 }}
+    pod-security.kubernetes.io/enforce: privileged
+    pod-security.kubernetes.io/audit: privileged
+    pod-security.kubernetes.io/warn: privileged
+{{- end }}

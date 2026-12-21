@@ -38,6 +38,7 @@ CMD="./crane"
 $CMD cp --allow-nondistributable-artifacts --insecure bitnami/kubectl:1.28.5 $IMAGE_REGISTRY/bitnami/kubectl:1.28.5
 $CMD cp --allow-nondistributable-artifacts --insecure busybox:1.35 $IMAGE_REGISTRY/busybox:1.35
 $CMD cp --allow-nondistributable-artifacts --insecure curlimages/curl:7.83.1 $IMAGE_REGISTRY/curlimages/curl:7.83.1
+$CMD cp --allow-nondistributable-artifacts --insecure docker.io/aquasec/trivy-operator:0.36.1 $IMAGE_REGISTRY/aquasec/trivy-operator:0.36.1
 $CMD cp --allow-nondistributable-artifacts --insecure docker.io/bitnami/sealed-secrets-controller:0.25.0 $IMAGE_REGISTRY/bitnami/sealed-secrets-controller:0.25.0
 $CMD cp --allow-nondistributable-artifacts --insecure docker.io/falcosecurity/falco-no-driver:0.37.0 $IMAGE_REGISTRY/falcosecurity/falco-no-driver:0.37.0
 $CMD cp --allow-nondistributable-artifacts --insecure docker.io/falcosecurity/falcoctl:0.7.1 $IMAGE_REGISTRY/falcosecurity/falcoctl:0.7.1
@@ -139,12 +140,12 @@ $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/ke
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/kube-grafana-dashboards:v2023.10.1 $IMAGE_REGISTRY/appscode-charts/kube-grafana-dashboards:v2023.10.1
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/kube-prometheus-stack:69.2.2 $IMAGE_REGISTRY/appscode-charts/kube-prometheus-stack:69.2.2
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/kube-ui-server:v2026.11.15 $IMAGE_REGISTRY/appscode-charts/kube-ui-server:v2026.11.15
-$CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/kubedb-opscenter:v2026.11.15 $IMAGE_REGISTRY/appscode-charts/kubedb-opscenter:v2026.11.15
+$CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/kubedb-opscenter:v2026.12.15 $IMAGE_REGISTRY/appscode-charts/kubedb-opscenter:v2026.12.15
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/kubedb-provider-aws:v2024.1.31 $IMAGE_REGISTRY/appscode-charts/kubedb-provider-aws:v2024.1.31
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/kubedb-provider-azure:v2024.1.31 $IMAGE_REGISTRY/appscode-charts/kubedb-provider-azure:v2024.1.31
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/kubedb-provider-gcp:v2024.1.31 $IMAGE_REGISTRY/appscode-charts/kubedb-provider-gcp:v2024.1.31
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/kubedb-ui-presets:v2026.11.15 $IMAGE_REGISTRY/appscode-charts/kubedb-ui-presets:v2026.11.15
-$CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/kubedb:v2026.11.15 $IMAGE_REGISTRY/appscode-charts/kubedb:v2026.11.15
+$CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/kubedb:v2026.12.15 $IMAGE_REGISTRY/appscode-charts/kubedb:v2026.12.15
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/kubedbcom-aerospike-editor:v0.40.0 $IMAGE_REGISTRY/appscode-charts/kubedbcom-aerospike-editor:v0.40.0
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/kubedbcom-cassandra-editor-options:v0.40.0 $IMAGE_REGISTRY/appscode-charts/kubedbcom-cassandra-editor-options:v0.40.0
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/kubedbcom-cassandra-editor:v0.40.0 $IMAGE_REGISTRY/appscode-charts/kubedbcom-cassandra-editor:v0.40.0
@@ -208,7 +209,7 @@ $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/ku
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/kubedbcom-weaviate-editor:v0.40.0 $IMAGE_REGISTRY/appscode-charts/kubedbcom-weaviate-editor:v0.40.0
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/kubedbcom-zookeeper-editor-options:v0.40.0 $IMAGE_REGISTRY/appscode-charts/kubedbcom-zookeeper-editor-options:v0.40.0
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/kubedbcom-zookeeper-editor:v0.40.0 $IMAGE_REGISTRY/appscode-charts/kubedbcom-zookeeper-editor:v0.40.0
-$CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/kubestash:v2026.11.15 $IMAGE_REGISTRY/appscode-charts/kubestash:v2026.11.15
+$CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/kubestash:v2026.12.15 $IMAGE_REGISTRY/appscode-charts/kubestash:v2026.12.15
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/kubevault-opscenter:v2026.11.15 $IMAGE_REGISTRY/appscode-charts/kubevault-opscenter:v2026.11.15
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/kubevault:v2026.11.15 $IMAGE_REGISTRY/appscode-charts/kubevault:v2026.11.15
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/kyverno-policies:3.2.5 $IMAGE_REGISTRY/appscode-charts/kyverno-policies:3.2.5
@@ -256,7 +257,7 @@ $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/op
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/opskubedbcom-zookeeperopsrequest-editor:v0.40.0 $IMAGE_REGISTRY/appscode-charts/opskubedbcom-zookeeperopsrequest-editor:v0.40.0
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/otel-nats:v2026.9.22 $IMAGE_REGISTRY/appscode-charts/otel-nats:v2026.9.22
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/panopticon:v2026.9.18 $IMAGE_REGISTRY/appscode-charts/panopticon:v2026.9.18
-$CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/patch-console-agent:0.1.0 $IMAGE_REGISTRY/appscode-charts/patch-console-agent:0.1.0
+$CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/patch-console-agent:v2026.11.15 $IMAGE_REGISTRY/appscode-charts/patch-console-agent:v2026.11.15
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/prepare-cluster:v2023.12.21 $IMAGE_REGISTRY/appscode-charts/prepare-cluster:v2023.12.21
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/prom-label-proxy:v2026.9.22 $IMAGE_REGISTRY/appscode-charts/prom-label-proxy:v2026.9.22
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/prometheus-adapter:4.9.0 $IMAGE_REGISTRY/appscode-charts/prometheus-adapter:4.9.0
@@ -288,6 +289,7 @@ $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/te
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/thanos-operator:v2026.6.2 $IMAGE_REGISTRY/appscode-charts/thanos-operator:v2026.6.2
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/topolvm:15.0.0 $IMAGE_REGISTRY/appscode-charts/topolvm:15.0.0
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/trivy-operator:0.38.1 $IMAGE_REGISTRY/appscode-charts/trivy-operator:0.38.1
+$CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/trust-console-agent:v2026.11.15 $IMAGE_REGISTRY/appscode-charts/trust-console-agent:v2026.11.15
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/uibytebuildersdev-component-alert:v0.12.0 $IMAGE_REGISTRY/appscode-charts/uibytebuildersdev-component-alert:v0.12.0
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/uibytebuildersdev-component-backup-option:v0.12.0 $IMAGE_REGISTRY/appscode-charts/uibytebuildersdev-component-backup-option:v0.12.0
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/uibytebuildersdev-component-backupconfiguration:v0.12.0 $IMAGE_REGISTRY/appscode-charts/uibytebuildersdev-component-backupconfiguration:v0.12.0
@@ -343,7 +345,6 @@ $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-images/ce
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-images/cert-manager-webhook:v1.19.3 $IMAGE_REGISTRY/appscode-images/cert-manager-webhook:v1.19.3
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-images/fluxcd-cli:v2.9.6 $IMAGE_REGISTRY/appscode-images/fluxcd-cli:v2.9.6
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-images/fluxcd-helm-controller:v1.6.4 $IMAGE_REGISTRY/appscode-images/fluxcd-helm-controller:v1.6.4
-$CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-images/fluxcd-kustomize-controller:v1.9.5 $IMAGE_REGISTRY/appscode-images/fluxcd-kustomize-controller:v1.9.5
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-images/fluxcd-notification-controller:v1.9.4 $IMAGE_REGISTRY/appscode-images/fluxcd-notification-controller:v1.9.4
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-images/fluxcd-source-controller:v1.9.5 $IMAGE_REGISTRY/appscode-images/fluxcd-source-controller:v1.9.5
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode/aws-credential-manager:v0.0.3 $IMAGE_REGISTRY/appscode/aws-credential-manager:v0.0.3
@@ -353,6 +354,7 @@ $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode/capi-ops-
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode/gcp-credential-manager:v0.1.0 $IMAGE_REGISTRY/appscode/gcp-credential-manager:v0.1.0
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode/kube-rbac-proxy:v0.11.0 $IMAGE_REGISTRY/appscode/kube-rbac-proxy:v0.11.0
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode/kube-rbac-proxy:v0.15.0 $IMAGE_REGISTRY/appscode/kube-rbac-proxy:v0.15.0
+$CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode/trust-console:v2026.11.15 $IMAGE_REGISTRY/appscode/trust-console:v2026.11.15
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/external-secrets/external-secrets:v0.9.12 $IMAGE_REGISTRY/external-secrets/external-secrets:v0.9.12
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/kedacore/http-add-on-interceptor:0.12.0 $IMAGE_REGISTRY/kedacore/http-add-on-interceptor:0.12.0
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/kedacore/http-add-on-operator:0.12.0 $IMAGE_REGISTRY/kedacore/http-add-on-operator:0.12.0

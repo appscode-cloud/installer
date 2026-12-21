@@ -27,6 +27,7 @@ tar -zxvf $TARBALL
 k3s ctr images import images/bitnami-kubectl-1.28.5.tar
 k3s ctr images import images/library-busybox-1.35.tar
 k3s ctr images import images/curlimages-curl-7.83.1.tar
+k3s ctr images import images/aquasec-trivy-operator-0.36.1.tar
 k3s ctr images import images/bitnami-sealed-secrets-controller-0.25.0.tar
 k3s ctr images import images/falcosecurity-falco-no-driver-0.37.0.tar
 k3s ctr images import images/falcosecurity-falcoctl-0.7.1.tar
@@ -128,12 +129,12 @@ k3s ctr images import images/appscode-charts-keda-2.19.0.tar
 k3s ctr images import images/appscode-charts-kube-grafana-dashboards-v2023.10.1.tar
 k3s ctr images import images/appscode-charts-kube-prometheus-stack-69.2.2.tar
 k3s ctr images import images/appscode-charts-kube-ui-server-v2026.11.15.tar
-k3s ctr images import images/appscode-charts-kubedb-opscenter-v2026.11.15.tar
+k3s ctr images import images/appscode-charts-kubedb-opscenter-v2026.12.15.tar
 k3s ctr images import images/appscode-charts-kubedb-provider-aws-v2024.1.31.tar
 k3s ctr images import images/appscode-charts-kubedb-provider-azure-v2024.1.31.tar
 k3s ctr images import images/appscode-charts-kubedb-provider-gcp-v2024.1.31.tar
 k3s ctr images import images/appscode-charts-kubedb-ui-presets-v2026.11.15.tar
-k3s ctr images import images/appscode-charts-kubedb-v2026.11.15.tar
+k3s ctr images import images/appscode-charts-kubedb-v2026.12.15.tar
 k3s ctr images import images/appscode-charts-kubedbcom-aerospike-editor-v0.40.0.tar
 k3s ctr images import images/appscode-charts-kubedbcom-cassandra-editor-options-v0.40.0.tar
 k3s ctr images import images/appscode-charts-kubedbcom-cassandra-editor-v0.40.0.tar
@@ -197,7 +198,7 @@ k3s ctr images import images/appscode-charts-kubedbcom-weaviate-editor-options-v
 k3s ctr images import images/appscode-charts-kubedbcom-weaviate-editor-v0.40.0.tar
 k3s ctr images import images/appscode-charts-kubedbcom-zookeeper-editor-options-v0.40.0.tar
 k3s ctr images import images/appscode-charts-kubedbcom-zookeeper-editor-v0.40.0.tar
-k3s ctr images import images/appscode-charts-kubestash-v2026.11.15.tar
+k3s ctr images import images/appscode-charts-kubestash-v2026.12.15.tar
 k3s ctr images import images/appscode-charts-kubevault-opscenter-v2026.11.15.tar
 k3s ctr images import images/appscode-charts-kubevault-v2026.11.15.tar
 k3s ctr images import images/appscode-charts-kyverno-policies-3.2.5.tar
@@ -245,7 +246,7 @@ k3s ctr images import images/appscode-charts-opskubedbcom-weaviateopsrequest-edi
 k3s ctr images import images/appscode-charts-opskubedbcom-zookeeperopsrequest-editor-v0.40.0.tar
 k3s ctr images import images/appscode-charts-otel-nats-v2026.9.22.tar
 k3s ctr images import images/appscode-charts-panopticon-v2026.9.18.tar
-k3s ctr images import images/appscode-charts-patch-console-agent-0.1.0.tar
+k3s ctr images import images/appscode-charts-patch-console-agent-v2026.11.15.tar
 k3s ctr images import images/appscode-charts-prepare-cluster-v2023.12.21.tar
 k3s ctr images import images/appscode-charts-prom-label-proxy-v2026.9.22.tar
 k3s ctr images import images/appscode-charts-prometheus-adapter-4.9.0.tar
@@ -277,6 +278,7 @@ k3s ctr images import images/appscode-charts-tenant-operator-v2026.9.22.tar
 k3s ctr images import images/appscode-charts-thanos-operator-v2026.6.2.tar
 k3s ctr images import images/appscode-charts-topolvm-15.0.0.tar
 k3s ctr images import images/appscode-charts-trivy-operator-0.38.1.tar
+k3s ctr images import images/appscode-charts-trust-console-agent-v2026.11.15.tar
 k3s ctr images import images/appscode-charts-uibytebuildersdev-component-alert-v0.12.0.tar
 k3s ctr images import images/appscode-charts-uibytebuildersdev-component-backup-option-v0.12.0.tar
 k3s ctr images import images/appscode-charts-uibytebuildersdev-component-backupconfiguration-v0.12.0.tar
@@ -332,7 +334,6 @@ k3s ctr images import images/appscode-images-cert-manager-startupapicheck-v1.19.
 k3s ctr images import images/appscode-images-cert-manager-webhook-v1.19.3.tar
 k3s ctr images import images/appscode-images-fluxcd-cli-v2.9.6.tar
 k3s ctr images import images/appscode-images-fluxcd-helm-controller-v1.6.4.tar
-k3s ctr images import images/appscode-images-fluxcd-kustomize-controller-v1.9.5.tar
 k3s ctr images import images/appscode-images-fluxcd-notification-controller-v1.9.4.tar
 k3s ctr images import images/appscode-images-fluxcd-source-controller-v1.9.5.tar
 k3s ctr images import images/appscode-aws-credential-manager-v0.0.3.tar
@@ -342,6 +343,7 @@ k3s ctr images import images/appscode-capi-ops-manager-v0.0.5.tar
 k3s ctr images import images/appscode-gcp-credential-manager-v0.1.0.tar
 k3s ctr images import images/appscode-kube-rbac-proxy-v0.11.0.tar
 k3s ctr images import images/appscode-kube-rbac-proxy-v0.15.0.tar
+k3s ctr images import images/appscode-trust-console-v2026.11.15.tar
 k3s ctr images import images/external-secrets-external-secrets-v0.9.12.tar
 k3s ctr images import images/kedacore-http-add-on-interceptor-0.12.0.tar
 k3s ctr images import images/kedacore-http-add-on-operator-0.12.0.tar

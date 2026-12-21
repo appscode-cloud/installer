@@ -30,7 +30,21 @@ casdoor:
   adminPassword: CHANGE-ME
   organization:
     name: kubepatch
+openfga:
+  enabled: true
 nats:
+  enabled: true
+# OpenFGA decides every check (b3's docs/authz-openfga.md): pgoutbox publishes the changes of the tables outbox-syncer
+# syncs in global.akp.mode, and outbox-syncer writes OpenFGA's tuples from them; it reads [iam] MODE from the platform
+# config, as b3 does. This chart writes pgoutbox's config (templates/outbox/pgoutbox-config.yaml): b3's database, this
+# chart's NATS, the tables of the mode.
+pgoutbox:
+  enabled: true
+  app:
+    configSecretName: ace-pgoutbox-config
+    natsSecretName: ace-nats-cred
+    natsMountPath: /nats/creds
+outbox-syncer:
   enabled: true
 platform-api:
   enabled: true
@@ -44,6 +58,8 @@ cluster-ui:
 patch-console-ui:
   enabled: true
 settings:
+  openfga:
+    apiURL: http://ace-openfga.ace.svc:8080
   iam:
     casdoor:
       endpoint: http://ace-casdoor.ace.svc:8000

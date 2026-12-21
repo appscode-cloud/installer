@@ -14,6 +14,7 @@ require (
 	kmodules.xyz/client-go v0.34.8-0.20261129093445-cee63c3baa7c
 	kmodules.xyz/image-packer v0.0.0-20261110190620-702e4ab75469
 	kmodules.xyz/objectstore-api v0.34.0
+	kmodules.xyz/offshoot-api v0.34.0
 	kmodules.xyz/resource-metadata v0.52.2-0.20261203121906-5c8d78466032
 	kmodules.xyz/schema-checker v0.4.3
 	kubeops.dev/external-dns-operator v0.4.1-0.20260711084336-46e45f490d84
@@ -132,7 +133,6 @@ require (
 	kmodules.xyz/custom-resources v0.34.0 // indirect
 	kmodules.xyz/go-containerregistry v0.0.15 // indirect
 	kmodules.xyz/monitoring-agent-api v0.34.0 // indirect
-	kmodules.xyz/offshoot-api v0.34.0 // indirect
 	kmodules.xyz/prober v0.34.0 // indirect
 	kubeops.dev/scanner v0.0.19 // indirect
 	kubestash.dev/apimachinery v0.22.0 // indirect

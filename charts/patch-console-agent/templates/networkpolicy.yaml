@@ -1,0 +1,42 @@
+{{- if .Values.networkPolicy.enabled }}
+{{- $np := .Values.networkPolicy }}
+{{- $fullname := include "patch-console-agent.fullname" . }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $fullname }}
+  labels:
+    {{- include "patch-console-agent.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "patch-console-agent.selectorLabels" . | nindent 6 }}
+  policyTypes: [Ingress, Egress]
+  # Nothing reaches the agent but the metrics scrape.
+  ingress:
+    {{- if $np.metricsFrom }}
+    - from:
+        {{- toYaml $np.metricsFrom | nindent 8 }}
+      ports:
+        - { protocol: TCP, port: {{ int64 .Values.agent.metricsPort }} }
+    {{- else }}
+    []
+    {{- end }}
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              {{- toYaml $np.dnsNamespaceLabels | nindent 14 }}
+      ports:
+        - { protocol: UDP, port: 53 }
+        - { protocol: TCP, port: 53 }
+    {{- range $name, $rule := dict "kube-apiserver" $np.egress.kubeApiserver "hub" $np.egress.hub "nats" $np.egress.nats "otlp" $np.egress.otlp }}
+    {{- if $rule.to }}
+    # {{ $name }}
+    - to:
+        {{- toYaml $rule.to | nindent 8 }}
+      ports:
+        - { protocol: TCP, port: {{ int64 $rule.port }} }
+    {{- end }}
+    {{- end }}
+{{- end }}

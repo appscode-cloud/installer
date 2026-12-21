@@ -1,0 +1,22 @@
+{{- if include "ace.trustConsoleInB3" . }}
+{{- /*
+The ed25519 key (PKCS#8 PEM) the Trust Console that b3 serves signs evidence bundles with: [trust_console]
+EVIDENCE_SIGNING_KEY_SECRET. Made once and kept: an inspector pins its public half, so it must survive upgrades and
+uninstalls. Only an empty or missing key.pem makes a new one.
+*/}}
+{{- $name := include "ace.trustConsoleEvidenceKeySecret" . }}
+{{- $old := lookup "v1" "Secret" .Release.Namespace $name }}
+{{- $key := dig "data" "key.pem" "" (default dict $old) }}
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ $name }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "ace.labels" . | nindent 4 }}
+  annotations:
+    helm.sh/resource-policy: keep
+type: Opaque
+data:
+  key.pem: {{ $key | default (genPrivateKey "ed25519" | b64enc) }}
+{{- end }}

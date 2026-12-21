@@ -35,6 +35,7 @@ CMD="./images/crane"
 $CMD pull --allow-nondistributable-artifacts --insecure bitnami/kubectl:1.28.5 images/bitnami-kubectl-1.28.5.tar
 $CMD pull --allow-nondistributable-artifacts --insecure busybox:1.35 images/library-busybox-1.35.tar
 $CMD pull --allow-nondistributable-artifacts --insecure curlimages/curl:7.83.1 images/curlimages-curl-7.83.1.tar
+$CMD pull --allow-nondistributable-artifacts --insecure docker.io/aquasec/trivy-operator:0.36.1 images/aquasec-trivy-operator-0.36.1.tar
 $CMD pull --allow-nondistributable-artifacts --insecure docker.io/bitnami/sealed-secrets-controller:0.25.0 images/bitnami-sealed-secrets-controller-0.25.0.tar
 $CMD pull --allow-nondistributable-artifacts --insecure docker.io/falcosecurity/falco-no-driver:0.37.0 images/falcosecurity-falco-no-driver-0.37.0.tar
 $CMD pull --allow-nondistributable-artifacts --insecure docker.io/falcosecurity/falcoctl:0.7.1 images/falcosecurity-falcoctl-0.7.1.tar
@@ -136,12 +137,12 @@ $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/kube-grafana-dashboards:v2023.10.1 images/appscode-charts-kube-grafana-dashboards-v2023.10.1.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/kube-prometheus-stack:69.2.2 images/appscode-charts-kube-prometheus-stack-69.2.2.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/kube-ui-server:v2026.11.15 images/appscode-charts-kube-ui-server-v2026.11.15.tar
-$CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/kubedb-opscenter:v2026.11.15 images/appscode-charts-kubedb-opscenter-v2026.11.15.tar
+$CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/kubedb-opscenter:v2026.12.15 images/appscode-charts-kubedb-opscenter-v2026.12.15.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/kubedb-provider-aws:v2024.1.31 images/appscode-charts-kubedb-provider-aws-v2024.1.31.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/kubedb-provider-azure:v2024.1.31 images/appscode-charts-kubedb-provider-azure-v2024.1.31.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/kubedb-provider-gcp:v2024.1.31 images/appscode-charts-kubedb-provider-gcp-v2024.1.31.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/kubedb-ui-presets:v2026.11.15 images/appscode-charts-kubedb-ui-presets-v2026.11.15.tar
-$CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/kubedb:v2026.11.15 images/appscode-charts-kubedb-v2026.11.15.tar
+$CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/kubedb:v2026.12.15 images/appscode-charts-kubedb-v2026.12.15.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/kubedbcom-aerospike-editor:v0.40.0 images/appscode-charts-kubedbcom-aerospike-editor-v0.40.0.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/kubedbcom-cassandra-editor-options:v0.40.0 images/appscode-charts-kubedbcom-cassandra-editor-options-v0.40.0.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/kubedbcom-cassandra-editor:v0.40.0 images/appscode-charts-kubedbcom-cassandra-editor-v0.40.0.tar
@@ -205,7 +206,7 @@ $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/kubedbcom-weaviate-editor:v0.40.0 images/appscode-charts-kubedbcom-weaviate-editor-v0.40.0.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/kubedbcom-zookeeper-editor-options:v0.40.0 images/appscode-charts-kubedbcom-zookeeper-editor-options-v0.40.0.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/kubedbcom-zookeeper-editor:v0.40.0 images/appscode-charts-kubedbcom-zookeeper-editor-v0.40.0.tar
-$CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/kubestash:v2026.11.15 images/appscode-charts-kubestash-v2026.11.15.tar
+$CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/kubestash:v2026.12.15 images/appscode-charts-kubestash-v2026.12.15.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/kubevault-opscenter:v2026.11.15 images/appscode-charts-kubevault-opscenter-v2026.11.15.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/kubevault:v2026.11.15 images/appscode-charts-kubevault-v2026.11.15.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/kyverno-policies:3.2.5 images/appscode-charts-kyverno-policies-3.2.5.tar
@@ -253,7 +254,7 @@ $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/opskubedbcom-zookeeperopsrequest-editor:v0.40.0 images/appscode-charts-opskubedbcom-zookeeperopsrequest-editor-v0.40.0.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/otel-nats:v2026.9.22 images/appscode-charts-otel-nats-v2026.9.22.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/panopticon:v2026.9.18 images/appscode-charts-panopticon-v2026.9.18.tar
-$CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/patch-console-agent:0.1.0 images/appscode-charts-patch-console-agent-0.1.0.tar
+$CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/patch-console-agent:v2026.11.15 images/appscode-charts-patch-console-agent-v2026.11.15.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/prepare-cluster:v2023.12.21 images/appscode-charts-prepare-cluster-v2023.12.21.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/prom-label-proxy:v2026.9.22 images/appscode-charts-prom-label-proxy-v2026.9.22.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/prometheus-adapter:4.9.0 images/appscode-charts-prometheus-adapter-4.9.0.tar
@@ -285,6 +286,7 @@ $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/thanos-operator:v2026.6.2 images/appscode-charts-thanos-operator-v2026.6.2.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/topolvm:15.0.0 images/appscode-charts-topolvm-15.0.0.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/trivy-operator:0.38.1 images/appscode-charts-trivy-operator-0.38.1.tar
+$CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/trust-console-agent:v2026.11.15 images/appscode-charts-trust-console-agent-v2026.11.15.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/uibytebuildersdev-component-alert:v0.12.0 images/appscode-charts-uibytebuildersdev-component-alert-v0.12.0.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/uibytebuildersdev-component-backup-option:v0.12.0 images/appscode-charts-uibytebuildersdev-component-backup-option-v0.12.0.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/uibytebuildersdev-component-backupconfiguration:v0.12.0 images/appscode-charts-uibytebuildersdev-component-backupconfiguration-v0.12.0.tar
@@ -340,7 +342,6 @@ $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-images/
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-images/cert-manager-webhook:v1.19.3 images/appscode-images-cert-manager-webhook-v1.19.3.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-images/fluxcd-cli:v2.9.6 images/appscode-images-fluxcd-cli-v2.9.6.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-images/fluxcd-helm-controller:v1.6.4 images/appscode-images-fluxcd-helm-controller-v1.6.4.tar
-$CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-images/fluxcd-kustomize-controller:v1.9.5 images/appscode-images-fluxcd-kustomize-controller-v1.9.5.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-images/fluxcd-notification-controller:v1.9.4 images/appscode-images-fluxcd-notification-controller-v1.9.4.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode-images/fluxcd-source-controller:v1.9.5 images/appscode-images-fluxcd-source-controller-v1.9.5.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode/aws-credential-manager:v0.0.3 images/appscode-aws-credential-manager-v0.0.3.tar
@@ -350,6 +351,7 @@ $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode/capi-op
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode/gcp-credential-manager:v0.1.0 images/appscode-gcp-credential-manager-v0.1.0.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode/kube-rbac-proxy:v0.11.0 images/appscode-kube-rbac-proxy-v0.11.0.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode/kube-rbac-proxy:v0.15.0 images/appscode-kube-rbac-proxy-v0.15.0.tar
+$CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/appscode/trust-console:v2026.11.15 images/appscode-trust-console-v2026.11.15.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/external-secrets/external-secrets:v0.9.12 images/external-secrets-external-secrets-v0.9.12.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/kedacore/http-add-on-interceptor:0.12.0 images/kedacore-http-add-on-interceptor-0.12.0.tar
 $CMD pull --allow-nondistributable-artifacts --insecure ghcr.io/kedacore/http-add-on-operator:0.12.0 images/kedacore-http-add-on-operator-0.12.0.tar

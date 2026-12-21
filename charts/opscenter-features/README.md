@@ -105,12 +105,12 @@ The following table lists the configurable parameters of the `opscenter-features
 | helm.releases.kube-prometheus-stack.version                             |                                 | <code>"69.2.2"</code>                      |
 | helm.releases.kubedb-ui-presets.version                                 |                                 | <code>"v2026.11.15"</code>                 |
 | helm.releases.kube-ui-server.version                                    |                                 | <code>"v2026.11.15"</code>                 |
-| helm.releases.kubedb.version                                            |                                 | <code>"v2026.11.15"</code>                 |
-| helm.releases.kubedb-opscenter.version                                  |                                 | <code>"v2026.11.15"</code>                 |
+| helm.releases.kubedb.version                                            |                                 | <code>"v2026.12.15"</code>                 |
+| helm.releases.kubedb-opscenter.version                                  |                                 | <code>"v2026.12.15"</code>                 |
 | helm.releases.kubedb-provider-aws.version                               |                                 | <code>"v2024.1.31"</code>                  |
 | helm.releases.kubedb-provider-azure.version                             |                                 | <code>"v2024.1.31"</code>                  |
 | helm.releases.kubedb-provider-gcp.version                               |                                 | <code>"v2024.1.31"</code>                  |
-| helm.releases.kubestash.version                                         |                                 | <code>"v2026.11.15"</code>                 |
+| helm.releases.kubestash.version                                         |                                 | <code>"v2026.12.15"</code>                 |
 | helm.releases.kubevault.version                                         |                                 | <code>"v2026.11.15"</code>                 |
 | helm.releases.kubevault-opscenter.version                               |                                 | <code>"v2026.11.15"</code>                 |
 | helm.releases.kyverno.version                                           |                                 | <code>"3.2.6"</code>                       |
@@ -125,7 +125,7 @@ The following table lists the configurable parameters of the `opscenter-features
 | helm.releases.opencost-grafana-dashboards.version                       |                                 | <code>"v2023.10.1"</code>                  |
 | helm.releases.opscenter-features.version                                |                                 | <code>"v2026.11.15"</code>                 |
 | helm.releases.panopticon.version                                        |                                 | <code>"v2026.9.18"</code>                  |
-| helm.releases.patch-console-agent.version                               |                                 | <code>"0.1.0"</code>                       |
+| helm.releases.patch-console-agent.version                               |                                 | <code>"v2026.11.15"</code>                 |
 | helm.releases.prepare-cluster.version                                   |                                 | <code>"v2023.12.21"</code>                 |
 | helm.releases.prometheus-adapter.version                                |                                 | <code>"4.9.0"</code>                       |
 | helm.releases.otel-nats.version                                         |                                 | <code>"v2026.9.22"</code>                  |
@@ -145,6 +145,7 @@ The following table lists the configurable parameters of the `opscenter-features
 | helm.releases.tenant-operator.version                                   |                                 | <code>"v2026.9.22"</code>                  |
 | helm.releases.thanos-operator.version                                   |                                 | <code>"v2026.6.2"</code>                   |
 | helm.releases.trivy-operator.version                                    |                                 | <code>"0.38.1"</code>                      |
+| helm.releases.trust-console-agent.version                               |                                 | <code>"v2026.11.15"</code>                 |
 | helm.releases.victoria-metrics-operator.version                         |                                 | <code>0.67.3</code>                        |
 | helm.releases.topolvm.version                                           |                                 | <code>"15.0.0"</code>                      |
 | helm.releases.voyager.version                                           |                                 | <code>"v2026.3.23"</code>                  |
@@ -168,7 +169,7 @@ The following table lists the configurable parameters of the `opscenter-features
 | helm.releases.cluster-auth-manager.version                              |                                 | <code>"v2026.2.16"</code>                  |
 | helm.releases.cluster-profile-manager.version                           |                                 | <code>"v2026.11.7"</code>                  |
 | helm.releases.hub-cluster-robot.version                                 |                                 | <code>"v2026.11.11"</code>                 |
-| helm.releases.fluxcd-manager.version                                    |                                 | <code>"v2026.9.18"</code>                  |
+| helm.releases.fluxcd-manager.version                                    |                                 | <code>"v2026.12.22"</code>                 |
 | helm.releases.license-proxyserver-manager.version                       |                                 | <code>"v2026.9.18"</code>                  |
 | helm.releases.config-syncer-manager.version                             |                                 | <code>"v1.0.0"</code>                      |
 | helm.releases.inbox-server.version                                      |                                 | <code>"v2025.12.25"</code>                 |

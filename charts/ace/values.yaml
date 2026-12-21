@@ -32,13 +32,7 @@ platform-api:
   enabled: false
 
 # The consoles. Their APIs are b3's: the Trust Console's (settings.trustConsole) under a trustconsole-enterprise license,
-# the Patch Console's (settings.patchConsole) under a kubepatch-enterprise license. trust-console-api and
-# patch-console-api are the consoles' standalone hubs, for development on the AKP line only. Each hub uses b3's database
-# (settings.db): this chart makes the Secret with its URL unless `database.secretName` is set. The credentials Secret
-# (`global.credentials.secretName`) is made outside this chart.
-patch-console-api:
-  enabled: false
-
+# the Patch Console's (settings.patchConsole) under a kubepatch-enterprise license.
 patch-console-ui:
   enabled: false
   # As b3 serves the API, on AKP's host with AKP's sign-in. Set them empty to run the standalone hub.
@@ -50,12 +44,9 @@ patch-console-ui:
     signInURL: ""
     signOutURL: ""
 
-trust-console-api:
-  enabled: false
-
 trust-console-ui:
   enabled: false
-  # As b3 serves the API, on AKP's host with AKP's sign-in. Set them empty to run the standalone hub.
+  # As b3 serves the API, on AKP's host with AKP's sign-in.
   config:
     apiBase: /trust/api
     csrfCookie: _csrf
@@ -138,6 +129,13 @@ s3proxy:
 openfga:
   enabled: false
   datastoreURI: ""
+  # templates/openfga/create-db-job.yaml: creates the openfga database on settings.db's server if it is missing.
+  dbInit:
+    image:
+      registry: appscode-images
+      repository: postgres
+      tag: 18.3-bookworm
+      pullPolicy: IfNotPresent
   ## configured in lib-selfhost
   # securityContext: # +doc-gen:break
   #   allowPrivilegeEscalation: false
@@ -433,9 +431,9 @@ settings:
       adoptByName: true
     session:
       # How long an unused session lasts.
-      idleTimeout: 6h
+      idleTimeout: 6h0m0s
       # How long a session lasts after sign-in, used or not.
-      absoluteTimeout: 24h
+      absoluteTimeout: 24h0m0s
   db:
     # Host:port of a Postgres that is not the KubeDB one of this chart (with `disableFeatures: [db]`). Empty: the
     # KubeDB Postgres (or its Pgpool) of this chart.
@@ -520,16 +518,19 @@ settings:
     apiURL: ""
     preSharedKey: ""
 
-  # b3's [trust_console]: the Trust Console that b3 serves at /trust/api (trust-console-ui on, trust-console-api off),
+  # b3's [trust_console]: the Trust Console that b3 serves at /trust/api (trust-console-ui and platform-api on),
   # under a license with the trustconsole-enterprise feature.
   trustConsole:
     # The organization whose members use the console; its owners administer it. Empty: setupJob.config.admin.orgname.
     org: ""
+    # The platform cluster's name in the console, and its agents' home cluster. It must be the name the platform cluster
+    # is enrolled under on the console's Clusters > Enroll; "ace" is the name AKP imports it under.
+    cluster: ace
     # Its own database on settings.db's server, created if missing by platform-api before b3 starts
     # (platform-api.trustConsole.database.create).
     databaseName: trust_console
 
-  # b3's [patch_console]: the Patch Console that b3 serves at /patch/api (patch-console-ui on, patch-console-api off),
+  # b3's [patch_console]: the Patch Console that b3 serves at /patch/api (patch-console-ui and platform-api on),
   # under a license with the kubepatch-enterprise feature.
   patchConsole:
     # The organization whose members use the console; its owners administer it. Empty: setupJob.config.admin.orgname.

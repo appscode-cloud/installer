@@ -16,9 +16,9 @@ spec:
     allowedRoutes:
       namespaces:
         from: Same
-{{- /* An IP has no subdomains: Casdoor and the Trust Console, which need a host of their own, get a port each. */}}
+{{- /* An IP has no subdomains: Casdoor, which needs a host of its own, gets a port. */}}
 {{- if eq .Values.global.platform.hostType "ip" }}
-{{- range $l := list (dict "name" "casdoor" "port" (include "ace.casdoorPort" $) "on" $.Values.casdoor.enabled) (dict "name" "trust-console" "port" (include "ace.trustConsolePort" $) "on" (index $.Values "trust-console-api" "enabled")) }}
+{{- range $l := list (dict "name" "casdoor" "port" (include "ace.casdoorPort" $) "on" $.Values.casdoor.enabled) }}
 {{- if $l.on }}
   - name: {{ $l.name }}
     protocol: HTTPS

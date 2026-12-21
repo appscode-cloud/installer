@@ -1,7 +1,30 @@
 {{- with (index .Values "helm" "releases" "service-gateway-presets") }}
 {{- if .enabled }}
 
-{{ $defaults := dict }}
+{{ $defaults := printf `
+envoy:
+  image: %s
+echoserver:
+  image: %s
+gateway:
+  deployment:
+    envoyGateway:
+      image:
+        repository: %s
+  tester:
+    image: %s
+  gateway-converter:
+    registryFQDN: %s
+  crd-manager:
+    registryFQDN: %s
+`
+  (include "image.ghcr" (merge (dict "_repo" "voyagermesh/envoy") $))
+  (include "image.ghcr" (merge (dict "_repo" "voyagermesh/echoserver") $))
+  (include "image.ghcr" (merge (dict "_repo" "voyagermesh/gateway") $))
+  (include "kubectl.image" $)
+  (include "registry.ghcr" $)
+  (include "registry.ghcr" $)
+  | fromYaml }}
 
 {{ $vals := dig "values" dict . | deepCopy }}
 {{- include "ace-installer.featureCred.unsetPaths" (dict "vals" $vals "paths" (index (include "ace-installer.featureCred.credPaths" $ | fromYaml) "service-gateway-presets")) }}

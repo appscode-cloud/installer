@@ -37,6 +37,7 @@ global:
 
   platform:
     host: appscode.ninja
+    consoleHost: ""
     hostType: domain
     deploymentType: CloudDemo
     ownerID: 0

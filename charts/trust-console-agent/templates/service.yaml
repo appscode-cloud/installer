@@ -1,0 +1,41 @@
+# Where the cluster's DAM gateways send audit records: the console points the audit policies here.
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "agent.name" . }}
+  namespace: {{ .Release.Namespace }}
+  labels: {{- include "agent.labels" . | nindent 4 }}
+spec:
+  selector: {{- include "agent.selector" . | nindent 4 }}
+  ports:
+    - name: otlp-grpc
+      port: {{ .Values.otlp.grpcPort }}
+      targetPort: otlp-grpc
+      appProtocol: grpc
+    - name: otlp-http
+      port: {{ .Values.otlp.httpPort }}
+      targetPort: otlp-http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "agent.name" . }}-pods
+  namespace: {{ .Release.Namespace }}
+  labels: {{- include "agent.labels" . | nindent 4 }}
+spec:
+  clusterIP: None
+  selector: {{- include "agent.selector" . | nindent 4 }}
+  ports:
+    - name: health
+      port: 8080
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ include "agent.name" . }}
+  namespace: {{ .Release.Namespace }}
+  labels: {{- include "agent.labels" . | nindent 4 }}
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels: {{- include "agent.selector" . | nindent 6 }}

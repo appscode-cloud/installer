@@ -143,6 +143,29 @@ platform-api:
       runAsNonRoot: true
       runAsUser: 999
 
+# OpenFGA keeps its tuples in the database openfga, made by akp-prereqs. datastoreURI: ace-values.sh.
+openfga:
+  enabled: true
+  datastore:
+    engine: postgres
+    uriSecret: ace-openfga-config
+  migrate:
+    hook:
+      enable: true
+
+# OpenFGA decides every check (b3's docs/authz-openfga.md): pgoutbox publishes the changes of the tables outbox-syncer
+# syncs in global.akp.mode, and outbox-syncer writes OpenFGA's tuples from them; it reads [iam] MODE from the platform
+# config, as b3 does. This chart writes pgoutbox's config (templates/outbox/pgoutbox-config.yaml): b3's database, this
+# chart's NATS, the tables of the mode.
+pgoutbox:
+  enabled: true
+  app:
+    configSecretName: ace-pgoutbox-config
+    natsSecretName: ace-nats-cred
+    natsMountPath: /nats/creds
+outbox-syncer:
+  enabled: true
+
 # NATS in operator mode with JetStream (the operator, the system account and its JWTs are ace-values.sh's).
 nats:
   enabled: true
@@ -171,6 +194,8 @@ settings:
     databaseName: akp
     auth:
       username: akp
+  openfga:
+    apiURL: http://ace-openfga.akp.svc:8080
   iam:
     publicPath: /iam
     casdoor:

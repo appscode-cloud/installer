@@ -13,6 +13,10 @@ spec:
       from: All
   default: true
   deletionPolicy: Delete
+  {{- with .Values.kubestash.runtimeSettings }}
+  runtimeSettings:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
   storage:
     provider: {{ .Values.kubestash.backend.provider }}
   {{- if eq .Values.kubestash.backend.provider "s3" }}

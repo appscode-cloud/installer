@@ -522,6 +522,7 @@ properties:
         - ip
         type: string
     required:
+    - consoleHost
     - deploymentType
     - host
     - hostType

@@ -1,0 +1,323 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "trust-console.fullname" . }}-hub
+  labels:
+    {{- include "trust-console.labels" . | nindent 4 }}
+    app.kubernetes.io/component: hub
+spec:
+  replicas: {{ .Values.hub.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "trust-console.selectorLabels" (dict "component" "hub" "Release" .Release "Chart" .Chart) | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "trust-console.selectorLabels" (dict "component" "hub" "Release" .Release "Chart" .Chart) | nindent 8 }}
+    spec:
+      serviceAccountName: {{ include "trust-console.fullname" . }}-hub
+      {{- if .Values.geoip.enabled }}
+      # Delivers GeoLite2-City.mmdb onto the geoip-db emptyDir before the
+      # hub starts: the database's own monthly cadence decoupled from the
+      # hub image's release cadence (see values.yaml's geoip section).
+      initContainers:
+        - name: geoip-db
+          image: "{{ .Values.geoip.image.repository }}:{{ .Values.geoip.image.tag }}"
+          command: ["sh", "-c", "cp /GeoLite2-City.mmdb /geoip/GeoLite2-City.mmdb"]
+          volumeMounts:
+            - name: geoip-db
+              mountPath: /geoip
+      {{- end }}
+      containers:
+        - name: hub
+          image: {{ include "trust-console.image" (dict "root" . "image" .Values.image.trustConsole) }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["/usr/local/bin/trust-console"]
+          args: ["hub"]
+          ports:
+            - name: http
+              containerPort: 8080
+            {{- if .Values.telemetry.metricsPort }}
+            - name: metrics
+              containerPort: {{ .Values.telemetry.metricsPort }}
+            {{- end }}
+          env:
+            - name: HTTP_ADDR
+              value: {{ .Values.hub.httpAddr | quote }}
+            - name: ORG
+              value: {{ .Values.org | quote }}
+            # The cloud-account sweep (internal/cloudaccount) reads a
+            # real credential Secret in this hub's own namespace; the
+            # downward API is the real source of truth for that
+            # namespace, not a values.yaml field that could drift from
+            # wherever this release actually lands.
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: CLUSTER
+              value: {{ .Values.cluster | quote }}
+            {{- with .Values.evidence.signingKey.vault }}
+            {{- if .appBinding }}
+            - name: EVIDENCE_SIGNING_KEY_VAULT_APPBINDING
+              value: {{ .appBinding | quote }}
+            - name: EVIDENCE_SIGNING_KEY_VAULT_ROLE
+              value: {{ required "evidence.signingKey.vault.role is required with appBinding" .role | quote }}
+            - name: EVIDENCE_SIGNING_KEY_VAULT_PATH
+              value: {{ required "evidence.signingKey.vault.path is required with appBinding" .path | quote }}
+            {{- with .namespace }}
+            - name: EVIDENCE_SIGNING_KEY_VAULT_NAMESPACE
+              value: {{ . | quote }}
+            {{- end }}
+            {{- end }}
+            {{- end }}
+            - name: TARGET_NAMESPACE
+              value: {{ .Values.hub.target.namespace | quote }}
+            - name: TARGET_STATEFULSET
+              value: {{ .Values.hub.target.statefulSet | quote }}
+            - name: TARGET_CONTAINER
+              value: {{ .Values.hub.target.container | quote }}
+            {{- if .Values.hub.target.runbookVerificationWindow }}
+            - name: TRUST_CONSOLE_RUNBOOK_VERIFICATION_WINDOW
+              value: {{ .Values.hub.target.runbookVerificationWindow | quote }}
+            {{- end }}
+            {{- include "trust-console.authEnv" . | nindent 12 }}
+            {{- include "trust-console.restEnv" . | nindent 12 }}
+            - name: DAM_AUDIT_GAP_GRACE
+              value: {{ .Values.damAudit.gapGrace | quote }}
+            - name: DAM_AUDIT_STREAM_MAX_BYTES
+              value: {{ .Values.damAudit.streamMaxBytes | int64 | quote }}
+            {{- if .Values.geoip.enabled }}
+            - name: GEOIP_DB_PATH
+              value: /var/lib/trust-console/geoip/GeoLite2-City.mmdb
+            {{- end }}
+            - name: DISCOVERY_ENABLED
+              value: {{ .Values.discovery.enabled | quote }}
+            - name: DISCOVERY_SWEEP_INTERVAL
+              value: {{ .Values.discovery.sweepInterval | quote }}
+            {{- if .Values.gitops.repo }}
+            # The GitOps actuator (internal/gitops, internal/intent
+            # .GitOpsActuator): opens a real pull request against this
+            # repo when a gitops-actuated intent is approved. Unset by
+            # default -- see gitops.repo's own comment in values.yaml
+            # -- so this hub still runs with the direct actuator only,
+            # the same degrade-gracefully policy every other optional
+            # dependency in this chart already gets.
+            - name: TRUST_CONSOLE_GITOPS_REPO
+              value: {{ .Values.gitops.repo | quote }}
+            - name: TRUST_CONSOLE_GITOPS_BASE_BRANCH
+              value: {{ .Values.gitops.baseBranch | quote }}
+            {{- if .Values.gitops.verificationWindow }}
+            - name: TRUST_CONSOLE_GITOPS_VERIFICATION_WINDOW
+              value: {{ .Values.gitops.verificationWindow | quote }}
+            {{- end }}
+            - name: TRUST_CONSOLE_GITOPS_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.gitops.existingSecret }}
+                  key: {{ .Values.gitops.existingSecretTokenKey }}
+            {{- end }}
+            {{- if .Values.gitops.kubedbTLSIssuer }}
+            - name: TRUST_CONSOLE_GITOPS_KUBEDB_TLS_ISSUER
+              value: {{ .Values.gitops.kubedbTLSIssuer | quote }}
+            {{- end }}
+            {{- if .Values.ticket.repo }}
+            # The Ticket actuator (internal/ticket, internal/intent
+            # .TicketActuator): raises a real GitHub issue against this
+            # repo when a ticket-actuated intent is approved. Unset by
+            # default, the same degrade-gracefully policy gitops above
+            # already has. Deliberately its own repo/token, independent
+            # of gitops.repo -- see ticket's own comment in values.yaml.
+            - name: TRUST_CONSOLE_TICKET_REPO
+              value: {{ .Values.ticket.repo | quote }}
+            {{- if .Values.ticket.verificationWindow }}
+            - name: TRUST_CONSOLE_TICKET_VERIFICATION_WINDOW
+              value: {{ .Values.ticket.verificationWindow | quote }}
+            {{- end }}
+            - name: TRUST_CONSOLE_TICKET_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.ticket.existingSecret }}
+                  key: {{ .Values.ticket.existingSecretTokenKey }}
+            {{- end }}
+            {{- if .Values.objectStorage.existingSecret }}
+            # The standard AWS SDK credential env vars, which
+            # gocloud.dev/blob/s3blob picks up with no code of its own,
+            # sourced from a Secret an institution provides rather than
+            # a plain value in this chart's own values.
+            - name: AWS_ACCESS_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.objectStorage.existingSecret }}
+                  key: {{ .Values.objectStorage.existingSecretAccessKeyIdKey }}
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.objectStorage.existingSecret }}
+                  key: {{ .Values.objectStorage.existingSecretSecretAccessKeyKey }}
+            {{- else if .Values.objectStorage.accessKeyId }}
+            # Plain-value fallback: set only for local development,
+            # where there is no IMDS or workload identity to be the
+            # ambient credential source instead (see the comment on
+            # objectStorage in values.yaml). values.schema.json refuses
+            # this path when production is true.
+            - name: AWS_ACCESS_KEY_ID
+              value: {{ .Values.objectStorage.accessKeyId | quote }}
+            - name: AWS_SECRET_ACCESS_KEY
+              value: {{ .Values.objectStorage.secretAccessKey | quote }}
+            {{- end }}
+            {{- if .Values.nats.credentials.existingSecret }}
+            - name: NATS_CREDS_FILE
+              value: /var/run/secrets/trust-console/nats-creds/{{ .Values.nats.credentials.key }}
+            {{- end }}
+            {{- if .Values.nats.ca.existingSecret }}
+            - name: NATS_CA_FILE
+              value: /var/run/secrets/trust-console/nats-ca/{{ .Values.nats.ca.key }}
+            {{- end }}
+            # The enroll answer's install command runs the agents on the console's own image: one binary is both.
+            - name: AGENT_IMAGE
+              value: {{ include "trust-console.image" (dict "root" . "image" .Values.image.trustConsole) | quote }}
+            {{- with .Values.agents }}
+            {{- if .natsURLs }}
+            - name: AGENT_NATS_URLS
+              value: {{ join "," .natsURLs | quote }}
+            {{- end }}
+            {{- if .namespace }}
+            - name: AGENT_NAMESPACE
+              value: {{ .namespace | quote }}
+            {{- end }}
+            {{- if .chart }}
+            - name: AGENT_CHART
+              value: {{ .chart | quote }}
+            {{- end }}
+            {{- if .homeCluster }}
+            - name: AGENTS_HOME_CLUSTER
+              value: {{ .homeCluster | quote }}
+            {{- end }}
+            {{- if .signingKey.existingSecret }}
+            - name: NATS_ACCOUNT
+              value: {{ required "agents.account is required with agents.signingKey" .account | quote }}
+            - name: NATS_ACCOUNT_SIGNING_KEY_FILE
+              value: /var/run/secrets/trust-console/nats-account-signing/{{ .signingKey.key }}
+            {{- end }}
+            {{- end }}
+            {{- if .Values.objectStorage.caSecret.name }}
+            - name: EVIDENCE_BUCKET_CA_FILE
+              value: /var/run/secrets/trust-console/evidence-bucket-ca/{{ .Values.objectStorage.caSecret.key }}
+            {{- end }}
+            {{- include "trust-console.sharedEnv" . | nindent 12 }}
+          {{- if or .Values.geoip.enabled .Values.nats.credentials.existingSecret .Values.nats.ca.existingSecret .Values.objectStorage.caSecret.name .Values.agents.signingKey.existingSecret }}
+          volumeMounts:
+            {{- if .Values.nats.credentials.existingSecret }}
+            - name: nats-creds
+              mountPath: /var/run/secrets/trust-console/nats-creds
+              readOnly: true
+            {{- end }}
+            {{- if .Values.nats.ca.existingSecret }}
+            - name: nats-ca
+              mountPath: /var/run/secrets/trust-console/nats-ca
+              readOnly: true
+            {{- end }}
+            {{- if .Values.agents.signingKey.existingSecret }}
+            - name: nats-account-signing
+              mountPath: /var/run/secrets/trust-console/nats-account-signing
+              readOnly: true
+            {{- end }}
+            {{- if .Values.objectStorage.caSecret.name }}
+            - name: evidence-bucket-ca
+              mountPath: /var/run/secrets/trust-console/evidence-bucket-ca
+              readOnly: true
+            {{- end }}
+            {{- if .Values.geoip.enabled }}
+            - name: geoip-db
+              mountPath: /var/lib/trust-console/geoip
+              readOnly: true
+            {{- end }}
+          {{- end }}
+          livenessProbe:
+            httpGet:
+              path: /healthz/live
+              port: http
+          readinessProbe:
+            httpGet:
+              path: /healthz/ready
+              port: http
+          resources:
+            {{- toYaml .Values.hub.resources | nindent 12 }}
+      {{- if or .Values.geoip.enabled .Values.nats.credentials.existingSecret .Values.nats.ca.existingSecret .Values.objectStorage.caSecret.name .Values.agents.signingKey.existingSecret }}
+      volumes:
+        {{- with .Values.nats.credentials }}
+        {{- if .existingSecret }}
+        - name: nats-creds
+          secret:
+            secretName: {{ .existingSecret }}
+            items:
+              - key: {{ .key }}
+                path: {{ .key }}
+        {{- end }}
+        {{- end }}
+        {{- with .Values.nats.ca }}
+        {{- if .existingSecret }}
+        - name: nats-ca
+          secret:
+            secretName: {{ .existingSecret }}
+            items:
+              - key: {{ .key }}
+                path: {{ .key }}
+        {{- end }}
+        {{- end }}
+        {{- with .Values.agents.signingKey }}
+        {{- if .existingSecret }}
+        - name: nats-account-signing
+          secret:
+            secretName: {{ .existingSecret }}
+            items:
+              - key: {{ .key }}
+                path: {{ .key }}
+        {{- end }}
+        {{- end }}
+        {{- with .Values.objectStorage.caSecret }}
+        {{- if .name }}
+        - name: evidence-bucket-ca
+          secret:
+            secretName: {{ .name }}
+            items:
+              - key: {{ .key }}
+                path: {{ .key }}
+        {{- end }}
+        {{- end }}
+        {{- if .Values.geoip.enabled }}
+        - name: geoip-db
+          emptyDir: {}
+        {{- end }}
+      {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "trust-console.fullname" . }}-hub
+  labels:
+    {{- include "trust-console.labels" . | nindent 4 }}
+    app.kubernetes.io/component: hub
+spec:
+  type: {{ .Values.hub.service.type }}
+  ports:
+    - port: {{ .Values.hub.service.port }}
+      targetPort: http
+      name: http
+      # Tells Envoy Gateway (and any other Gateway API implementation
+      # reading this standard Kubernetes field) to speak real HTTP/2
+      # cleartext to this backend rather than HTTP/1.1: required for
+      # Connect streaming to behave as a stream through the gateway.
+      # The hub's own Go server accepts h2c to match (internal/hub/run.go).
+      appProtocol: kubernetes.io/h2c
+      {{- if and (eq .Values.hub.service.type "NodePort") .Values.hub.service.nodePort }}
+      nodePort: {{ .Values.hub.service.nodePort }}
+      {{- end }}
+    {{- if .Values.telemetry.metricsPort }}
+    - port: {{ .Values.telemetry.metricsPort }}
+      targetPort: metrics
+      name: metrics
+    {{- end }}
+  selector:
+    {{- include "trust-console.selectorLabels" (dict "component" "hub" "Release" .Release "Chart" .Chart) | nindent 4 }}

@@ -1,0 +1,46 @@
+# Values for `helm upgrade --install patch-console ./charts/patch-console`
+# against the local KIND cluster, pointing every dependency at the
+# patch-console-devdeps release in namespace patch-console-deps. Every
+# credential here is a throwaway dev value matching that chart's seed data.
+
+image:
+  pullPolicy: IfNotPresent
+
+# Plain HTTP on localhost: allow http URLs and non-Secure cookies.
+insecureHttp: true
+publicUrl: http://localhost:8080
+
+hub:
+  service:
+    port: 8080
+
+ui:
+  service:
+    type: NodePort
+    port: 80
+    targetPort: 8080
+    nodePort: 30080
+
+postgres:
+  host: postgresql.patch-console-deps.svc.cluster.local
+  port: 5432
+  database: patchconsole
+  username: postgres
+  sslmode: disable
+  # The devdeps Secret lives in another namespace and cannot be referenced.
+  password: patch-console-dev-only-pw
+
+# iam.rootKey is generated into a Secret by the chart (iam.generateRootKey).
+
+casdoor:
+  endpoint: http://casdoor.patch-console-deps.svc.cluster.local:8000
+  # Where the browser reaches Casdoor: the host port deploy/kind/cluster.yaml
+  # maps onto the devdeps NodePort.
+  publicUrl: http://localhost:8000
+  organization: patch-console
+  application: patch-console-app
+  clientId: patch-console-dev-client
+  clientSecret: patch-console-dev-only-secret
+
+nats:
+  url: nats://nats.patch-console-deps.svc.cluster.local:4222

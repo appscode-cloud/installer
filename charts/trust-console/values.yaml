@@ -1,0 +1,538 @@
+# Values for the trust-console product chart.
+#
+# This chart never depends on charts/trust-console-devdeps. A customer
+# brings their own Postgres, NATS, Cadence, OpenFGA and object storage
+# bucket; deploy/kind/values.yaml points these settings at the
+# trust-console-devdeps release for local development only.
+
+image:
+  registry: ""
+  pullPolicy: IfNotPresent
+  # One image for hub, migrate and every other Go role this
+  # chart deploys: the same binary, role selected by the container's
+  # own command/args, never by which image it runs.
+  trustConsole:
+    repository: trust-console
+    tag: v2026.11.15
+  ui:
+    repository: trust-console-ui
+    tag: v2026.11.15
+
+hub:
+  replicaCount: 1
+  httpAddr: ":8080"
+  service:
+    type: ClusterIP
+    port: 8080
+    nodePort: "" # only used when service.type is NodePort, for local KIND access
+  resources: {}
+  # Placeholder single-target configuration for the Direct actuator,
+  # until universal discovery (Volume III) exists to resolve a subject
+  # to a concrete workload on its own. If namespace or statefulSet is
+  # unset, the RBAC granting write access is not created and the Direct
+  # actuator does not start: intents can still be proposed and
+  # approved, they just never execute.
+  target:
+    namespace: ""
+    statefulSet: ""
+    container: postgres
+    # The Runbook actuator (internal/runbook, internal/intent
+    # .RunbookActuator) renders instructions for this identical target
+    # rather than needing a second one: a Go duration string (for
+    # example "4h") overriding its own default review-and-run window;
+    # empty uses that default.
+    runbookVerificationWindow: ""
+
+# The GitOps actuator (internal/gitops, internal/intent.GitOpsActuator):
+# clones repo, searches it for files relevant to an approved intent's
+# subject or control, and opens a real pull request tracking the
+# remediation -- GitHub only today (see internal/gitops's own package
+# doc). Unset by default: repo empty means the actuator never starts,
+# the same degrade-gracefully policy hub.target's own Direct actuator
+# already has. existingSecret/existingSecretTokenKey name a Secret this
+# chart does not create (a GitHub PAT is an institution's own credential,
+# never a plain values.yaml field, the same objectStorage.existingSecret
+# pattern above already establishes).
+gitops:
+  repo: ""
+  baseBranch: main
+  # A Go duration string (for example "48h") overriding the actuator's
+  # own default review/rollout verification window; empty uses that
+  # default.
+  verificationWindow: ""
+  existingSecret: ""
+  existingSecretTokenKey: token
+  # Name of the real cert-manager Issuer this environment's operator
+  # provisions, used only when the GitOps actuator's real
+  # gitops.kubedb.com mechanism (internal/kubedbgitops) enables TLS for
+  # a real KubeDB-managed Postgres. kmapi.TLSConfig has no default
+  # issuer, so this stays empty (the KubeDB gitops mechanism refuses
+  # rather than writing an object that could never actually issue a
+  # certificate) until an operator names a real one.
+  kubedbTLSIssuer: ""
+
+# The Ticket actuator (internal/ticket, internal/intent.TicketActuator):
+# raises a real GitHub issue tracking an approved intent's own change,
+# for the institution's own service management process to work.
+# Deliberately configured independently of gitops above: a real
+# institution's ticketing target is very likely a different repository
+# (or a wholly different tool) from its infrastructure-as-code repo.
+# Unset by default, the same degrade-gracefully policy every other
+# actuator here already has.
+ticket:
+  repo: ""
+  verificationWindow: ""
+  existingSecret: ""
+  existingSecretTokenKey: token
+
+# UniversalDiscovery section 4.1's Services-and-endpoints source: a
+# periodic, cluster-wide, read-only scan for Services exposing a
+# well-known database port. Every subject it finds lands at the
+# Detected rung; it never lowers a subject already known at a higher
+# rung through a richer source. The scan reads each cluster's agent's
+# inventory; the hub itself holds no cluster-wide read.
+discovery:
+  enabled: true
+  sweepInterval: 5m
+
+# The organization and cluster this installation belongs to, read by the
+# hub to scope its signal consumers. No producer connects to a database
+# directly: the hub judges an instance from the gateway path and the
+# cluster, and reads the server's settings through the gateway. The cluster
+# is read from its agent's inventory (trust-console-agent chart); the README
+# lists what for.
+org: default
+# The name of the cluster the databases are in. A database is registered
+# under it when the discovery sweep finds it, when Fleet provisions it, and
+# when an administrator chooses one on the Managed Databases page that is not
+# registered yet (README, "Managed databases"). Set it to the cluster's real
+# name: a database registered under another name sits in the wrong place of
+# the estate, and every scope that selects the right cluster misses it. kind is
+# the name of the local development cluster and is right only there. This chart
+# always sets it. A hub started without it registers what it discovers or
+# provisions under kind; the Managed Databases page never does that: it uses
+# the one cluster the databases it manages are already in, and when there is
+# none or more than one it refuses to register a new database and tells an
+# administrator to set the name (a database that is registered already keeps
+# its own cluster and is chosen all the same).
+cluster: kind
+
+
+ui:
+  replicaCount: 1
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 8080
+    nodePort: "" # only used when service.type is NodePort, for local KIND access
+  resources: {}
+
+# The migration Job runs as a Helm pre-install/pre-upgrade hook, so the
+# record schema is always current before the hub starts.
+migrate:
+  backoffLimit: 3
+
+# The catalog seed Job runs as a Helm pre-install/pre-upgrade hook,
+# after migrate: it loads internal/catalog's own embedded reference
+# data (the six-framework crosswalk) into the schema migrate just
+# applied. Real product content, not a development fixture, so it runs
+# on every install and upgrade the same way migrate does.
+catalogSeed:
+  backoffLimit: 3
+
+# The record store. The hub connects here; charts/trust-console-devdeps
+# is one way to get a Postgres instance for local development, but this
+# chart itself never bundles one.
+postgres:
+  host: ""
+  port: 5432
+  database: trustconsole
+  username: trustconsole
+  # existingSecret must live in the same namespace as this release: a
+  # Secret cannot be referenced across namespaces. Set it to a Secret the
+  # institution (or, for local KIND development, deploy/kind/values.yaml)
+  # creates in this namespace. If unset, "password" is used as a plain
+  # value instead, which local development relies on since
+  # charts/trust-console-devdeps creates its Secret in a different
+  # namespace (trust-console-deps).
+  existingSecret: ""
+  existingSecretPasswordKey: "password"
+  password: ""
+
+# The spoke transport. Pub/sub for signals, request/reply for commands,
+# JetStream for store and forward.
+# agents are the trust-console agents of the clusters the console enrolls (design note 42). They need NATS in
+# operator mode (hack/nats-operator makes one for development): the console signs each agent's credential with a
+# signing key of its NATS account.
+agents:
+  # natsURLs are the console's NATS addresses as the enrolled clusters reach them. Empty: no cluster can be enrolled.
+  natsURLs: []
+  # namespace the agent chart is installed in, for the bootstrap Secret; "trust-console-agent" when empty.
+  namespace: ""
+  # chart is the agent chart's reference the enroll answer's helm command installs (for example an oci:// address).
+  # Empty: the command names charts/trust-console-agent, the chart's path in a trust-console checkout.
+  chart: ""
+  # homeCluster is the name the cluster the hub runs in was enrolled under; `cluster` when empty. The hub reads that
+  # cluster from its agent's inventory and changes it through its agent (trust-console-agent chart, writes.enabled),
+  # and holds no RBAC beyond its own namespace and the signing key's AppBinding.
+  homeCluster: ""
+  # account is the public key ("A...") of the NATS account the hub's credential (nats.credentials) is a user of.
+  account: ""
+  # signingKey is a Secret holding a signing key seed ("SA...") of that account.
+  signingKey:
+    existingSecret: ""
+    key: "signing.nk"
+
+nats:
+  url: ""
+  # User credentials for a NATS in operator/JWT mode (ACE's own NATS is one):
+  # a Secret holding the user's .creds file (the user JWT and its nkey
+  # seed), mounted into the hub and named by NATS_CREDS_FILE. Empty: the
+  # hub connects without credentials. A named file the hub cannot use stops
+  # it at startup; it never falls back to connecting anonymously.
+  credentials:
+    existingSecret: ""
+    key: "user.creds"
+  # CA for a NATS that serves TLS with a private CA's certificate (ACE's
+  # install CA): a Secret holding the PEM, mounted into the hub and named by
+  # NATS_CA_FILE. Setting it makes the hub require TLS. Empty: the system
+  # roots, and TLS only when the URL or the server asks for it.
+  ca:
+    existingSecret: ""
+    key: "ca.crt"
+  # Structured Service reference for the NATS WebSocket HTTPRoute
+  # (httproute-nats-ws.yaml), since a Gateway API backendRef targets a
+  # Kubernetes Service object, never a plain host:port string. namespace
+  # is only needed when NATS runs outside
+  # this release's own namespace, as it does for local KIND development
+  # (charts/trust-console-devdeps' own ReferenceGrant permits exactly
+  # this one cross-namespace reference); a production install pointing
+  # at its own namespace's NATS can leave it empty.
+  wsService:
+    name: ""
+    namespace: ""
+    port: 8080
+
+# Durable workflow execution.
+cadence:
+  hostPort: ""
+  domain: trustconsole
+
+# Console authorization. Wire-level policy (OPA) is configured
+# separately; this is the relationship-based permission service only.
+# Every RPC declares the permission it needs; the hub resolves each
+# caller's live permission set from this store on every request, and
+# holds the objects the console's own records are about (estates, scopes,
+# evidence packs, exceptions, intents). Who a person is, and what roles
+# and teams they hold, is iam's (auth.iam below), in the hub's own Postgres.
+openfga:
+  apiUrl: ""
+  storeId: ""
+
+# Authentication and sessions (design/authn-authz-design.md). Casdoor is
+# the sole authentication mechanism: the hub is an OIDC relying party
+# against one Casdoor Organization and Application, exchanges the code
+# itself, validates the id_token itself, and hands the person to iam, which
+# keeps accounts, sessions, tokens, roles and grants in the hub's own
+# Postgres and issues the session in an HttpOnly cookie. Valkey holds the
+# login rate limiter only. A customer brings their own hardened Casdoor and
+# Valkey the same way they bring Postgres and NATS;
+# charts/trust-console-devdeps bundles throwaway instances for KIND.
+auth:
+  # This console's own externally reachable address, which Casdoor
+  # redirects back to (<consoleBaseUrl>/api/auth/casdoor/callback) and
+  # the sign-in flow returns the browser to. Cannot be derived from a
+  # request: the hub sits behind the gateway and sees an internal host.
+  consoleBaseUrl: ""
+  casdoor:
+    # Server-to-server URL (token exchange, admin API).
+    endpoint: ""
+    # Browser-facing URL for the hosted sign-in page; empty means the
+    # endpoint serves both roles.
+    publicUrl: ""
+    # Extra accepted issuer values for the id_token's iss claim, space
+    # separated; the endpoint and public URL are always accepted.
+    issuers: ""
+    organization: ""
+    application: ""
+    clientId: ""
+    # The Application's client secret: from a Secret in production
+    # (existingSecret below), plain value for local development only.
+    clientSecret: ""
+    existingSecret: ""
+    existingSecretClientSecretKey: "clientSecret"
+    # The Application's PEM signing certificate. Empty means the hub
+    # fetches it from Casdoor at startup through its own credentials.
+    certificate: ""
+  # The keys iam needs; the hub does not start without the CSRF key. From a
+  # Secret in production (existingSecret), plain values for local development.
+  # csrfKey must be at least 32 bytes and must not change while sessions are
+  # live. iam keeps no second-factor secret: Casdoor holds them.
+  iam:
+    csrfKey: ""
+    existingSecret: ""
+    existingSecretCsrfKeyKey: "csrfKey"
+    # Optional, 32+ bytes. Per-organization identity providers' client secrets and
+    # SAML keys are sealed under a key derived from csrfKey when this is empty, so
+    # the install holds no new secret; rotating csrfKey then makes them unreadable
+    # (the administrator enters them again). Set this to rotate them apart.
+    federationKey: ""
+    existingSecretFederationKeyKey: "federationKey"
+    # How many proxies in front of the hub each append the address they saw to
+    # X-Forwarded-For (the gateway or ingress is one). Failed-bearer and sign-in
+    # rate limits count per the address that many entries from the right, which a
+    # client cannot write. 0 trusts only the connection's peer.
+    trustedProxyHops: 1
+    # Sign in through a tenant's own identity provider (OIDC or SAML), and
+    # optionally require it. Off until asked for; the administrator then
+    # registers providers through iam's API (docs/sso-and-scim.md). Needs an
+    # https auth.consoleBaseUrl. The addresses given to the provider are
+    # <consoleBaseUrl>/api/iam/federation/<org>/<idp>/{callback,acs,metadata}.
+    federation:
+      enabled: false
+      # Hosts, besides the console's own paths, a sign-in may send the browser on to.
+      returnToHosts: []
+      # Issuers no tenant may register (Casdoor's own are added by the hub).
+      reservedIssuers: []
+      # Development only: lets iam reach loopback and private addresses and plain
+      # http. There is no per-host allow-list; this is all or nothing, and off.
+      allowPrivateNetworks: false
+      # Requests per minute on the sign-in routes, per client address and per
+      # provider; empty keeps iam's 60 and 600, -1 turns a limit off.
+      ratePerAddress: ""
+      ratePerIdp: ""
+      rateWindow: ""
+    # SCIM 2.0 provisioning at <consoleBaseUrl>/api/iam/scim/v2 with per-organization
+    # bearer tokens the administrator mints.
+    scim:
+      enabled: false
+      # Largest request body, in bytes; empty keeps 1 MiB.
+      maxBodyBytes: ""
+      # Failed bearer attempts allowed per window, per client address (default 30)
+      # and per token prefix (default 100); -1 turns a count off.
+      maxFailuresPerAddress: ""
+      maxFailuresPerToken: ""
+      rateWindow: ""
+  valkey:
+    addr: ""
+    password: ""
+    existingSecret: ""
+    existingSecretPasswordKey: "valkey-password"
+  session:
+    # Absolute session lifetime, a Go duration.
+    ttl: 12h
+    # Both cookie flags are a deployment topology decision: Secure must
+    # be true anywhere real; SameSite lax is right while the SPA and the
+    # API share one origin through the gateway, none only if they ever
+    # do not (and then Secure is mandatory).
+    cookieSecure: true
+    cookieSameSite: lax
+  loginRateLimit:
+    maxAttempts: 10
+    window: 1m
+  # Casdoor usernames, emails or subjects that receive the tenant admin
+  # bypass on sign-in: how the first administrator comes to exist. Every
+  # later admin is promoted through the console's own Identity settings.
+  # A machine caller is named by its subject, "service/<application>";
+  # machines are otherwise granted nothing until a role is assigned.
+  bootstrapAdmins: []
+
+# The public REST API: the console's RPCs as a token-only JSON API under /api/v1 (docs/rest-api.md,
+# docs/openapi/trust-console.rest.openapi.json). Off unless asked for: it takes iam personal and robot
+# tokens, never a browser session, and its rate limits are the deployment's to size. The UI keeps
+# speaking Connect, unchanged. The limits are counted in the Valkey of auth.valkey.
+rest:
+  enabled: false
+  rateLimit:
+    # Per token and class: a sustained rate per minute and a burst. Empty keeps the default (read
+    # 600/100, write 120/30, heavy 20/5).
+    read: {perMinute: "", burst: ""}
+    write: {perMinute: "", burst: ""}
+    heavy: {perMinute: "", burst: ""}
+    # All tokens of the organization together, and any one client address before it has signed in.
+    # Empty keeps 3000 and 1200.
+    organizationPerMinute: ""
+    addressPerMinute: ""
+    # Failed bearer attempts per minute, per client address and per token prefix. Empty keeps 30 and 100.
+    maxFailuresPerAddress: ""
+    maxFailuresPerToken: ""
+
+# The offline GeoIP database behind the self-service session list's
+# Location column (design Part D): MaxMind's free GeoLite2-City,
+# republished as an OCI image whose only content is the one .mmdb file,
+# copied onto an emptyDir by an initContainer so bumping this tag rolls
+# out a newer database with no hub image rebuild. Disabled means the
+# column stays blank; a login never fails over it.
+geoip:
+  enabled: true
+  image:
+    repository: ghcr.io/appscode/maxmind-geoip
+    tag: city-mmdb-latest
+
+# Monitoring through a prometheus-operator (kube-prometheus-stack or any
+# other operator that owns the monitoring.coreos.com CRDs): a
+# ServiceMonitor for the hub and a PrometheusRule carrying the
+# alerts in deploy/monitoring/prometheus/alerts.yaml with the thresholds
+# below. Off by default: rendering these CRs into a cluster without the
+# CRDs fails the install. Dashboards live in deploy/monitoring/dashboards
+# (Grafana JSON, and the Perses dashboards compiled from them).
+monitoring:
+  enabled: false
+  serviceMonitor:
+    interval: 30s
+    scrapeTimeout: 10s
+    # Extra labels for the operator's own serviceMonitorSelector /
+    # podMonitorSelector / ruleSelector (kube-prometheus-stack's default
+    # is `release: <its release name>`).
+    labels: {}
+  prometheusRule:
+    labels: {}
+  alerts:
+    rpcErrorRateThreshold: 0.05
+    rpcLatencyP99ThresholdMs: 2000
+    authRejectionRatioThreshold: 0.5
+    # The least a background loop may go without completing a cycle before
+    # TrustConsoleWorkerLoopStalled fires. A loop that runs less often than
+    # every quarter of an hour is allowed twice its own interval instead.
+    workerLoopStalledAfterSeconds: 1800
+    projectionLagP95ThresholdSeconds: 30
+    cadenceActivityFailureRatioThreshold: 0.1
+
+# A gocloud.dev/blob bucket URL. The application never learns which
+# provider is behind it: s3://, gs://, azblob://, file://, or a
+# provider-specific alias like RustFS's S3-compatible endpoint.
+# Credentials come from the ambient environment by default (workload
+# identity in a cloud cluster, the institution's own mechanism on
+# premises), per StorageRetention section 9.1: the console holds no
+# long lived storage keys. Leave both existingSecret and accessKeyId
+# unset to rely on the ambient credential. existingSecret must live in
+# the same namespace as this release, same constraint as
+# postgres.existingSecret above; set it when credentials must be
+# provided explicitly but should not sit in values.yaml as plain text.
+# accessKeyId/secretAccessKey below are the plain-value fallback: a
+# KIND cluster has no IMDS or workload identity to be ambient, so
+# local development sets these directly instead. See "production"
+# below and this chart's README for why that fallback must not be
+# used outside a dev loop.
+# The evidence signing key (ed25519, PEM, field "key" of a KV v2 secret), read by the hub from Vault with its service
+# account (Kubernetes auth). In ACE the Vault is service-vault's: appBinding names the AppBinding KubeVault keeps for
+# that VaultServer, which gives the hub the address, the CA its certificates are signed by and the auth path.
+evidence:
+  signingKey:
+    vault:
+      # <namespace>/<name> of the VaultServer's AppBinding (service-vault: kubevault/vault). Empty: no Vault.
+      appBinding: ""
+      # The Kubernetes auth role the hub signs in as (the one its VaultPolicyBinding makes).
+      role: ""
+      # The KV v2 path of the key: <mount>/data/<name>.
+      path: ""
+      # The OpenBao/Vault namespace of the KV engine; empty is the root namespace.
+      namespace: ""
+
+# evidenceBucketUrl is a gocloud.dev/blob URL. For an S3-compatible store
+# (ACE's s3proxy, MinIO, RustFS) name it with endpoint and path-style
+# addressing, e.g.
+#   s3://backupbucket?endpoint=https://ace-s3proxy.ace.svc:4224&use_path_style=true&region=us-east-1
+# With an endpoint set the hub computes request checksums only when an
+# operation requires one (request_checksum_calculation=when_required) and
+# validates response checksums likewise: s3proxy refuses the SDK's default
+# aws-chunked upload with a trailing CRC32. Add
+# request_checksum_calculation=when_supported to the URL to keep them on a
+# store that takes them. caSecret mounts the CA an HTTPS endpoint's
+# certificate is signed by (ACE: the install's CA) as EVIDENCE_BUCKET_CA_FILE;
+# it is trusted for the evidence bucket only, beside the system roots.
+objectStorage:
+  evidenceBucketUrl: ""
+  caSecret:
+    name: ""
+    key: "ca.crt"
+  existingSecret: ""
+  existingSecretAccessKeyIdKey: "accessKeyId"
+  existingSecretSecretAccessKeyKey: "secretAccessKey"
+  accessKeyId: ""
+  secretAccessKey: ""
+
+# OpenPulse export. internal/platform/telemetry.Setup already
+# degrades gracefully on its own (no provider installed, no dial
+# attempted) whenever OTEL_EXPORTER_OTLP_ENDPOINT is unset, so the
+# default here is disabled rather than pointed at a guessed endpoint:
+# an institution turns this on by naming its own OpenPulse Workload
+# Agent (or any OTLP/HTTP-speaking collector), never one this chart
+# assumes exists. Traces, metrics and logs from the hub and every
+# collector all go to the one endpoint below; there is no per-signal
+# override here since nothing in this codebase needs one yet (see
+# internal/platform/telemetry's own per-signal env var support if a
+# future institution does).
+telemetry:
+  enabled: false
+  otlpEndpoint: ""
+  # Head sampling ratio for traces, 0 to 1 (OTEL_TRACES_SAMPLER_ARG),
+  # parent-based so a sampled caller's trace is never cut short here.
+  # 1 keeps every trace, which is right until volume says otherwise.
+  tracesSamplerArg: "1"
+  # Every hub and DAM collector process serves Prometheus
+  # exposition on its own plain-HTTP metrics port, regardless of
+  # telemetry.enabled: it is the OTel SDK's own Prometheus reader over the
+  # same instruments the OTLP push carries, an unscraped endpoint costs
+  # nothing, and monitoring.* below is what tells a prometheus-operator
+  # to scrape it. Empty disables the listener.
+  metricsPort: 9464
+  # Comma-separated key=value pairs, the standard OTEL_RESOURCE_ATTRIBUTES
+  # format, merged onto every span/metric/log this release emits
+  # (e.g. "deployment.environment=prod,k8s.cluster.name=eu-west-1").
+  # service.name is not set here: internal/platform/telemetry.Setup
+  # already sets it per process (trust-console-hub, trust-console-dam-collector).
+  resourceAttributes: ""
+
+# Set true for any real institution's install, never for local KIND
+# development. Gates values.schema.json's own validation: when true,
+# postgres.password and objectStorage.secretAccessKey (the plain-value
+# credential fallbacks above) must both be empty, forcing
+# existingSecret (or, for object storage, the ambient credential) to
+# be the only path a production install can take. Catches a values
+# file that copied the KIND dev defaults forward at install time
+# rather than at code-review time.
+production: false
+
+# Gateway API. This chart never creates a Gateway itself (see
+# DECISIONS.md and section 5 of the Envoy Gateway migration): name and
+# namespace identify a Gateway some platform team already provisioned,
+# that every HTTPRoute and GRPCRoute in this chart attaches to via
+# parentRefs. For local KIND development, charts/trust-console-devdeps
+# creates that Gateway (name "trust-console", namespace "trust-console")
+# so these defaults work with no override.
+gateway:
+  enabled: true
+  name: trust-console
+  namespace: trust-console
+
+# Fallback for an institution that has not adopted Gateway API yet,
+# used only when gateway.enabled is false. Renders a plain
+# networking.k8s.io/v1 Ingress for the UI and the hub API with no
+# vendor-specific annotation of any kind: className must name an
+# Ingress controller the institution already operates and supports.
+# This chart refuses to default className to ingress-nginx, or to
+# assume any specific controller; see the chart README for what this
+# mode gives up (streaming behavior becomes controller dependent, and
+# there is no NATS WebSocket route in this mode at all, since a plain
+# Ingress has no standard mechanism for WebSocket upgrade or a
+# stream-aware idle timeout the way BackendTrafficPolicy does).
+ingress:
+  # Required when gateway.enabled is false; this chart will not guess
+  # a controller. Never set this to a class backed by ingress-nginx:
+  # that project reached end of life in March 2026 and takes no
+  # further security patches.
+  className: ""
+  host: ""
+
+# The DAM audit trail's completeness checks.
+damAudit:
+  # How long a hole in a proxy's sequence may exist before it is reported as
+  # a loss. Longer than a record normally takes from proxy to row.
+  gapGrace: 10m
+  # The JetStream backlog bound. When full, ingest answers 503 and the
+  # collector keeps records in its own disk queue. JetStream reserves it
+  # against the NATS file store together with the hub's 256 MiB verdict
+  # stream, so that store must be larger than the two (see the README,
+  # "Several tenants on shared infrastructure").
+  streamMaxBytes: 1073741824

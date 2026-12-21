@@ -64,9 +64,7 @@ type AceSpec struct {
 	Perses            AcePerses            `json:"perses"`
 	KubedbUi          AceKubedbUi          `json:"kubedb-ui"`
 	PlatformApi       AcePlatformApi       `json:"platform-api"`
-	PatchConsoleApi   AcePatchConsoleApi   `json:"patch-console-api"`
 	PatchConsoleUi    AcePatchConsoleUi    `json:"patch-console-ui"`
-	TrustConsoleApi   AceTrustConsoleApi   `json:"trust-console-api"`
 	TrustConsoleUi    AceTrustConsoleUi    `json:"trust-console-ui"`
 	Casdoor           AceCasdoor           `json:"casdoor"`
 	IngressNginx      AceIngressNginx      `json:"ingress-nginx"`
@@ -119,29 +117,66 @@ type AceSpec struct {
 	Env []core.EnvVar `json:"env"`
 }
 
-type AcePatchConsoleApi struct {
-	Enabled              bool `json:"enabled"`
-	*PatchConsoleApiSpec `json:",inline,omitempty"`
-}
-
 type AcePatchConsoleUi struct {
-	Enabled             bool `json:"enabled"`
-	*PatchConsoleUiSpec `json:",inline,omitempty"`
-}
-
-type AceTrustConsoleApi struct {
-	Enabled              bool `json:"enabled"`
-	*TrustConsoleApiSpec `json:",inline,omitempty"`
+	Enabled bool `json:"enabled"`
+	// +optional
+	Config PatchConsoleUiConfig `json:"config"`
+	// The keys below are the subchart's own, set by the installer; kept off values.yaml so it round-trips.
+	// +optional
+	RegistryFQDN string `json:"registryFQDN,omitempty"`
+	// +optional
+	Resources core.ResourceRequirements `json:"resources,omitzero"`
+	// +optional
+	NodeSelector map[string]string `json:"nodeSelector,omitempty"`
 }
 
 type AceTrustConsoleUi struct {
-	Enabled             bool `json:"enabled"`
-	*TrustConsoleUiSpec `json:",inline,omitempty"`
+	Enabled bool `json:"enabled"`
+	// +optional
+	Config TrustConsoleUiConfig `json:"config"`
+	// The keys below are the subchart's own, set by the installer; kept off values.yaml so it round-trips.
+	// +optional
+	RegistryFQDN string `json:"registryFQDN,omitempty"`
+	// +optional
+	Resources core.ResourceRequirements `json:"resources,omitzero"`
+	// +optional
+	NodeSelector map[string]string `json:"nodeSelector,omitempty"`
 }
 
 type AceCasdoor struct {
-	Enabled      bool `json:"enabled"`
-	*CasdoorSpec `json:",inline,omitempty"`
+	Enabled  bool               `json:"enabled"`
+	Database AceCasdoorDatabase `json:"database"`
+	// The keys below are the subchart's own, set by the installer; kept off values.yaml so it round-trips.
+	// +optional
+	RegistryFQDN string `json:"registryFQDN,omitempty"`
+	// +optional
+	Resources core.ResourceRequirements `json:"resources,omitzero"`
+	// +optional
+	NodeSelector map[string]string `json:"nodeSelector,omitempty"`
+	// +optional
+	PublicURL string `json:"publicUrl,omitempty"`
+	// +optional
+	AdminPassword string `json:"adminPassword,omitempty"`
+	// +optional
+	Organization CasdoorOrganization `json:"organization,omitzero"`
+	// +optional
+	Applications []CasdoorApplication `json:"applications,omitempty"`
+	// +optional
+	Users []CasdoorUser `json:"users,omitempty"`
+}
+
+type AceCasdoorDatabase struct {
+	Name string `json:"name"`
+	// +optional
+	Host string `json:"host,omitempty"`
+	// +optional
+	Port int `json:"port,omitempty"`
+	// +optional
+	User string `json:"user,omitempty"`
+	// +optional
+	Password string `json:"password,omitempty"`
+	// +optional
+	SSLMode string `json:"sslmode,omitempty"`
 }
 
 type AcePlatformUi struct {
@@ -227,7 +262,13 @@ type AceTrickster struct {
 type AceOpenfga struct {
 	Enabled      bool   `json:"enabled"`
 	DatastoreURI string `json:"datastoreURI"`
+	// +optional
+	DbInit       *AceOpenfgaDbInit `json:"dbInit,omitempty"`
 	*OpenfgaSpec `json:",inline,omitempty"`
+}
+
+type AceOpenfgaDbInit struct {
+	Image ImageReference `json:"image"`
 }
 
 type AceCadence struct {
@@ -294,7 +335,7 @@ type AceGlobalValues struct {
 
 type AcePlatformSettings struct {
 	HostInfo           `json:",inline"`
-	ConsoleHost        string         `json:"consoleHost,omitempty"`
+	ConsoleHost        string         `json:"consoleHost"`
 	DeploymentType     DeploymentType `json:"deploymentType"`
 	ProxyServiceDomain string         `json:"proxyServiceDomain,omitempty"`
 	Token              string         `json:"token,omitempty"`
@@ -664,7 +705,11 @@ type OpenFGASettings struct {
 type TrustConsoleSettings struct {
 	// The organization whose members use the console; its owners administer it. Empty: setupJob.config.admin.orgname.
 	// +optional
-	Org string `json:"org,omitempty"`
+	Org string `json:"org"`
+	// The platform cluster's name in the console, and its agents' home cluster: the name the platform cluster is
+	// enrolled under on the console's Clusters > Enroll. "ace", the name AKP imports it under, when empty.
+	// +optional
+	Cluster string `json:"cluster,omitempty"`
 	// Its own database on settings.db's server.
 	// +optional
 	DatabaseName string `json:"databaseName,omitempty"`
@@ -674,7 +719,7 @@ type TrustConsoleSettings struct {
 type PatchConsoleSettings struct {
 	// The organization whose members use the console; its owners administer it. Empty: setupJob.config.admin.orgname.
 	// +optional
-	Org string `json:"org,omitempty"`
+	Org string `json:"org"`
 	// Its own database on settings.db's server.
 	// +optional
 	DatabaseName string `json:"databaseName,omitempty"`
