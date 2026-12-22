@@ -438,7 +438,7 @@ func reads(rules []rbac.PolicyRule) []string {
 			}
 		}
 	}
-	var out []string
+	out := make([]string, 0, len(verbs))
 	for key, v := range verbs {
 		slices.Sort(v)
 		out = append(out, key+": "+strings.Join(slices.Compact(v), ","))
@@ -449,7 +449,7 @@ func reads(rules []rbac.PolicyRule) []string {
 
 // readAll is reads of rules that let one get, list and watch each of resources.
 func readAll(resources ...string) []string {
-	var out []string
+	out := make([]string, 0, len(resources))
 	for _, r := range resources {
 		out = append(out, r+": get,list,watch")
 	}
