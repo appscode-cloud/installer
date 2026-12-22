@@ -55,8 +55,8 @@ hub:
     type: ClusterIP
     port: 8080
   resources:
-    requests: { cpu: 250m, memory: 256Mi }
-    limits: { memory: 1Gi }
+    requests: {cpu: 250m, memory: 256Mi}
+    limits: {memory: 1Gi}
   # TLS on the hub's own listener (TLS 1.2 or higher). Name a kubernetes.io/tls Secret and the hub serves HTTPS itself;
   # leave it empty when a gateway or service mesh terminates TLS in front. clientCASecret (key ca.crt) additionally
   # requires client certificates. The certificate is re-read when the Secret changes, so cert-manager renewals need no restart.
@@ -102,14 +102,14 @@ ui:
     targetPort: 8080
     nodePort: "" # only used when service.type is NodePort, for local KIND access
   resources:
-    requests: { cpu: 50m, memory: 64Mi }
-    limits: { memory: 256Mi }
+    requests: {cpu: 50m, memory: 64Mi}
+    limits: {memory: 256Mi}
 
 migrate:
   backoffLimit: 3
   resources:
-    requests: { cpu: 100m, memory: 128Mi }
-    limits: { memory: 512Mi }
+    requests: {cpu: 100m, memory: 128Mi}
+    limits: {memory: 512Mi}
 
 # Postgres 18 or newer is required. The chart bundles no datastore.
 postgres:
@@ -285,17 +285,17 @@ networkPolicy:
   # Peers allowed to scrape the hub's /metrics.
   metricsFrom: []
   egress:
-    postgres: { to: [], port: 5432 }
-    casdoor: { to: [], port: 443 }
-    nats: { to: [], port: 4222 }
-    otlp: { to: [], port: 4318 }
+    postgres: {to: [], port: 5432}
+    casdoor: {to: [], port: 443}
+    nats: {to: [], port: 4222}
+    otlp: {to: [], port: 4318}
     # The registry the hub asks for the Trivy DB, Java DB and checks manifests (mirror.trivyDb and friends).
-    registry: { to: [], port: 443 }
+    registry: {to: [], port: 443}
     # The analytics store when it is not the console's own database (analytics.dsnSecret): ClickHouse's native port.
-    analytics: { to: [], port: 9000 }
+    analytics: {to: [], port: 9000}
     # The infrastructure the discovery sources name: vCenter (443), Prism Central (9440), Keystone and Nova (5000 and the
     # compute endpoint's port). Peers are the platforms' addresses; list every port a source needs.
-    discovery: { to: [], ports: [443, 9440, 5000] }
+    discovery: {to: [], ports: [443, 9440, 5000]}
     # The endpoints of the cloud sources (AWS, Azure, Google Cloud, Oracle Cloud, DigitalOcean). A NetworkPolicy has no host names, so
     # list the address ranges of the APIs the sources use, one entry per provider: {name: aws, to: [{ipBlock: {cidr: ...}}], ports: [443]}.
     # Empty means no cloud source can reach its API from the hub.
@@ -311,8 +311,8 @@ scannerEgress:
   dnsNamespaceLabels:
     kubernetes.io/metadata.name: kube-system
   allow:
-    mirror: { to: [], port: 443 }
-    registry: { to: [], port: 443 }
+    mirror: {to: [], port: 443}
+    registry: {to: [], port: 443}
 
 # Routing is optional, and both are off by default: an umbrella chart (kubepatch) that owns the host's Gateway
 # and its routes sets neither and routes basePath to the <fullname>-ui Service itself. Either object routes one

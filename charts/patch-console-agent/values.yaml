@@ -34,7 +34,7 @@ externalClusterId: ""
 nats:
   url: ""
   # Secret holding a NATS credentials file (key `creds` by default). Optional.
-  credsSecret: { name: "", key: creds }
+  credsSecret: {name: "", key: creds}
 
 # Self-enrollment: instead of a token the installer holds, give the agent a
 # one-time enrollment token (AgentAdminService.CreateEnrollmentToken). The agent
@@ -60,7 +60,7 @@ token:
 
 tls:
   # Secret holding the PEM CA that signed the hub's certificate (key `ca.crt`).
-  caSecret: { name: "", key: ca.crt }
+  caSecret: {name: "", key: ca.crt}
   # Development clusters only; refused when production is true.
   insecureSkipVerify: false
 
@@ -106,8 +106,8 @@ agent:
       ttlSecondsAfterFinished: 172800
       activeDeadlineSeconds: 900
       resources:
-        requests: { cpu: 50m, memory: 64Mi }
-        limits: { memory: 256Mi }
+        requests: {cpu: 50m, memory: 64Mi}
+        limits: {memory: 256Mi}
       # Capabilities the host Jobs add back to `drop: [ALL]`. DAC_READ_SEARCH lets root read and search what its file mode refuses
       # it: a kind node's /etc/systemd/system/kubelet.service.d is mode 0644, and without it the node checks stop at "permission
       # denied" (docs/kube-bench.md). It reads; the host mounts are read-only. An empty list is stricter and works where the files are 0755.
@@ -128,7 +128,7 @@ agent:
         enabled: true
         # NetworkPolicy peers the API Job may reach on `port` (the API server's endpoint: `kubectl get endpoints kubernetes`, port
         # 6443 on kubeadm). Required when production is true; without it the deny-all policy leaves the API Job no route.
-        egress: { to: [], port: 443 }
+        egress: {to: [], port: 443}
       # One CronJob per node you list, instead of one per role, so every node's own files are checked. role is control-plane or node.
       perNode:
         enabled: false
@@ -192,8 +192,8 @@ agent:
     exposure: []
   metricsPort: 8081
   resources:
-    requests: { cpu: 50m, memory: 128Mi }
-    limits: { memory: 512Mi }
+    requests: {cpu: 50m, memory: 128Mi}
+    limits: {memory: 512Mi}
   # Extra container env entries, appended as given.
   extraEnv: []
 
@@ -219,10 +219,10 @@ networkPolicy:
   metricsFrom: []
   egress:
     # The Kubernetes API server, usually an ipBlock of the control plane address.
-    kubeApiserver: { to: [], port: 443 }
-    hub: { to: [], port: 443 }
-    nats: { to: [], port: 4222 }
-    otlp: { to: [], port: 4318 }
+    kubeApiserver: {to: [], port: 443}
+    hub: {to: [], port: 443}
+    nats: {to: [], port: 4222}
+    otlp: {to: [], port: 4318}
 
 telemetry:
   # OTEL_EXPORTER_OTLP_ENDPOINT, unset when empty.
