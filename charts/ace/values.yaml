@@ -15,10 +15,10 @@ disableFeatures: []
 
 rbac:
   capi:
-    # b3 makes Cluster API clusters and vclusters from this cluster, which takes write access to Secrets, ServiceAccounts,
-    # namespaces, ConfigMaps, RBAC, Jobs and StatefulSets in every namespace. false if nobody does that: b3 then writes
-    # only in the release namespace (and creates HelmRepositories). Keep true with
-    # setupJob.config.selfManagement.createCAPICluster.
+    # b3 creates, upgrades and deletes Cluster API clusters and vclusters from this cluster, which takes write access to
+    # Secrets, ServiceAccounts, namespaces, ConfigMaps, RBAC, Jobs and StatefulSets in every namespace. false only if
+    # nobody does any of these, for clusters made earlier too: b3 then writes only in the release namespace (and creates
+    # HelmRepositories). setupJob.config.selfManagement.createCAPICluster needs true.
     enabled: true
 
 platform-ui:

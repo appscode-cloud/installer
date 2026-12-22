@@ -107,52 +107,110 @@ func Test_AceServiceAccounts(t *testing.T) {
 	if secret != b3+"-system-config" {
 		t.Errorf("outbox-syncer B3_SYSTEM_CONFIG_SECRET_NAME = %q, want %s-system-config", secret, b3)
 	}
+	rules := append(rulesOf(t, docs, "ClusterRole", outbox), rulesOf(t, docs, "Role", outbox)...)
 	wantWrites := []string{
-		"configmaps create",
-		"configmaps update outbox-sync-history",
-		"secrets patch " + secret,
+		"/configmaps create",
+		"/configmaps update outbox-sync-history",
+		"/secrets patch " + secret,
 	}
-	if got := writes(append(rulesOf(t, docs, "ClusterRole", outbox), rulesOf(t, docs, "Role", outbox)...)); !slices.Equal(got, wantWrites) {
+	if got := writes(rules); !slices.Equal(got, wantWrites) {
 		t.Errorf("outbox-syncer writes %v, want %v", got, wantWrites)
+	}
+	wantReads := readAll(
+		"/configmaps",
+		"/secrets",
+		"helm.toolkit.fluxcd.io/helmreleases",
+		"ui.k8s.appscode.com/features",
+	)
+	if got := reads(rules); !slices.Equal(got, wantReads) {
+		t.Errorf("outbox-syncer reads %v, want %v", got, wantReads)
 	}
 }
 
-// Test_AceClusterRole checks what b3 may write outside the release namespace.
+// Test_AceClusterRole checks what b3 may read, and what it may write outside the release namespace.
 func Test_AceClusterRole(t *testing.T) {
 	const name = "cred-check-ace"
+	// b3 reads through a cache: a kind it cannot list and watch makes the request hang.
+	wantReads := append(readAll(
+		"/configmaps",
+		"/namespaces",
+		"/nodes",
+		"/secrets",
+		"/serviceaccounts",
+		"/services",
+		"apps/statefulsets",
+		"batch/jobs",
+		"catalog.klusters.dev/*",
+		"charts.x-helm.dev/clusterchartpresets",
+		"helm.toolkit.fluxcd.io/helmreleases",
+		"meta.k8s.appscode.com/clusterprofiles",
+		"rbac.authorization.k8s.io/clusterrolebindings",
+		"rbac.authorization.k8s.io/clusterroles",
+		"rbac.authorization.k8s.io/rolebindings",
+		"rbac.authorization.k8s.io/roles",
+		"source.toolkit.fluxcd.io/helmrepositories",
+		"storage.k8s.io/storageclasses",
+		"trickstercache.org/*",
+		"ui.k8s.appscode.com/features",
+		"ui.k8s.appscode.com/featuresets",
+	), "cluster.open-cluster-management.io/clusterclaims features.ace.info: get")
+	slices.Sort(wantReads)
+
 	for tc, c := range map[string]struct {
-		values map[string]any
-		capi   bool
+		values    map[string]any
+		capi      bool
+		roleReads []string
 	}{
 		"default":  {capi: true},
 		"capi off": {values: map[string]any{"rbac": map[string]any{"capi": map[string]any{"enabled": false}}}},
+		"hosted": {
+			values:    map[string]any{"global": map[string]any{"platform": map[string]any{"host": "ace.example.com", "deploymentType": "Hosted"}}},
+			capi:      true,
+			roleReads: []string{"/pods: get"}, // selfhost render Jobs copy the server's pod
+		},
 	} {
 		t.Run(tc, func(t *testing.T) {
 			docs := renderAce(t, c.values)
-			got := writes(rulesOf(t, docs, "ClusterRole", name))
+			rules := rulesOf(t, docs, "ClusterRole", name)
+			if got := reads(rules); !slices.Equal(got, wantReads) {
+				t.Errorf("cluster-wide reads = %v, want %v", got, wantReads)
+			}
+			got := writes(rules)
 			if !c.capi {
-				if want := []string{"helmrepositories create"}; !slices.Equal(got, want) {
+				if want := []string{"source.toolkit.fluxcd.io/helmrepositories create"}; !slices.Equal(got, want) {
 					t.Errorf("cluster-wide writes = %v, want %v", got, want)
 				}
 			} else {
-				for _, want := range []string{"secrets *", "namespaces *", "clusterrolebindings *", "jobs *", "services create"} {
+				for _, want := range []string{"/secrets *", "/namespaces *", "rbac.authorization.k8s.io/clusterrolebindings *", "batch/jobs *", "/services create"} {
 					if !slices.Contains(got, want) {
 						t.Errorf("cluster-wide writes %v miss %q, which vclusters need", got, want)
 					}
 				}
 			}
 
-			role := writes(rulesOf(t, docs, "Role", name))
-			for _, want := range []string{"secrets create", "secrets patch", "configmaps create", "jobs create", "* deletecollection"} {
-				if !slices.Contains(role, want) {
-					t.Errorf("release namespace writes %v miss %q", role, want)
+			role := rulesOf(t, docs, "Role", name)
+			for _, want := range []string{"/secrets create", "/secrets patch", "/configmaps create", "batch/jobs create", "trickstercache.org/* deletecollection"} {
+				if !slices.Contains(writes(role), want) {
+					t.Errorf("release namespace writes %v miss %q", writes(role), want)
 				}
+			}
+			if got := reads(role); !slices.Equal(got, c.roleReads) {
+				t.Errorf("release namespace reads = %v, want %v", got, c.roleReads)
 			}
 
 			want := []string{"ClusterRole/" + name, "Role/" + name}
 			var refs []string
 			for _, ref := range subjects(t, docs)[name] {
-				if !strings.Contains(ref, "license") {
+				switch {
+				case strings.Contains(ref, "license"):
+				case ref == "Role/"+name+"-upgrader-token":
+					// The platform upgrader's: b3 may request tokens of that one ServiceAccount, and no more.
+					token := rulesOf(t, docs, "Role", name+"-upgrader-token")
+					wantToken := []string{"/serviceaccounts/token create " + name + "-upgrader"}
+					if got := writes(token); !slices.Equal(got, wantToken) || len(reads(token)) > 0 {
+						t.Errorf("Role %s-upgrader-token allows %v and reads %v, want only %v", name, got, reads(token), wantToken)
+					}
+				default:
 					refs = append(refs, ref)
 				}
 			}
@@ -164,9 +222,33 @@ func Test_AceClusterRole(t *testing.T) {
 	}
 }
 
-// renderAce renders the ace chart with the sub-charts it takes from this repository and every workload of theirs on,
-// without the sub-charts it pulls from elsewhere.
+// Test_AceSetupCAPICluster checks that the setup Job is not asked to create a cluster b3 has no rights to create.
+func Test_AceSetupCAPICluster(t *testing.T) {
+	setup := map[string]any{"config": map[string]any{"selfManagement": map[string]any{"createCAPICluster": true}}}
+	renderAce(t, map[string]any{"setupJob": setup})
+
+	_, err := templateAce(t, map[string]any{
+		"setupJob": setup,
+		"rbac":     map[string]any{"capi": map[string]any{"enabled": false}},
+	})
+	if err == nil || !strings.Contains(err.Error(), "createCAPICluster needs rbac.capi.enabled") {
+		t.Errorf("helm template with createCAPICluster and rbac.capi.enabled=false: %v, want a refusal", err)
+	}
+}
+
+// renderAce is templateAce of values the chart accepts.
 func renderAce(t *testing.T, vals map[string]any) []map[string]any {
+	t.Helper()
+	docs, err := templateAce(t, vals)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return docs
+}
+
+// templateAce renders the ace chart with the sub-charts it takes from this repository and every workload of theirs on,
+// without the sub-charts it pulls from elsewhere.
+func templateAce(t *testing.T, vals map[string]any) ([]map[string]any, error) {
 	t.Helper()
 	root, err := rootDir()
 	if err != nil {
@@ -218,11 +300,7 @@ func renderAce(t *testing.T, vals map[string]any) []map[string]any {
 	for k, v := range vals {
 		values[k] = v
 	}
-	docs, err := renderChart(dir, values, t.TempDir())
-	if err != nil {
-		t.Fatal(err)
-	}
-	return docs
+	return renderChart(dir, values, t.TempDir())
 }
 
 func copyTree(t *testing.T, src, dst string) {
@@ -308,24 +386,73 @@ func rulesOf(t *testing.T, docs []map[string]any, kind, name string) []rbac.Poli
 	return nil
 }
 
-// writes lists "resource verb [resourceName]" of everything rules allow besides reading.
+// writes lists "group/resource verb [resourceName]" of everything rules allow besides reading.
 func writes(rules []rbac.PolicyRule) []string {
 	var out []string
 	for _, r := range rules {
-		for _, res := range r.Resources {
-			for _, verb := range r.Verbs {
-				if slices.Contains([]string{"get", "list", "watch"}, verb) {
-					continue
-				}
-				if len(r.ResourceNames) == 0 {
-					out = append(out, res+" "+verb)
-				}
-				for _, name := range r.ResourceNames {
-					out = append(out, res+" "+verb+" "+name)
+		for _, group := range r.APIGroups {
+			for _, res := range r.Resources {
+				for _, verb := range r.Verbs {
+					if slices.Contains(readVerbs, verb) {
+						continue
+					}
+					if len(r.ResourceNames) == 0 {
+						out = append(out, group+"/"+res+" "+verb)
+					}
+					for _, name := range r.ResourceNames {
+						out = append(out, group+"/"+res+" "+verb+" "+name)
+					}
 				}
 			}
 		}
 	}
 	slices.Sort(out)
 	return slices.Compact(out)
+}
+
+var readVerbs = []string{"get", "list", "watch"}
+
+// reads lists "group/resource [resourceName]: verbs" of what rules allow to read.
+func reads(rules []rbac.PolicyRule) []string {
+	verbs := map[string][]string{}
+	for _, r := range rules {
+		var granted []string
+		for _, verb := range readVerbs {
+			if slices.Contains(r.Verbs, verb) || slices.Contains(r.Verbs, rbac.VerbAll) {
+				granted = append(granted, verb)
+			}
+		}
+		if len(granted) == 0 {
+			continue
+		}
+		for _, group := range r.APIGroups {
+			for _, res := range r.Resources {
+				names := r.ResourceNames
+				if len(names) == 0 {
+					names = []string{""}
+				}
+				for _, name := range names {
+					key := strings.TrimSpace(group + "/" + res + " " + name)
+					verbs[key] = append(verbs[key], granted...)
+				}
+			}
+		}
+	}
+	var out []string
+	for key, v := range verbs {
+		slices.Sort(v)
+		out = append(out, key+": "+strings.Join(slices.Compact(v), ","))
+	}
+	slices.Sort(out)
+	return out
+}
+
+// readAll is reads of rules that let one get, list and watch each of resources.
+func readAll(resources ...string) []string {
+	var out []string
+	for _, r := range resources {
+		out = append(out, r+": get,list,watch")
+	}
+	slices.Sort(out)
+	return out
 }

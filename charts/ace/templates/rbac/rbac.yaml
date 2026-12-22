@@ -1,4 +1,5 @@
-# The ServiceAccount of b3: platform-api, its worker and the setup Job.
+# The ServiceAccount of b3: platform-api, its worker and the setup Job here, and in Hosted installs the acaas chart's
+# marketplace-api and selfhost-api, which are set to run as it.
 # b3 reads through a cache, which lists and watches each kind it reads cluster wide. What it writes in the cluster AKP
 # runs in is in the Role below, unless rbac.capi.enabled.
 apiVersion: rbac.authorization.k8s.io/v1
@@ -83,7 +84,7 @@ rules:
   - statefulsets
   verbs: ["get", "list", "watch"]
 {{- if dig "capi" "enabled" true (default dict .Values.rbac) }}
-# for Cluster API clusters and vclusters made from this cluster (rbac.capi.enabled)
+# to create, upgrade and delete Cluster API clusters and vclusters from this cluster (rbac.capi.enabled)
 - apiGroups:
   - ""
   resources:
