@@ -112,7 +112,7 @@ render (`charts/ace/templates/_helpers.tpl`, `ace.akpMode`).
 | trust-console-ui | optional | needed | refused | needed |
 | patch-console-ui | optional | refused | needed | needed |
 
-pgoutbox and outbox-syncer are also refused in `v2_only`, so on TrustConsole, KubePatch and AKP_Plus.
+pgoutbox and outbox-syncer are also needed in `v2_only`, so on TrustConsole, KubePatch and AKP_Plus (`charts/ace/templates/validate.yaml:24-28`).
 
 OpenFGA and NATS are not in the table: like NATS, OpenFGA is on for every line and mode (b3 asks it for every
 authorization decision), so it has no switch in AceOptions and `validate.yaml` does not check it. An install that
