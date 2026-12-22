@@ -152,7 +152,7 @@ chart:
   name: service-gateway
   namespace: ace
   createNamespace: true
-  version: "v2026.10.30"
+  version: "v2026.11.15"
   sourceRef:
     kind: HelmRepository
     name: appscode-charts-oci
