@@ -188,6 +188,11 @@ On a line with `trust-console-ui` and `platform-api` on (`ace.trustConsoleInB3`)
   `_csrf` and header `X-Csrf-Token` (AKP's), identity `host`.
 
 b3 serves the console only when its license has the `trustconsole-enterprise` feature; ace does not check the license.
+On `AKP_Plus`, b3 asks the license proxy for each console's license on its own (`trustconsole-enterprise`,
+`kubepatch-enterprise`) besides its platform license, turns a console on only when that license is found, re-checks
+every 5 minutes, and restarts when a console's license state changes. A console's tables (`tc_iam_*`, `kp_iam_*`) exist
+only once b3 has turned it on; until then pgoutbox leaves them out of its publication and restarts when they appear,
+and outbox-syncer skips their backfill until its next start.
 When `ORG` is `setupJob.config.admin.orgname`, the setup Job creates it with the admin as its owner. Any other
 organization is made by its first owner after AKP starts; until then only site admins get in. The database must be PostgreSQL 18 or newer (iam's migrations call `uuidv7()`).
 
@@ -206,7 +211,8 @@ as for the Trust Console:
   `X-Csrf-Token`, identity `host`. The UI reads the CSRF cookie, so `settings.platform.enableCSRFCookieHttpOnly` must be
   false; `validate.yaml` checks it.
 
-b3 serves the console only when its license has the `kubepatch-enterprise` feature.
+b3 serves the console only when its license has the `kubepatch-enterprise` feature; as for the Trust Console, ace does
+not check the license, and on `AKP_Plus` b3 fetches it separately and the console's tables come only with it.
 
 ## The consoles in ace
 
