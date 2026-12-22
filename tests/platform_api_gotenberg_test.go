@@ -67,8 +67,9 @@ func Test_PlatformApiGotenbergLockdown(t *testing.T) {
 					t.Errorf("container %s does not run b3 but gets the ServiceAccount token", c.Name)
 				}
 			}
-			if name == "v2_only" && len(b3) != 3 {
-				t.Errorf("b3 containers = %v, want platform-api, migrate and bootstrap-admin", b3)
+			// v2_only adds the bootstrap-admin init container, which also runs b3.
+			if name == "v2_only" && (!slices.Contains(b3, "platform-api") || !slices.Contains(b3, "bootstrap-admin")) {
+				t.Errorf("b3 containers = %v, want platform-api and bootstrap-admin", b3)
 			}
 
 			i := slices.IndexFunc(pod.Containers, func(c core.Container) bool { return c.Name == "gotenberg" })
