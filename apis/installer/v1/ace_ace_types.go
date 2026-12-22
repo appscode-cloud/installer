@@ -121,8 +121,8 @@ type AceSpec struct {
 
 // AceRbac is what b3 may write in the cluster AKP runs in.
 type AceRbac struct {
-	// Capi lets b3 make Cluster API clusters and vclusters from this cluster, which takes write access to Secrets,
-	// namespaces and RBAC in every namespace.
+	// Capi lets b3 create, upgrade and delete Cluster API clusters and vclusters from this cluster, which takes write
+	// access to Secrets, namespaces and RBAC in every namespace.
 	Capi AceEnabledSpec `json:"capi"`
 }
 

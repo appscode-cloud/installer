@@ -111,9 +111,6 @@ spec:
               value: {{ include "settings.platformConfigSecretName" . }}
           {{- end }}
           {{- if (include "settings.platformSystemConfigSecretName" .) }}
-            - name: ACE_SYSTEM_CONFIG_SECRET_NAME
-              value: {{ include "settings.platformSystemConfigSecretName" . }}
-            # what outbox-syncer reads
             - name: B3_SYSTEM_CONFIG_SECRET_NAME
               value: {{ include "settings.platformSystemConfigSecretName" . }}
           {{- end }}
