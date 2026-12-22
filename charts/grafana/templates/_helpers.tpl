@@ -53,8 +53,8 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{/*
 Create the name of the service account to use
 */}}
-{{- define "appscode.serviceAccountName" -}}
-{{- default "default" .Values.serviceAccount.name }}
+{{- define "grafana.serviceAccountName" -}}
+{{- default (include "grafana.fullname" .) .Values.serviceAccount.name }}
 {{- end }}
 
 {{/*

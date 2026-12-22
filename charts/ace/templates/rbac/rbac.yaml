@@ -1,3 +1,6 @@
+# The ServiceAccount of b3: platform-api, its worker and the setup Job.
+# b3 reads through a cache, which lists and watches each kind it reads cluster wide. What it writes in the cluster AKP
+# runs in is in the Role below, unless rbac.capi.enabled.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
@@ -6,47 +9,28 @@ metadata:
   labels:
     {{- include "ace.labels" . | nindent 4 }}
 rules:
-# for trickster
 - apiGroups:
   - ""
   resources:
   - secrets
   - serviceaccounts
-  verbs:
-  - '*'
+  - namespaces
+  - configmaps
+  - services
+  # for site info
+  - nodes
+  verbs: ["get", "list", "watch"]
 - apiGroups:
   - trickstercache.org
-  resources:
-  - "*"
-  verbs: ["*"]
-# for creating capi cluster
-- apiGroups:
-  - docker-machine.klusters.dev
-  resources:
-  - "*"
-  verbs: ["*"]
-- apiGroups:
   - catalog.klusters.dev
   resources:
   - "*"
-  verbs: ["*"]
-# for site info
-- apiGroups:
-  - ""
-  resources:
-  - nodes
   verbs: ["get", "list", "watch"]
 - apiGroups:
   - storage.k8s.io
   resources:
   - storageclasses
   verbs: ["get", "list", "watch"]
-- apiGroups:
-  - ""
-  resources:
-  - configmaps
-  verbs: ["get"]
-  resourceNames: ["ace-info"]
 - apiGroups:
   - cluster.open-cluster-management.io
   resources:
@@ -80,49 +64,58 @@ rules:
   resources:
   - clusterprofiles
   verbs: ["get", "list", "watch"]
-# to get the ace server IP address
+- apiGroups:
+  - rbac.authorization.k8s.io
+  resources:
+  - roles
+  - rolebindings
+  - clusterroles
+  - clusterrolebindings
+  verbs: ["get", "list", "watch"]
+- apiGroups:
+  - batch
+  resources:
+  - jobs
+  verbs: ["get", "list", "watch"]
+- apiGroups:
+  - apps
+  resources:
+  - statefulsets
+  verbs: ["get", "list", "watch"]
+{{- if dig "capi" "enabled" true (default dict .Values.rbac) }}
+# for Cluster API clusters and vclusters made from this cluster (rbac.capi.enabled)
+- apiGroups:
+  - ""
+  resources:
+  - secrets
+  - serviceaccounts
+  - namespaces
+  - configmaps
+  verbs: ["*"]
 - apiGroups:
   - ""
   resources:
   - services
-  verbs: ["create", "get", "list", "watch"]
-# for vcluster
+  verbs: ["create"]
 - apiGroups:
-    - ""
+  - rbac.authorization.k8s.io
   resources:
-    - namespaces
-    - configmaps
-  verbs:
-    - '*'
+  - roles
+  - rolebindings
+  - clusterroles
+  - clusterrolebindings
+  verbs: ["*"]
 - apiGroups:
-    - rbac.authorization.k8s.io
+  - batch
   resources:
-    - roles
-    - rolebindings
-    - clusterroles
-    - clusterrolebindings
-  verbs:
-    - '*'
+  - jobs
+  verbs: ["*"]
 - apiGroups:
-    - batch
+  - apps
   resources:
-    - jobs
-  verbs:
-    - '*'
-{{- if eq .Values.global.platform.deploymentType "Hosted" }}
-# for selfhost-api render Jobs that copy the server pod spec
-- apiGroups:
-    - ""
-  resources:
-    - pods
-  verbs: ["get"]
+  - statefulsets
+  verbs: ["*"]
 {{- end }}
-- apiGroups:
-    - apps
-  resources:
-    - statefulsets
-  verbs:
-    - '*'
 ---
 
 apiVersion: rbac.authorization.k8s.io/v1
@@ -135,6 +128,57 @@ metadata:
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
+  name: {{ include "ace.fullname" . }}
+subjects:
+- kind: ServiceAccount
+  name: {{ include "appscode.serviceAccountName" . }}
+  namespace: {{ .Release.Namespace }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ include "ace.fullname" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "ace.labels" . | nindent 4 }}
+rules:
+# the config Secrets, upgrades, selfhost-api renders
+- apiGroups:
+  - ""
+  resources:
+  - secrets
+  - configmaps
+  verbs: ["create", "update", "patch", "delete", "deletecollection"]
+- apiGroups:
+  - batch
+  resources:
+  - jobs
+  verbs: ["create", "update", "patch", "delete"]
+# trickster runs in this namespace
+- apiGroups:
+  - trickstercache.org
+  resources:
+  - "*"
+  verbs: ["create", "update", "patch", "delete", "deletecollection"]
+{{- if eq .Values.global.platform.deploymentType "Hosted" }}
+# for selfhost-api render Jobs that copy the server pod spec
+- apiGroups:
+  - ""
+  resources:
+  - pods
+  verbs: ["get"]
+{{- end }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ include "ace.fullname" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "ace.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
   name: {{ include "ace.fullname" . }}
 subjects:
 - kind: ServiceAccount

@@ -53,8 +53,8 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{/*
 Create the name of the service account to use
 */}}
-{{- define "appscode.serviceAccountName" -}}
-{{- default "default" .Values.serviceAccount.name }}
+{{- define "outbox-syncer.serviceAccountName" -}}
+{{- default (include "outbox-syncer.fullname" .) .Values.serviceAccount.name }}
 {{- end }}
 
 {{/*
@@ -106,7 +106,7 @@ Returns the ServiceMonitor labels
 {{- end }}
 
 {{- define "settings.platformSystemConfigSecretName" -}}
-{{- .Values.settings.secretName.platformConfig }}
+{{- .Values.settings.secretName.platformSystemConfig }}
 {{- end }}
 
 {{- define "settings.natsMountPath" -}}

@@ -24901,6 +24901,18 @@ properties:
     required:
     - enabled
     type: object
+  rbac:
+    properties:
+      capi:
+        properties:
+          enabled:
+            type: boolean
+        required:
+        - enabled
+        type: object
+    required:
+    - capi
+    type: object
   redis-alerts:
     properties:
       enabled:
