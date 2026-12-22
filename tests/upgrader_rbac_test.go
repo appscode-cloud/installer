@@ -20,11 +20,12 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 )
 
-// upgraderChart is the ace chart's helpers, values and upgrader templates, without the
-// sub-charts (which helm would otherwise have to download).
+// upgraderChart is the ace chart's helpers, values and upgrader templates, with platform-api as its
+// only sub-chart (helm would have to download the others).
 func upgraderChart(t *testing.T) string {
 	t.Helper()
 	root, err := rootDir()
@@ -58,6 +59,10 @@ func upgraderChart(t *testing.T) string {
 	}
 	for _, f := range []string{"serviceaccount.yaml", "rbac.yaml"} {
 		copyFile(filepath.Join(ace, "templates", "upgrader", f), filepath.Join(dir, "templates", "upgrader", f))
+	}
+	platformAPI := os.DirFS(filepath.Join(root, "charts", "platform-api"))
+	if err := os.CopyFS(filepath.Join(dir, "charts", "platform-api"), platformAPI); err != nil {
+		t.Fatal(err)
 	}
 	return dir
 }
@@ -115,18 +120,30 @@ func TestUpgraderServiceAccountAndTokenRole(t *testing.T) {
 	if rb == nil {
 		t.Fatal("RoleBinding ace-upgrader-token not rendered")
 	}
-	// platform-api's ServiceAccount: the subject of the ClusterRoleBinding of ClusterRole ace.
-	wantPlatformAPI := []any{map[string]any{"kind": "ServiceAccount", "name": "ace", "namespace": "ace"}}
-	if got := rb["subjects"]; !reflect.DeepEqual(got, wantPlatformAPI) {
-		t.Errorf("RoleBinding ace-upgrader-token subjects = %v, want %v", got, wantPlatformAPI)
+	// Its subject must be the ServiceAccount platform-api really runs as, API server and worker.
+	for _, w := range []struct{ kind, name string }{
+		{"StatefulSet", "ace-platform-api"},
+		{"Deployment", "ace-platform-api-worker"},
+	} {
+		workload := findDoc(docs, w.kind, w.name)
+		if workload == nil {
+			t.Fatalf("%s %s not rendered", w.kind, w.name)
+		}
+		podSpec := workload["spec"].(map[string]any)["template"].(map[string]any)["spec"].(map[string]any)
+		want := []any{map[string]any{"kind": "ServiceAccount", "name": podSpec["serviceAccountName"], "namespace": "ace"}}
+		if got := rb["subjects"]; !reflect.DeepEqual(got, want) {
+			t.Errorf("RoleBinding ace-upgrader-token subjects = %v, want the ServiceAccount of %s %s: %v", got, w.kind, w.name, want)
+		}
 	}
 
-	// Same gate as ace-importer: no install gets a cluster-admin ServiceAccount it did not have.
+	// Same gate as ace-importer: an install without the importer gets no upgrader either.
 	docs, err = renderRelease("ace", chart, map[string]any{"disableFeatures": []string{"consoleImporter"}}, t.TempDir())
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, d := range docs {
-		t.Errorf("consoleImporter off, but %s %v rendered", d["kind"], d["metadata"].(map[string]any)["name"])
+		if name, _ := d["metadata"].(map[string]any)["name"].(string); strings.HasPrefix(name, "ace-upgrader") {
+			t.Errorf("consoleImporter off, but %s %s rendered", d["kind"], name)
+		}
 	}
 }

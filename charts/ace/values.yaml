@@ -10,7 +10,8 @@ ProductLine: AKP
 
 # Features of ace's own templates to leave out, in any product line: db, cache (KubeDB Postgres and Redis), clusterBackup,
 # cleaner, consoleImporter, grafanaConfig, cadence, setupJob. For a cluster without the operators behind them: the
-# database is then `settings.db.host`, and b3 keeps its session and cache in memory (one replica).
+# database is then `settings.db.host`, and b3 keeps its session and cache in memory (one replica). consoleImporter also
+# leaves out the platform upgrader's ServiceAccount.
 disableFeatures: []
 
 platform-ui:
