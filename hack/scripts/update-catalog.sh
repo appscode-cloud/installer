@@ -57,6 +57,7 @@ feature_chart_exclusions=(
     service-backend
     service-gateway-presets
     service-provider
+    service-vault
     stash-presets
     # kubedb/installer
     kubedb

@@ -263,6 +263,7 @@ $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-s
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-service-gateway-presets-v2026.11.15.tar $IMAGE_REGISTRY/appscode-charts/service-gateway-presets:v2026.11.15
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-service-gateway-v2026.11.15.tar $IMAGE_REGISTRY/appscode-charts/service-gateway:v2026.11.15
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-service-provider-v2026.11.15.tar $IMAGE_REGISTRY/appscode-charts/service-provider:v2026.11.15
+$CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-service-vault-v2026.11.15.tar $IMAGE_REGISTRY/appscode-charts/service-vault:v2026.11.15
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-sidekick-v2026.12.9.tar $IMAGE_REGISTRY/appscode-charts/sidekick:v2026.12.9
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-snapshot-controller-5.2.0.tar $IMAGE_REGISTRY/appscode-charts/snapshot-controller:5.2.0
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-stash-opscenter-v2025.7.31.tar $IMAGE_REGISTRY/appscode-charts/stash-opscenter:v2025.7.31
