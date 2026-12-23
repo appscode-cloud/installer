@@ -51,6 +51,7 @@
 - ghcr.io/appscode-charts/kubedb-provider-gcp:v2024.1.31
 - ghcr.io/appscode-charts/kubedb-ui-presets:v2026.11.15
 - ghcr.io/appscode-charts/kubedb:v2026.12.15
+- ghcr.io/appscode-charts/kubestash-opscenter:v2026.12.15
 - ghcr.io/appscode-charts/kubestash:v2026.12.15
 - ghcr.io/appscode-charts/kubevault-opscenter:v2026.11.15
 - ghcr.io/appscode-charts/kubevault:v2026.11.15

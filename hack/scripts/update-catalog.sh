@@ -68,6 +68,7 @@ feature_chart_exclusions=(
     prepare-cluster
     # kubestash/installer
     kubestash
+    kubestash-opscenter
     # kubevault/installer
     kubevault
     kubevault-opscenter
