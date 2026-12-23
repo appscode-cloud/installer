@@ -84,9 +84,13 @@ The following table lists the configurable parameters of the `service-vault` cha
 | vaultServer.unsealer.secretShares        |                                                                                                                                            | <code>5</code>                                                 |
 | vaultServer.unsealer.secretThreshold     |                                                                                                                                            | <code>3</code>                                                 |
 | vaultServer.tls.caSecretName             | cert-manager CA secret backing the vault issuer; empty means a selfSigned issuer                                                           | <code>vault-ca</code>                                          |
+| vaultServer.tls.createCA | Make the CA in caSecretName here, self-signed | <code>false</code> |
 | vaultServer.relay.clusterSet             |                                                                                                                                            | <code>cp-dbaas-generic</code>                                  |
 | vaultServer.relay.namespace              |                                                                                                                                            | <code>vault-relay-demo</code>                                  |
 | vaultServer.relay.bootstrapTokenTTL      |                                                                                                                                            | <code>24h</code>                                               |
+| gateway.enabled | Expose the Vault through the platform's gateway | <code>true</code> |
+| pkiIssuer.enabled | The ClusterIssuer vault-issuer, through the Vault's PKI engine | <code>true</code> |
+| kubevault.enabled | Install the KubeVault operator with the Vault | <code>true</code> |
 | distro.openshift                         |                                                                                                                                            | <code>false</code>                                             |
 | distro.ubi                               |                                                                                                                                            | <code>""</code>                                                |
 

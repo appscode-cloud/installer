@@ -94,10 +94,24 @@ vaultServer:
   tls:
     # cert-manager CA secret backing the vault issuer; empty means a selfSigned issuer
     caSecretName: vault-ca
+    # createCA makes that CA here, self-signed, for a Vault whose cluster provides none (a workload cluster's own Vault)
+    createCA: false
+  # relay connects the Vault to the clusters of an OCM cluster set (the platform's central Vault). An empty clusterSet
+  # leaves it out: a Vault for its own cluster only.
   relay:
     clusterSet: cp-dbaas-generic
     namespace: vault-relay-demo
     bootstrapTokenTTL: 24h
+
+# gateway exposes the Vault through the platform's gateway (class ace), for the relay's clusters.
+gateway:
+  enabled: true
+# pkiIssuer is the ClusterIssuer vault-issuer, which signs through the Vault's PKI engine.
+pkiIssuer:
+  enabled: true
+# kubevault installs the KubeVault operator with the Vault. Off where the kubevault Feature installs it.
+kubevault:
+  enabled: true
 
 distro:
   openshift: false

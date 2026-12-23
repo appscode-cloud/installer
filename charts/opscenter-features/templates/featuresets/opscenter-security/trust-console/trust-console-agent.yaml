@@ -40,8 +40,9 @@ spec:
   featureBlock: trust-console-agent
   recommended: false
   {{- /* The agent finds KubeDB, KubeStash, KubeVault and catalog-manager's kinds when they are installed and skips
-         them when they are not; only the admission webhook's serving certificate needs something installed first. */}}
-  {{- if dig "admission" "enabled" false $vals }}
+         them when they are not. cert-manager comes first: it signs the session CA (sessionCertificates) and the
+         admission webhook's serving certificate. */}}
+  {{- if or (dig "admission" "enabled" false $vals) (and (dig "writes" "enabled" true $vals) (dig "sessionCertificates" "create" true $vals)) }}
   requirements:
     features:
       - cert-manager

@@ -141,6 +141,8 @@ helm:
       version: "v2026.11.15"
     kubevault-opscenter:
       version: "v2026.11.15"
+    service-vault:
+      version: "v2026.11.15"
     kyverno:
       version: "3.2.6"
     kyverno-policies:

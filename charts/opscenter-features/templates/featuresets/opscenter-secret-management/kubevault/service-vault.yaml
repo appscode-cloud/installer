@@ -1,0 +1,71 @@
+{{- /*
+  A Vault of the cluster's own, VaultServer ace/vault: what catalog-manager connects the databases the Trust Console
+  manages to (the GatewayConfig's vaultServer, ace/vault by default), and which it needs on its own cluster (a relay
+  of another cluster's Vault is not one). The chart is the platform's service-vault, here without the platform's
+  parts: no relay to an OCM cluster set, no gateway, no PKI issuer, and no second KubeVault operator (the kubevault
+  Feature installs it). It makes its own CA.
+*/ -}}
+{{ $defaults := `
+vaultServer:
+  name: vault
+  tls:
+    caSecretName: vault-ca
+    createCA: true
+  relay:
+    clusterSet: ""
+gateway:
+  enabled: false
+pkiIssuer:
+  enabled: false
+kubevault:
+  enabled: false
+` | fromYaml }}
+
+{{ $vals := dig "service-vault" "values" (dict) .Values.helm.releases }}
+{{ $vals = mergeOverwrite $defaults $vals }}
+
+{{- if eq (include "distro.openshift" $) "true" }}
+{{ $vals = mergeOverwrite $vals (dict "distro" .Values.distro "global" (dict "distro" .Values.distro)) }}
+{{- end }}
+
+apiVersion: ui.k8s.appscode.com/v1alpha1
+kind: Feature
+metadata:
+  name: service-vault
+  labels:
+    app.kubernetes.io/part-of: opscenter-secret-management
+spec:
+  title: Vault Server
+  description: |
+    A HashiCorp Vault server of this cluster's own (VaultServer ace/vault), run by KubeVault: it gives the databases
+    of this cluster short-lived logins, such as the Trust Console's sessions.
+  icons:
+    - src: https://cdn.appscode.com/k8s/icons/menu/cluster.svg
+      type: image/svg+xml
+  featureSet: opscenter-secret-management
+  featureBlock: service-vault
+  recommended: false
+  requirements:
+    features:
+      - kubevault
+      - cert-manager
+  readinessChecks:
+    workloads:
+      - group: apps
+        version: v1
+        kind: StatefulSet
+        selector:
+          app.kubernetes.io/name: vaultservers.kubevault.com
+          app.kubernetes.io/instance: {{ dig "vaultServer" "name" "vault" $vals }}
+  chart:
+    name: service-vault
+    namespace: ace
+    createNamespace: true
+    version: {{ dig "service-vault" "version" "" $.Values.helm.releases }}
+    sourceRef:
+      kind: HelmRepository
+      name: appscode-charts-oci
+      namespace: {{ .Release.Namespace }}
+{{- with $vals }}
+  {{- dict "values" . | toYaml | nindent 2 }}
+{{- end }}

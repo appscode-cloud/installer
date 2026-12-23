@@ -57,15 +57,26 @@ writes:
   directActuator: false
   # provisioning lets the agent make the Postgres StatefulSets and Services Fleet's "Provision database" asks for.
   provisioning: false
-  # grants is where this cluster makes a grant's client certificate and database login, when that is not where the
-  # console's settings say (they are one for every cluster): a cluster whose gateway's issuer is in another namespace
-  # names it here. Empty keeps the console's. The certificate's namespace must be among secretNamespaces when that is
-  # set.
+  # grants is where this cluster makes a grant's client certificate and database login. Empty fields take the chart's
+  # own session CA (sessionCertificates) for the certificate, in this namespace, and ask for the login in the
+  # database's own namespace. Name an Issuer here only to sign session certificates with another CA; the cluster's
+  # gateways must trust it (catalog-manager's dbaccess.clientCASecret). The certificate's namespace must be among
+  # secretNamespaces when that is set.
   grants:
     certNamespace: ""
     certIssuerName: ""
     certIssuerKind: ""
     vaultRequestNamespace: ""
+
+# sessionCertificates is the CA that signs the client certificates of the console's sessions on this cluster's databases.
+# create makes a self-signed CA in this namespace, its Secret caSecretName and the CA Issuer issuerName, with the same
+# names on every cluster: catalog-manager's dbaccess.clientCASecret is set to <namespace>/<caSecretName> so the
+# gateways trust it. Needs cert-manager.
+sessionCertificates:
+  create: true
+  issuerName: trust-console-client
+  caSecretName: trust-console-client-ca
+  caDuration: 87600h
 
 # admission: License Compliance's admission webhook, answered by every agent pod from the licence facts the console
 # last sent, so the cluster keeps deciding while the console is away. Decisions go to the console as evidence.

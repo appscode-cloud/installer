@@ -51,18 +51,25 @@ spec:
               value: {{ .Values.outbox.maxBytes | int64 | quote }}
             - name: HEARTBEAT_INTERVAL
               value: {{ .Values.heartbeatInterval | quote }}
+            {{- /* Where grants are made: writes.grants when it names a place, else the chart's own session CA. */}}
+            {{- $own := and .Values.writes.enabled .Values.sessionCertificates.create }}
             {{- with .Values.writes.grants }}
-            {{- if .certNamespace }}
+            {{- $ns := .certNamespace | default (ternary $.Release.Namespace "" $own) }}
+            {{- $issuer := .certIssuerName | default (ternary $.Values.sessionCertificates.issuerName "" $own) }}
+            {{- if $ns }}
             - name: GRANT_CERT_NAMESPACE
-              value: {{ .certNamespace | quote }}
+              value: {{ $ns | quote }}
             {{- end }}
-            {{- if .certIssuerName }}
+            {{- if $issuer }}
             - name: GRANT_CERT_ISSUER_NAME
-              value: {{ .certIssuerName | quote }}
+              value: {{ $issuer | quote }}
             {{- end }}
             {{- if .certIssuerKind }}
             - name: GRANT_CERT_ISSUER_KIND
               value: {{ .certIssuerKind | quote }}
+            {{- else if and $own (not .certIssuerName) }}
+            - name: GRANT_CERT_ISSUER_KIND
+              value: Issuer
             {{- end }}
             {{- if .vaultRequestNamespace }}
             - name: GRANT_VAULT_REQUEST_NAMESPACE

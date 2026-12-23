@@ -6,6 +6,10 @@ registryFQDN: %q
 helmrepo:
   name: appscode-charts-oci
   namespace: %q
+# The Trust Console agent's session CA (its chart's sessionCertificates, in kubeops): the Gateways of the databases
+# the console manages trust the certificates its sessions connect with.
+dbaccess:
+  clientCASecret: kubeops/trust-console-client-ca
 `
   (include "registry.ghcr" $)
   $.Release.Namespace

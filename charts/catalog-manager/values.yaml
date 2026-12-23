@@ -110,6 +110,13 @@ platform:
   baseURL: ""
   caBundle: ""
 
+# dbaccess: databases the Trust Console manages (bindings annotated catalog.appscode.com/dbaccess-managed-by).
+dbaccess:
+  # clientCASecret is the Secret, namespace/name, whose ca.crt their Gateways validate client certificates against:
+  # the CA of the Trust Console agent's session certificates (kubeops/trust-console-client-ca). Empty: the gateway's
+  # own CA, <tenant>-gw-ca, which exists only when the gateway is set up with a CA issuer.
+  clientCASecret: ""
+
 distro:
   openshift: false
   ubi: ""

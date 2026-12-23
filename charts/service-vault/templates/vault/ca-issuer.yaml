@@ -1,3 +1,36 @@
+{{- if and .Values.vaultServer.tls.createCA .Values.vaultServer.tls.caSecretName }}
+# The Vault's own CA, self-signed: its server, client and storage certificates are signed by it.
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: {{ include "service-vault.fullname" . }}-selfsigned
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "service-vault.labels" . | nindent 4 }}
+spec:
+  selfSigned: {}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: {{ .Values.vaultServer.tls.caSecretName }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "service-vault.labels" . | nindent 4 }}
+spec:
+  isCA: true
+  commonName: {{ .Values.vaultServer.name }}-ca
+  secretName: {{ .Values.vaultServer.tls.caSecretName }}
+  duration: 87600h
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  issuerRef:
+    name: {{ include "service-vault.fullname" . }}-selfsigned
+    kind: Issuer
+    group: cert-manager.io
+---
+{{- end }}
 apiVersion: cert-manager.io/v1
 kind: Issuer
 metadata:
