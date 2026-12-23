@@ -25,6 +25,13 @@ properties:
     type: object
   fullnameOverride:
     type: string
+  gateway:
+    properties:
+      enabled:
+        type: boolean
+    required:
+    - enabled
+    type: object
   gateway-dns:
     properties:
       enabled:
@@ -476,8 +483,22 @@ properties:
     - tenantSpreadPolicy
     - tls
     type: object
+  kubevault:
+    properties:
+      enabled:
+        type: boolean
+    required:
+    - enabled
+    type: object
   nameOverride:
     type: string
+  pkiIssuer:
+    properties:
+      enabled:
+        type: boolean
+    required:
+    - enabled
+    type: object
   vaultServer:
     properties:
       isolateTenants:
@@ -522,6 +543,8 @@ properties:
         properties:
           caSecretName:
             type: string
+          createCA:
+            type: boolean
         required:
         - caSecretName
         type: object

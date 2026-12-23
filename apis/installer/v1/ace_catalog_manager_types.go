@@ -85,6 +85,15 @@ type CatalogManagerSpec struct {
 	Distro shared.DistroSpec `json:"distro"`
 	// +optional
 	ReservedPorts string `json:"reservedPorts,omitempty"`
+	// +optional
+	Dbaccess CatalogManagerDbaccessSpec `json:"dbaccess"`
+}
+
+// CatalogManagerDbaccessSpec is about the databases the Trust Console manages.
+type CatalogManagerDbaccessSpec struct {
+	// ClientCASecret is the Secret, namespace/name, whose ca.crt their Gateways validate client certificates against.
+	// +optional
+	ClientCASecret string `json:"clientCASecret,omitempty"`
 }
 
 type CatalogManagerGatewaySpec struct {

@@ -53,6 +53,9 @@ spec:
             {{- if .Values.platform.caBundle }}
             - --platform-ca-file=/var/platform-auth/ca.crt
             {{- end }}
+            {{- with .Values.dbaccess.clientCASecret }}
+            - --dbaccess-client-ca-secret={{ . }}
+            {{- end }}
             {{- $ports := include "catalog-manager.reservedPorts" . }}
             {{- if $ports }}
             - --reserved-ports={{ $ports }}

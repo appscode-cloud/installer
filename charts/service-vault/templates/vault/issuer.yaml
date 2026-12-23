@@ -1,3 +1,4 @@
+{{- if .Values.pkiIssuer.enabled }}
 # https://cert-manager.io/docs/configuration/vault/#secretless-authentication-with-a-service-account
 
 # kubectl create serviceaccount -n cert-manager vault-issuer
@@ -100,3 +101,4 @@ spec:
       ttl: "1m"
       # maxTTL: "2000"
       # period: "1000"
+{{- end }}

@@ -1,0 +1,43 @@
+{{- if and .Values.writes.enabled .Values.sessionCertificates.create }}
+# The CA of this cluster's session certificates: the client certificates the console's sessions connect to this
+# cluster's databases with. The cluster's gateways trust it (catalog-manager's dbaccess.clientCASecret names its
+# Secret), and only the agent asks it to sign: it is not the gateway's own CA, which also signs servers.
+# The same names on every cluster, so the console needs no setting per cluster (design notes 41 §2.5, 42 §11).
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: {{ .Values.sessionCertificates.issuerName }}-selfsigned
+  namespace: {{ .Release.Namespace }}
+  labels: {{- include "agent.labels" . | nindent 4 }}
+spec:
+  selfSigned: {}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: {{ .Values.sessionCertificates.caSecretName }}
+  namespace: {{ .Release.Namespace }}
+  labels: {{- include "agent.labels" . | nindent 4 }}
+spec:
+  isCA: true
+  commonName: {{ .Values.sessionCertificates.issuerName }}-ca
+  secretName: {{ .Values.sessionCertificates.caSecretName }}
+  duration: {{ .Values.sessionCertificates.caDuration }}
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  issuerRef:
+    name: {{ .Values.sessionCertificates.issuerName }}-selfsigned
+    kind: Issuer
+    group: cert-manager.io
+---
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: {{ .Values.sessionCertificates.issuerName }}
+  namespace: {{ .Release.Namespace }}
+  labels: {{- include "agent.labels" . | nindent 4 }}
+spec:
+  ca:
+    secretName: {{ .Values.sessionCertificates.caSecretName }}
+{{- end }}

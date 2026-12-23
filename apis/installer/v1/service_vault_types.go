@@ -55,8 +55,21 @@ type ServiceVaultSpec struct {
 	GatewayDns       catgwapi.ServiceGatewayDns    `json:"gateway-dns"`
 	// +optional
 	VaultServer VaultServerSpec `json:"vaultServer"`
+	// Gateway exposes the Vault through the platform's gateway, for the relay's clusters.
+	// +optional
+	Gateway ServiceVaultToggle `json:"gateway"`
+	// PKIIssuer is the ClusterIssuer vault-issuer, which signs through the Vault's PKI engine.
+	// +optional
+	PKIIssuer ServiceVaultToggle `json:"pkiIssuer"`
+	// Kubevault installs the KubeVault operator with the Vault; off where the kubevault Feature installs it.
+	// +optional
+	Kubevault ServiceVaultToggle `json:"kubevault"`
 	// +optional
 	Distro shared.DistroSpec `json:"distro"`
+}
+
+type ServiceVaultToggle struct {
+	Enabled bool `json:"enabled"`
 }
 
 type ServiceVaultGlobalValues struct {
@@ -94,6 +107,9 @@ type VaultUnsealerSpec struct {
 
 type VaultTLSSpec struct {
 	CASecretName string `json:"caSecretName"`
+	// CreateCA makes the CA in CASecretName, self-signed, for a Vault whose cluster provides none.
+	// +optional
+	CreateCA bool `json:"createCA"`
 }
 
 type VaultRelaySpec struct {

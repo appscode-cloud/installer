@@ -42,11 +42,13 @@ spec:
       spec:
         type: {{ .Values.vaultServer.serviceType }}
   {{- end }}
+  {{- with .Values.vaultServer.relay.clusterSet }}
   relayPlacementRef:
-    name: {{ .Values.vaultServer.relay.clusterSet }}
+    name: {{ . }}
   relayTemplate:
-    namespace: {{ .Values.vaultServer.relay.namespace }}
-    bootstrapTokenTTL: {{ .Values.vaultServer.relay.bootstrapTokenTTL }}
+    namespace: {{ $.Values.vaultServer.relay.namespace }}
+    bootstrapTokenTTL: {{ $.Values.vaultServer.relay.bootstrapTokenTTL }}
+  {{- end }}
   monitor:
     agent: prometheus.io
     prometheus:
