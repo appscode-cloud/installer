@@ -113,6 +113,7 @@ The following table lists the configurable parameters of the `opscenter-features
 | helm.releases.kubestash.version                                         |                                 | <code>"v2026.12.15"</code>                 |
 | helm.releases.kubevault.version                                         |                                 | <code>"v2026.11.15"</code>                 |
 | helm.releases.kubevault-opscenter.version                               |                                 | <code>"v2026.11.15"</code>                 |
+| helm.releases.service-vault.version                                     |                                 | <code>"v2026.11.15"</code>                 |
 | helm.releases.kyverno.version                                           |                                 | <code>"3.2.6"</code>                       |
 | helm.releases.kyverno-policies.version                                  |                                 | <code>"3.2.5"</code>                       |
 | helm.releases.license-proxyserver.version                               |                                 | <code>"v2026.9.18"</code>                  |
