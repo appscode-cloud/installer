@@ -109,7 +109,7 @@ type VaultTLSSpec struct {
 	CASecretName string `json:"caSecretName"`
 	// CreateCA makes the CA in CASecretName, self-signed, for a Vault whose cluster provides none.
 	// +optional
-	CreateCA bool `json:"createCA,omitempty"`
+	CreateCA bool `json:"createCA"`
 }
 
 type VaultRelaySpec struct {
