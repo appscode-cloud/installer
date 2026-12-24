@@ -1,0 +1,49 @@
+{{- if include "ace.feature" (dict "root" . "name" "consoleImporter") -}}
+{{- $upgrader := printf "%s-upgrader" (include "appscode.serviceAccountName" .) }}
+# helm upgrade of the installer chart creates CRDs and cluster-wide RBAC.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: {{ include "ace.fullname" . }}-upgrader
+  labels:
+    {{- include "ace.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cluster-admin
+subjects:
+- kind: ServiceAccount
+  name: {{ $upgrader }}
+  namespace: {{ .Release.Namespace }}
+---
+# platform-api validates an upgrade (helm dry run) as the upgrader, with a short-lived token it
+# requests for this one ServiceAccount; it reads no static token Secret for it.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ include "ace.fullname" . }}-upgrader-token
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "ace.labels" . | nindent 4 }}
+rules:
+- apiGroups: [""]
+  resources: ["serviceaccounts/token"]
+  resourceNames: [{{ $upgrader | quote }}]
+  verbs: ["create"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ include "ace.fullname" . }}-upgrader-token
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "ace.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ include "ace.fullname" . }}-upgrader-token
+subjects:
+- kind: ServiceAccount
+  name: {{ include "appscode.serviceAccountName" . }}
+  namespace: {{ .Release.Namespace }}
+{{- end }}

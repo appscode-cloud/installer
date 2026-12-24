@@ -56,6 +56,7 @@ type AceSpec struct {
 	ProductLine ProductLine `json:"ProductLine"`
 	// Features of ace's own templates to leave out in any product line (db, cache, clusterBackup, cleaner,
 	// consoleImporter, grafanaConfig, cadence, setupJob), for a cluster without the operators behind them.
+	// consoleImporter also leaves out the platform upgrader's ServiceAccount.
 	// +optional
 	DisableFeatures   []string             `json:"disableFeatures"`
 	PlatformUi        AcePlatformUi        `json:"platform-ui"`

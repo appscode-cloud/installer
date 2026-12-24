@@ -120,6 +120,11 @@ func Test_CredsNotInReleaseValues(t *testing.T) {
 }
 
 func renderChart(chartDir string, vals map[string]any, tmpDir string) ([]map[string]any, error) {
+	return renderRelease("cred-check", chartDir, vals, tmpDir)
+}
+
+// renderRelease is helm template of chartDir as release, in namespace ace, with vals.
+func renderRelease(release, chartDir string, vals map[string]any, tmpDir string) ([]map[string]any, error) {
 	data, err := yaml.Marshal(vals)
 	if err != nil {
 		return nil, err
@@ -130,7 +135,7 @@ func renderChart(chartDir string, vals map[string]any, tmpDir string) ([]map[str
 	}
 
 	var stdout, stderr bytes.Buffer
-	cmd := exec.Command("helm", "template", "cred-check", chartDir, "--namespace", "ace", "--values", valuesFile)
+	cmd := exec.Command("helm", "template", release, chartDir, "--namespace", "ace", "--values", valuesFile)
 	cmd.Stdout = &stdout
 	cmd.Stderr = &stderr
 	if err := cmd.Run(); err != nil {
