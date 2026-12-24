@@ -209,6 +209,7 @@ $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/ku
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/kubedbcom-weaviate-editor:v0.40.0 $IMAGE_REGISTRY/appscode-charts/kubedbcom-weaviate-editor:v0.40.0
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/kubedbcom-zookeeper-editor-options:v0.40.0 $IMAGE_REGISTRY/appscode-charts/kubedbcom-zookeeper-editor-options:v0.40.0
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/kubedbcom-zookeeper-editor:v0.40.0 $IMAGE_REGISTRY/appscode-charts/kubedbcom-zookeeper-editor:v0.40.0
+$CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/kubestash-opscenter:v2026.12.15 $IMAGE_REGISTRY/appscode-charts/kubestash-opscenter:v2026.12.15
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/kubestash:v2026.12.15 $IMAGE_REGISTRY/appscode-charts/kubestash:v2026.12.15
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/kubevault-opscenter:v2026.11.15 $IMAGE_REGISTRY/appscode-charts/kubevault-opscenter:v2026.11.15
 $CMD cp --allow-nondistributable-artifacts --insecure ghcr.io/appscode-charts/kubevault:v2026.11.15 $IMAGE_REGISTRY/appscode-charts/kubevault:v2026.11.15

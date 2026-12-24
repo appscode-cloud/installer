@@ -200,6 +200,7 @@ $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-k
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-kubedbcom-weaviate-editor-v0.40.0.tar $IMAGE_REGISTRY/appscode-charts/kubedbcom-weaviate-editor:v0.40.0
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-kubedbcom-zookeeper-editor-options-v0.40.0.tar $IMAGE_REGISTRY/appscode-charts/kubedbcom-zookeeper-editor-options:v0.40.0
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-kubedbcom-zookeeper-editor-v0.40.0.tar $IMAGE_REGISTRY/appscode-charts/kubedbcom-zookeeper-editor:v0.40.0
+$CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-kubestash-opscenter-v2026.12.15.tar $IMAGE_REGISTRY/appscode-charts/kubestash-opscenter:v2026.12.15
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-kubestash-v2026.12.15.tar $IMAGE_REGISTRY/appscode-charts/kubestash:v2026.12.15
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-kubevault-opscenter-v2026.11.15.tar $IMAGE_REGISTRY/appscode-charts/kubevault-opscenter:v2026.11.15
 $CMD push --allow-nondistributable-artifacts --insecure images/appscode-charts-kubevault-v2026.11.15.tar $IMAGE_REGISTRY/appscode-charts/kubevault:v2026.11.15

@@ -1,0 +1,52 @@
+{{ $defaults := printf `
+global:
+  registryFQDN: %q
+` (include "registry.ghcr" $) | fromYaml }}
+
+{{ $vals := dig "kubestash-opscenter" "values" (dict) .Values.helm.releases }}
+{{ $vals = mergeOverwrite $defaults $vals }}
+
+{{- if eq (include "distro.openshift" $) "true" }}
+{{ $vals = mergeOverwrite $vals (dict "global" (dict "distro" .Values.distro)) }}
+{{- end }}
+
+apiVersion: ui.k8s.appscode.com/v1alpha1
+kind: Feature
+metadata:
+  name: kubestash-opscenter
+  labels:
+    app.kubernetes.io/part-of: opscenter-backup
+spec:
+  title: KubeStash Opscenter
+  description: |
+    UI and monitoring resources for KubeStash.
+  icons:
+  - src: https://cdn.appscode.com/k8s/icons/menu/cluster.svg
+    type: image/svg+xml
+  featureSet: opscenter-backup
+  featureBlock: kubestash
+  recommended: true
+  requirements:
+    features:
+      - kubestash
+      - panopticon
+      - grafana-operator
+  readinessChecks:
+    workloads:
+      - group: apps
+        version: v1
+        kind: Deployment
+        selector:
+          app.kubernetes.io/name: kubestash-ui-server
+  chart:
+    name: kubestash-opscenter
+    namespace: stash
+    createNamespace: {{ $.Values.helm.createNamespace }}
+    version: {{ dig "kubestash-opscenter" "version" "" $.Values.helm.releases }}
+    sourceRef:
+      kind: HelmRepository
+      name: appscode-charts-oci
+      namespace: {{ .Release.Namespace }}
+{{- with $vals }}
+  {{- dict "values" . | toYaml | nindent 2 }}
+{{- end }}
