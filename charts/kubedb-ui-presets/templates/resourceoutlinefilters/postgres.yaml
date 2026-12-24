@@ -91,6 +91,7 @@ spec:
     sections:
     - blocks:
         Backup Configuration: true
+        Backup Overview: true
         CronJobs: true
         Recent Backups: true
         Recent Restores: true
