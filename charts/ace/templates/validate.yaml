@@ -54,3 +54,7 @@
 {{- if ne (index $w 1) (index $w 2) }}{{ fail (printf "global.platform.hostType is ip: set %s to %s" (index $w 0) (index $w 2)) }}{{ end -}}
 {{- end -}}
 {{- end -}}
+{{- /* The setup Job runs as b3, which needs rbac.capi.enabled to create a cluster. */ -}}
+{{- if and (include "ace.feature" (dict "root" . "name" "setupJob")) (dig "selfManagement" "createCAPICluster" false (default dict .Values.setupJob.config)) (not (dig "capi" "enabled" true (default dict .Values.rbac))) -}}
+{{- fail "setupJob.config.selfManagement.createCAPICluster needs rbac.capi.enabled" -}}
+{{- end -}}
