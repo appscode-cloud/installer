@@ -668,6 +668,10 @@ type PlatformSettings struct {
 	OtherShowFooterVersion          bool     `json:"otherShowFooterVersion"`
 	OtherShowFooterTemplateLoadTime bool     `json:"otherShowFooterTemplateLoadTime"`
 	EnableCSRFCookieHttpOnly        bool     `json:"enableCSRFCookieHttpOnly"`
+	// TrustedProxies are the CIDRs of the gateway in front of platform-api, whose X-Forwarded-For or
+	// X-Real-IP its access log takes as the client's address.
+	// +optional
+	TrustedProxies []string `json:"trustedProxies"`
 	// +optional
 	LoginURL string `json:"loginURL"`
 	// +optional

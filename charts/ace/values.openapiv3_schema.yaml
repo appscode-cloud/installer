@@ -26332,6 +26332,10 @@ properties:
             type: boolean
           serviceRequireSignInView:
             type: boolean
+          trustedProxies:
+            items:
+              type: string
+            type: array
         required:
         - appName
         - cookieName
