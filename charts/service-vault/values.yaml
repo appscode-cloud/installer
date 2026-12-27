@@ -77,7 +77,7 @@ gateway-dns:
 vaultServer:
   # Vault server name that exist on cluster
   name: "vault"
-  version: sigilr-2.6.1.1
+  version: sigilr-2.6.5.2
   replicas: 3
   # propagated to the spoke's AppBinding; set false for the root case
   isolateTenants: true
