@@ -477,7 +477,7 @@ settings:
         memory: 256Mi
         cpu: 250m
   cache:
-    version: "7.2.4"
+    version: "7.2.17"
     cacheInterval: 60
     persistence:
       size: 10Gi
