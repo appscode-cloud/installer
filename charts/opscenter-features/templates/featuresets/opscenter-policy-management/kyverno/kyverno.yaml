@@ -1,13 +1,4 @@
 {{ $defaults := printf `
-admissionController:
-  replicas: 3
-backgroundController:
-  replicas: 2
-cleanupController:
-  replicas: 2
-reportsController:
-  replicas: 2
-
 policyReportsCleanup:
   image:
     registry: %s
@@ -18,19 +9,15 @@ cleanupJobs:
   admissionReports:
     image:
       registry: %s
-cleanupJobs:
   clusterAdmissionReports:
     image:
       registry: %s
-cleanupJobs:
   updateRequests:
     image:
       registry: %s
-cleanupJobs:
   ephemeralReports:
     image:
       registry: %s
-cleanupJobs:
   clusterEphemeralReports:
     image:
       registry: %s
@@ -43,7 +30,6 @@ admissionController:
   initContainer:
     image:
       registry: %s
-admissionController:
   container:
     image:
       registry: %s
