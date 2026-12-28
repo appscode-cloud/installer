@@ -48,7 +48,7 @@ root=$(cd "$here/../.." && pwd)
 
 gateway() {
     # controllerName: the class `ace` of the ace chart's Gateway; crd-manager must leave k3s' Gateway API CRDs alone.
-    helm upgrade --install voyager-gateway oci://ghcr.io/appscode-charts/voyager-gateway --version v2026.10.10 \
+    helm upgrade --install voyager-gateway oci://ghcr.io/appscode-charts/voyager-gateway --version v2026.12.28 \
         -n "$GWNS" --create-namespace \
         --set gateway.config.envoyGateway.gateway.controllerName=gateway.voyagermesh.com/ace \
         --set crd-manager.featureGates.GatewayOfficial=false --set crd-manager.updateExistingCRDs=false --wait --timeout 5m

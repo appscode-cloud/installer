@@ -39,7 +39,7 @@ func Test_CheckImageArchitectures(t *testing.T) {
 		filepath.Join(dir, "catalog", "reusable-ui-charts.yaml"),
 	},
 		[]string{
-			"ghcr.io/voyagermesh/envoy:v1.38.8-ac",
+			"ghcr.io/voyagermesh/envoy:v1.38.8-tc",
 			"docker.io/ubercadence/web:v4.0.11",
 			"ghcr.io/appscode/casdoor:*",
 		},

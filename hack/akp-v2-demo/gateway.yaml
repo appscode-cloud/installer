@@ -16,7 +16,7 @@ spec:
     kubernetes:
       envoyDeployment:
         container:
-          image: ghcr.io/voyagermesh/envoy:v1.38.8-ac
+          image: ghcr.io/voyagermesh/envoy:v1.38.8-tc
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
