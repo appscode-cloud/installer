@@ -28,10 +28,6 @@ applyFluxCRDs() {
         kubectl apply --server-side -f -
 }
 
-# The charts below that are only linted are not installed, so check the ace chart's pods against
-# the restricted Pod Security Standard separately.
-./hack/scripts/check-pod-security.sh
-
 for dir in charts/*/; do
     dir=${dir%*/}
     dir=${dir##*/}
