@@ -42,7 +42,8 @@ type CadenceGlobalSpec struct {
 	// PodSecurityContext of the cadence server pods (frontend, matching,
 	// history and worker). The cadence chart sets no securityContext on their
 	// wait-for-schema init container, so it runs with this pod-level context.
-	// The schema job does not use it: it has schema.serverJob.podSecurityContext.
+	// Cadence web and the schema job fall back to it when their own
+	// podSecurityContext is empty.
 	PodSecurityContext *core.PodSecurityContext `json:"podSecurityContext,omitempty"`
 }
 
