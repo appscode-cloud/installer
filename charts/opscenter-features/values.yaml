@@ -218,7 +218,7 @@ helm:
     voyager:
       version: "v2026.3.23"
     voyager-gateway:
-      version: "v2026.1.15"
+      version: "v2026.12.28"
     # secret management
     external-secrets:
       version: "0.9.12"
