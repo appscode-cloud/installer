@@ -30,7 +30,7 @@ import (
 const saTokenPath = "/var/run/secrets/kubernetes.io/serviceaccount"
 
 // Test_PlatformApiGotenbergLockdown checks that the gotenberg sidecar of platform-api gets no ServiceAccount token, runs
-// restricted, serves only the pod, only converts HTML, and is pinned by digest; and that b3 keeps its token.
+// restricted, serves only the pod, only converts HTML, and is pulled by tag every time, so a re-tagged image is picked up; and that b3 keeps its token.
 func Test_PlatformApiGotenbergLockdown(t *testing.T) {
 	dir, err := rootDir()
 	if err != nil {
@@ -111,8 +111,8 @@ func checkSATokenVolume(t *testing.T, volumes []core.Volume) {
 
 func checkGotenberg(t *testing.T, c core.Container, openshift bool) {
 	t.Helper()
-	if !strings.Contains(c.Image, "@sha256:") {
-		t.Errorf("gotenberg image %q is not pinned by digest", c.Image)
+	if strings.Contains(c.Image, "@") || c.ImagePullPolicy != core.PullAlways {
+		t.Errorf("gotenberg image %q, pull policy %q: want a tag without digest, and Always", c.Image, c.ImagePullPolicy)
 	}
 
 	for _, flag := range []string{

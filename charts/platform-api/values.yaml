@@ -46,9 +46,7 @@ gotenberg:
   repository: gotenberg
   # Overrides the image tag whose default is the chart appVersion.
   tag: "9.10.3"
-  # A digest ("sha256:...") pins the image; it wins over the tag. Change it with the tag, or set it empty.
-  digest: "sha256:a7726e0f52a4344656031393f0f61fdf35cd28aaf697c7ac3aea9519d72d726e"
-  pullPolicy: IfNotPresent
+  pullPolicy: Always
   # Security options of the gotenberg container. The image's user is gotenberg (1001:1001).
   securityContext: # +doc-gen:break
     allowPrivilegeEscalation: false

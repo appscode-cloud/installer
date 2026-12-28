@@ -148,7 +148,7 @@ spec:
           securityContext:
             {{- toYaml .Values.gotenberg.securityContext | nindent 12 }}
           {{- end }}
-          image: {{ include "gotenberg.registry" . }}/{{ .Values.gotenberg.repository }}:{{ .Values.gotenberg.tag | default .Chart.AppVersion }}{{ with .Values.gotenberg.digest }}@{{ . }}{{ end }}
+          image: {{ include "gotenberg.registry" . }}/{{ .Values.gotenberg.repository }}:{{ .Values.gotenberg.tag | default .Chart.AppVersion }}
           imagePullPolicy: {{ .Values.gotenberg.pullPolicy }}
           {{- /* b3 only posts its own HTML to http://127.0.0.1:3000/forms/chromium/convert/html (routers/api/v2/billing/pdf.go): turn off the rest. */}}
           args:

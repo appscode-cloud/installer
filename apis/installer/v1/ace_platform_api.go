@@ -134,9 +134,6 @@ type AceAPISettingsSecretName struct {
 // PlatformApiGotenberg is the HTML to PDF converter that runs beside platform-api, in its pod.
 type PlatformApiGotenberg struct {
 	ImageReference `json:",inline"`
-	// A digest ("sha256:...") pins the image; it wins over the tag.
-	// +optional
-	Digest string `json:"digest"`
 	// +optional
 	SecurityContext *core.SecurityContext `json:"securityContext"`
 }
