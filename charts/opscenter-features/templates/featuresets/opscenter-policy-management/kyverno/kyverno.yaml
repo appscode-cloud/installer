@@ -2,25 +2,32 @@
 policyReportsCleanup:
   image:
     registry: %s
+    repository: bitnamilegacy/kubectl
 webhooksCleanup:
   image:
     registry: %s
+    repository: bitnamilegacy/kubectl
 cleanupJobs:
   admissionReports:
     image:
       registry: %s
+      repository: bitnamilegacy/kubectl
   clusterAdmissionReports:
     image:
       registry: %s
+      repository: bitnamilegacy/kubectl
   updateRequests:
     image:
       registry: %s
+      repository: bitnamilegacy/kubectl
   ephemeralReports:
     image:
       registry: %s
+      repository: bitnamilegacy/kubectl
   clusterEphemeralReports:
     image:
       registry: %s
+      repository: bitnamilegacy/kubectl
 
 crds:
   migration:

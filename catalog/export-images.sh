@@ -32,7 +32,7 @@ mv /tmp/crane images
 
 CMD="./images/crane"
 
-$CMD pull --allow-nondistributable-artifacts --insecure bitnami/kubectl:1.28.5 images/bitnami-kubectl-1.28.5.tar
+$CMD pull --allow-nondistributable-artifacts --insecure bitnamilegacy/kubectl:1.28.5 images/bitnamilegacy-kubectl-1.28.5.tar
 $CMD pull --allow-nondistributable-artifacts --insecure busybox:1.35 images/library-busybox-1.35.tar
 $CMD pull --allow-nondistributable-artifacts --insecure curlimages/curl:7.83.1 images/curlimages-curl-7.83.1.tar
 $CMD pull --allow-nondistributable-artifacts --insecure docker.io/aquasec/trivy-operator:0.36.1 images/aquasec-trivy-operator-0.36.1.tar
