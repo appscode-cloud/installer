@@ -27,6 +27,7 @@ crds:
     image:
       registry: %s
 admissionController:
+  replicas: 3
   initContainer:
     image:
       registry: %s
@@ -34,12 +35,15 @@ admissionController:
     image:
       registry: %s
 backgroundController:
+  replicas: 2
   image:
     registry: %s
 cleanupController:
+  replicas: 2
   image:
     registry: %s
 reportsController:
+  replicas: 2
   image:
     registry: %s
 `
