@@ -22591,8 +22591,6 @@ properties:
         type: object
       gotenberg:
         properties:
-          digest:
-            type: string
           pullPolicy:
             type: string
           registry:
