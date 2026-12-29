@@ -460,8 +460,8 @@ mode.
 {{- $mode := include "ace.akpMode" . -}}
 {{- $t := list "ac_contract" "ac_cluster_info" -}}
 {{- if ne $mode "v2_only" }}{{ $t = concat $t (list "ac_user" "ac_team" "ac_team_user" "ac_role" "ac_role_principal_binding") }}{{ end -}}
-{{- if has $mode (list "dual" "v2_only") }}{{ $t = concat $t (list "iam_role" "iam_role_permission" "iam_grant" "iam_api_token" "iam_team" "iam_team_member" "iam_org_member" "iam_account" "akp_account_profile") }}{{ end -}}
-{{- $consoleIAM := (list "iam_role" "iam_role_permission" "iam_grant" "iam_api_token" "iam_team" "iam_team_member" "iam_org_member" "iam_account") -}}
+{{- if has $mode (list "dual" "v2_only") }}{{ $t = concat $t (list "iam_role" "iam_role_permission" "iam_grant" "iam_api_token" "iam_api_token_permission" "iam_team" "iam_team_member" "iam_org_member" "iam_account" "akp_account_profile") }}{{ end -}}
+{{- $consoleIAM := (list "iam_role" "iam_role_permission" "iam_grant" "iam_api_token" "iam_api_token_permission" "iam_team" "iam_team_member" "iam_org_member" "iam_account") -}}
 {{- range $prefix, $on := dict "tc_" (include "ace.trustConsoleInB3" .) "kp_" (include "ace.patchConsoleInB3" .) }}
 {{- if $on }}{{ range $consoleIAM }}{{ $t = append $t (printf "%s%s" $prefix .) }}{{ end }}{{ end -}}
 {{- end -}}
