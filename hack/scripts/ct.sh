@@ -92,6 +92,9 @@ for dir in charts/*/; do
             bash ./hack/scripts/install-gateway-crds.sh
             ct_cleanup=false
         fi
+        if [[ "$dir" = "casdoor" ]]; then
+            kubectl apply -n $ns -f hack/kubernetes/ct-postgres.yaml
+        fi
         if [[ "$dir" = "akp-installer-certified" ]]; then
             helm install -n $ns akp-installer-certified-crds charts/akp-installer-certified-crds
         fi

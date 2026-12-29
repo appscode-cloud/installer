@@ -1,0 +1,42 @@
+# Throwaway Postgres for chart tests (hack/scripts/ct.sh): charts that need an external database.
+apiVersion: v1
+kind: Service
+metadata:
+  name: ct-postgres
+spec:
+  ports:
+  - port: 5432
+  selector:
+    app: ct-postgres
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: ct-postgres
+  labels:
+    app: ct-postgres
+spec:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 999
+    fsGroup: 999
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+  - name: postgres
+    image: ghcr.io/appscode-images/postgres:18.3-bookworm
+    env:
+    - name: POSTGRES_PASSWORD
+      value: ct-password
+    ports:
+    - containerPort: 5432
+    securityContext:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop: ["ALL"]
+    volumeMounts:
+    - name: data
+      mountPath: /var/lib/postgresql
+  volumes:
+  - name: data
+    emptyDir: {}

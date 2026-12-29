@@ -1,0 +1,18 @@
+# The Postgres that hack/scripts/ct.sh runs in the test namespace (hack/kubernetes/ct-postgres.yaml).
+database:
+  host: ct-postgres
+  password: ct-password
+
+adminPassword: ct-password
+
+# ct.sh enforces the restricted Pod Security Standard on the test namespace.
+podSecurityContext:
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: ["ALL"]
+  runAsUser: 1000
