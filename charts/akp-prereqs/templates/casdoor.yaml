@@ -35,15 +35,30 @@ spec:
         checksum/conf: {{ include (print $.Template.BasePath "/secrets.yaml") . | sha256sum | trunc 16 }}
     spec:
       {{- include "akp-prereqs.imagePullSecrets" . | nindent 6 }}
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
       initContainers:
       - name: wait-for-postgres
         image: {{ include "akp-prereqs.image" (dict "root" . "image" .Values.postgres.image) }}
         imagePullPolicy: {{ .Values.postgres.image.pullPolicy }}
         command: ["sh", "-c", "until pg_isready -h {{ include "akp-prereqs.postgres" . }} -p 5432; do sleep 2; done"]
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: ["ALL"]
+          runAsNonRoot: true
+          runAsUser: 999
       containers:
       - name: casdoor
         image: {{ include "akp-prereqs.image" (dict "root" . "image" .Values.casdoor.image) }}
         imagePullPolicy: {{ .Values.casdoor.image.pullPolicy }}
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: ["ALL"]
+          runAsNonRoot: true
+          runAsUser: 1000
         ports:
         - name: http
           containerPort: 8000
