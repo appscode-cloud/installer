@@ -5,6 +5,18 @@ images:
   scaler: %s
   kubeRbacProxy:
     name: %s
+operator:
+  resources:
+    requests:
+      cpu: 50m
+interceptor:
+  resources:
+    requests:
+      cpu: 50m
+scaler:
+  resources:
+    requests:
+      cpu: 50m
 securityContext:
   allowPrivilegeEscalation: false
   capabilities:
