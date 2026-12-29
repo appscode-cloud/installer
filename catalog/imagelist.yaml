@@ -71,10 +71,10 @@
 - ghcr.io/sigilr/openbao:2.6.5-sigilr.1
 - ghcr.io/sigilr/openbao:2.6.5-sigilr.2
 - ghcr.io/sigilr/openbao:2.7.4-sigilr.0
-- ghcr.io/voyagermesh/crd-manager:v0.4.0
+- ghcr.io/voyagermesh/crd-manager:v0.5.0
 - ghcr.io/voyagermesh/echoserver:v20221109
-- ghcr.io/voyagermesh/envoy:v1.38.8-ac
-- ghcr.io/voyagermesh/gateway:v1.8.2
+- ghcr.io/voyagermesh/envoy:v1.38.8-tc
+- ghcr.io/voyagermesh/gateway:v1.8.2-tc
 - natsio/nats-box:0.13.8
 - natsio/nats-box:0.19.2
 - natsio/nats-server-config-reloader:0.22.3

@@ -101,7 +101,7 @@ cluster:
 envoy:
   provisionerType: Deployment # DaemonSet
   image: ghcr.io/voyagermesh/envoy
-  tag: "v1.38.8-ac"
+  tag: "v1.38.8-tc"
   resources: {}
   # replicas only applies when provisionerType is Deployment
   # replicas: 2
