@@ -1,0 +1,3 @@
+# The UI is installed without its hub. nginx resolves the upstream when it starts, so name a host that resolves.
+hub:
+  service: localhost
