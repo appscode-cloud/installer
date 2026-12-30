@@ -32,7 +32,7 @@ spec:
         image: {{ include "casdoor.initImage" . }}
         imagePullPolicy: {{ .Values.initContainer.image.pullPolicy }}
         {{- /* OpenShift's restricted SCC assigns the UID from the namespace's range. */}}
-        {{- if eq "true" ( include "casdoor.openshift" . ) }}
+        {{- if eq "true" ( include "distro.openshift" . ) }}
         securityContext:
           {{- toYaml (omit .Values.initContainer.securityContext "runAsUser" "runAsGroup" "fsGroup" "supplementalGroups") | nindent 10 }}
         {{- else }}

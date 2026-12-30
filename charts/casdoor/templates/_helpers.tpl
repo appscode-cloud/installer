@@ -78,6 +78,6 @@ imagePullSecrets:
 {{/*
 Returns whether the OpenShift distribution is used. Not named distro.openshift: ace, the parent chart, defines that.
 */}}
-{{- define "casdoor.openshift" -}}
+{{- define "distro.openshift" -}}
 {{- or (.Capabilities.APIVersions.Has "project.openshift.io/v1/Project") .Values.distro.openshift (dig "distro" "openshift" false (.Values.global | default dict)) -}}
 {{- end }}
