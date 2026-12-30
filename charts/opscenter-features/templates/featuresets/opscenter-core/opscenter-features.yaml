@@ -1,4 +1,5 @@
-{{- $vals := deepCopy .Values }}
+{{- /* featureSecurityContexts only shapes the values of other Features: the chart's defaults apply to it here. */}}
+{{- $vals := omit (deepCopy .Values) "featureSecurityContexts" }}
 {{- include "opscenter-features.unsetPaths" (dict "vals" $vals "paths" (include "opscenter-features.profileCredPaths" . | fromYamlArray)) }}
 
 apiVersion: ui.k8s.appscode.com/v1alpha1

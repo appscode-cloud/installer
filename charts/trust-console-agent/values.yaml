@@ -39,6 +39,23 @@ resources:
   limits:
     memory: 256Mi
 
+# Security options of the agent pods
+podSecurityContext: # +doc-gen:break
+  runAsNonRoot: true
+  runAsUser: 65534
+  fsGroup: 65534
+  seccompProfile:
+    type: RuntimeDefault
+# Security options of the agent container
+securityContext: # +doc-gen:break
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]
+
+distro:
+  openshift: false
+
 nodeSelector: {}
 tolerations: []
 affinity: {}

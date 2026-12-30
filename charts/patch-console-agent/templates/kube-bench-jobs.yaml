@@ -30,6 +30,7 @@
 
 {{- range $i := $instances }}
 {{- $role := $i.role }}
+{{- $jobValues := get (dict "control-plane" $jobs.controlPlane "node" $jobs.node "api" $jobs.api) $role }}
 {{- $targets := get $platform.targets $role }}
 ---
 # The {{ $role }} Job{{ if $i.node }} for node {{ $i.node }}{{ end }}: kube-bench run --targets {{ $targets }}
@@ -107,13 +108,14 @@ spec:
             - { key: node-role.kubernetes.io/master, operator: Exists, effect: NoSchedule }
             - { key: node-role.kubernetes.io/control-plane, operator: Exists, effect: NoSchedule }
           {{- end }}
+          {{- /* The host Jobs keep their IDs on OpenShift too: they read root's files. */}}
+          {{- if and (eq $role "api") (eq "true" (include "distro.openshift" $)) }}
           securityContext:
-            seccompProfile: { type: RuntimeDefault }
-            {{- if eq $role "api" }}
-            runAsNonRoot: true
-            runAsUser: 65534
-            runAsGroup: 65534
-            {{- end }}
+            {{- toYaml (omit $jobValues.podSecurityContext "runAsUser" "runAsGroup" "fsGroup" "supplementalGroups") | nindent 12 }}
+          {{- else }}
+          securityContext:
+            {{- toYaml $jobValues.podSecurityContext | nindent 12 }}
+          {{- end }}
           containers:
             - name: kube-bench
               image: {{ $image | quote }}
@@ -136,19 +138,17 @@ spec:
                   {{- end }}
                   if [ ! -s {{ $cmdFile }} ]; then cat /out/stdout.txt /out/stderr.txt >&2; exit "${rc:-1}"; fi
                   cat {{ $cmdFile }}
+              {{- $sc := deepCopy $jobValues.securityContext }}
+              {{- if and (ne $role "api") $jobs.hostCapabilities }}
+              {{- $capabilities := $sc.capabilities | default dict }}
+              {{- $_ := set $capabilities "add" $jobs.hostCapabilities }}
+              {{- $_ := set $sc "capabilities" $capabilities }}
+              {{- end }}
+              {{- if and (eq $role "api") (eq "true" (include "distro.openshift" $)) }}
+              {{- $sc = omit $sc "runAsUser" "runAsGroup" "fsGroup" "supplementalGroups" }}
+              {{- end }}
               securityContext:
-                allowPrivilegeEscalation: false
-                readOnlyRootFilesystem: true
-                privileged: false
-                capabilities:
-                  drop: [ALL]
-                  {{- if and (ne $role "api") $jobs.hostCapabilities }}
-                  add: {{ toJson $jobs.hostCapabilities }}
-                  {{- end }}
-                {{- if ne $role "api" }}
-                runAsUser: 0
-                runAsNonRoot: false
-                {{- end }}
+                {{- toYaml $sc | nindent 16 }}
               resources:
                 {{- toYaml $jobs.resources | nindent 16 }}
               volumeMounts:

@@ -27,6 +27,15 @@ initContainer:
     tag: 18.3-bookworm
     digest: ""
     pullPolicy: IfNotPresent
+  # Security options of the wait-for-db container
+  securityContext: # +doc-gen:break
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop: ["ALL"]
+    runAsNonRoot: true
+    runAsUser: 999
+    seccompProfile:
+      type: RuntimeDefault
 
 imagePullSecrets: []
 nameOverride: ""
@@ -51,6 +60,10 @@ nodeSelector: {}
 tolerations: []
 
 affinity: {}
+
+distro:
+  openshift: false
+  ubi: ""
 
 # The URL the browser reaches Casdoor at. Empty: `https://casdoor.<global.platform.host>`, with
 # `:<global.platform.httpsPort>` when that is not 443. Casdoor cannot be served under a path.

@@ -3,26 +3,10 @@
 
 {{ $defaults := dict }}
 {{- if eq (include "distro.openshift" $) "true" }}
-{{ $defaults = `
-kubestash:
-  runtimeSettings:
-    pod:
-      securityContext:
-        runAsUser: 65534
-        runAsNonRoot: true
-        seccompProfile:
-          type: RuntimeDefault
-    container:
-      securityContext:
-        runAsUser: 65534
-        runAsNonRoot: true
-        allowPrivilegeEscalation: false
-        capabilities:
-          drop:
-          - ALL
-        seccompProfile:
-          type: RuntimeDefault
-` | fromYaml }}
+{{ $sc := index $.Values.featureSecurityContexts "stash-presets" }}
+{{ $defaults = dict "kubestash" (dict "runtimeSettings" (dict
+  "pod" (dict "securityContext" (deepCopy $sc.podSecurityContext))
+  "container" (dict "securityContext" (deepCopy $sc.securityContext)))) }}
 {{- end }}
 
 {{ $vals := dig "values" dict . | deepCopy }}

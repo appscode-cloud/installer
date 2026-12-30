@@ -121,7 +121,9 @@
                     }
                   }
                 },
-                "api": { "type": "object", "properties": { "enabled": { "type": "boolean" }, "egress": { "type": "object", "properties": { "to": { "type": "array" } } } } }
+                "controlPlane": { "type": "object", "properties": { "podSecurityContext": { "type": "object" }, "securityContext": { "type": "object" } } },
+                "node": { "type": "object", "properties": { "podSecurityContext": { "type": "object" }, "securityContext": { "type": "object" } } },
+                "api": { "type": "object", "properties": { "podSecurityContext": { "type": "object" }, "securityContext": { "type": "object" }, "enabled": { "type": "boolean" }, "egress": { "type": "object", "properties": { "to": { "type": "array" } } } } }
               }
             }
           }
@@ -140,6 +142,7 @@
     },
     "podSecurityContext": { "type": "object" },
     "containerSecurityContext": { "type": "object" },
+    "distro": { "type": "object", "properties": { "openshift": { "type": "boolean" } } },
     "networkPolicy": { "type": "object", "properties": { "enabled": { "type": "boolean" } } }
   },
   "allOf": [

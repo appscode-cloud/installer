@@ -269,6 +269,20 @@ ingress-only deployments do not need it.
 {{- end }}
 
 {{/*
+Renders the security context .sc. The .fill keys that .sc does not set, and the .override keys that it does, take .uid.
+*/}}
+{{- define "ace.securityContext" -}}
+{{- $sc := deepCopy (.sc | default dict) -}}
+{{- range $key := .fill -}}
+{{- if not (hasKey $sc $key) -}}{{- $_ := set $sc $key $.uid -}}{{- end -}}
+{{- end -}}
+{{- range $key := .override -}}
+{{- if hasKey $sc $key -}}{{- $_ := set $sc $key $.uid -}}{{- end -}}
+{{- end -}}
+{{- toYaml $sc -}}
+{{- end }}
+
+{{/*
 Returns whether the OpenShift distribution is used
 */}}
 {{- define "distro.openshift" -}}

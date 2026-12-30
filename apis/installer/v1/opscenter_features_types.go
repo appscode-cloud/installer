@@ -58,6 +58,16 @@ type OpscenterFeaturesSpec struct {
 	LicenseServer    LicenseServerSpec        `json:"licenseServer"`
 	// +optional
 	Distro shared.DistroSpec `json:"distro"`
+	// Security contexts of the workloads whose Helm values this chart writes
+	// +optional
+	FeatureSecurityContexts OpscenterSecurityContexts `json:"featureSecurityContexts"`
+}
+
+type OpscenterSecurityContexts struct {
+	// +optional
+	Reloader FeatureSecurityContext `json:"reloader"`
+	// +optional
+	KedaAddOnsHTTP FeatureSecurityContext `json:"keda-add-ons-http"`
 }
 
 type OpscenterHelmSpec struct {

@@ -64,8 +64,27 @@ type AceInstallerSpec struct {
 	// (ghcr.io by default), so that ghcr.io/appscode-charts images can be served
 	// from within the cluster.
 	Regcache RegcacheSpec `json:"regcache"`
+	// Security contexts of the workloads whose Helm values the installer writes
+	// +optional
+	FeatureSecurityContexts AceInstallerSecurityContexts `json:"featureSecurityContexts"`
 	// +optional
 	Options string `json:"options"`
+}
+
+type AceInstallerSecurityContexts struct {
+	// +optional
+	Reloader FeatureSecurityContext `json:"reloader"`
+	// +optional
+	StashPresets FeatureSecurityContext `json:"stash-presets"`
+	// +optional
+	Vcluster FeatureSecurityContext `json:"vcluster"`
+}
+
+type FeatureSecurityContext struct {
+	// +optional
+	PodSecurityContext *core.PodSecurityContext `json:"podSecurityContext,omitempty"`
+	// +optional
+	SecurityContext *core.SecurityContext `json:"securityContext,omitempty"`
 }
 
 type AceInstallerPrecheckSpec struct {

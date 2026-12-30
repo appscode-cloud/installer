@@ -26,31 +26,13 @@ spec:
           {{- toYaml .Values.settings.cache.resources | nindent 10 }}
     {{- if eq (include "distro.openshift" $) "true" }}
         securityContext:
-          allowPrivilegeEscalation: false
-          capabilities:
-            drop:
-            - ALL
-          runAsGroup: {{ .Values.securityContext.runAsUser }}
-          runAsNonRoot: true
-          runAsUser: {{ .Values.securityContext.runAsUser }}
-          seccompProfile:
-            type: RuntimeDefault
+          {{- include "ace.securityContext" (dict "sc" .Values.settings.cache.securityContext "uid" .Values.securityContext.runAsUser "fill" (list "runAsGroup" "runAsUser")) | nindent 10 }}
       initContainers:
       - name: redis-init
         securityContext:
-          allowPrivilegeEscalation: false
-          capabilities:
-            drop:
-            - ALL
-          runAsGroup: {{ .Values.securityContext.runAsUser }}
-          runAsNonRoot: true
-          runAsUser: {{ .Values.securityContext.runAsUser }}
-          seccompProfile:
-            type: RuntimeDefault
+          {{- include "ace.securityContext" (dict "sc" .Values.settings.cache.initSecurityContext "uid" .Values.securityContext.runAsUser "fill" (list "runAsGroup" "runAsUser")) | nindent 10 }}
       securityContext:
-        fsGroup: {{ .Values.securityContext.runAsUser }}
-        runAsUser: {{ .Values.securityContext.runAsUser }}
-        runAsGroup: {{ .Values.securityContext.runAsUser }}
+        {{- include "ace.securityContext" (dict "sc" .Values.settings.cache.podSecurityContext "uid" .Values.securityContext.runAsUser "fill" (list "fsGroup" "runAsUser" "runAsGroup")) | nindent 8 }}
     {{- end }}
   deletionPolicy: {{ .Values.settings.cache.deletionPolicy }}
   configuration:
@@ -70,15 +52,7 @@ spec:
       {{- end }}
       {{- if eq (include "distro.openshift" $) "true" }}
         securityContext:
-          allowPrivilegeEscalation: false
-          capabilities:
-            drop:
-            - ALL
-          runAsGroup: {{ .Values.securityContext.runAsUser }}
-          runAsNonRoot: true
-          runAsUser: {{ .Values.securityContext.runAsUser }}
-          seccompProfile:
-            type: RuntimeDefault
+          {{- include "ace.securityContext" (dict "sc" .Values.settings.cache.exporterSecurityContext "uid" .Values.securityContext.runAsUser "fill" (list "runAsGroup" "runAsUser")) | nindent 10 }}
       {{- end }}
       {{- end }}
       serviceMonitor:

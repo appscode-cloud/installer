@@ -30,18 +30,9 @@ spec:
           {{- toYaml .Values.settings.pgpool.resources | nindent 10 }}
     {{- if eq (include "distro.openshift" $) "true" }}
         securityContext:
-          runAsGroup: 0
-          runAsUser: {{ .Values.securityContext.runAsUser }}
-          capabilities:
-            drop:
-            - ALL
-          runAsNonRoot: true
-          seccompProfile:
-            type: RuntimeDefault
+          {{- include "ace.securityContext" (dict "sc" .Values.settings.pgpool.securityContext "uid" .Values.securityContext.runAsUser "fill" (list "runAsUser")) | nindent 10 }}
       securityContext:
-        fsGroup: {{ .Values.securityContext.runAsUser }}
-        runAsUser: {{ .Values.securityContext.runAsUser }}
-        runAsGroup: 0
+        {{- include "ace.securityContext" (dict "sc" .Values.settings.pgpool.podSecurityContext "uid" .Values.securityContext.runAsUser "fill" (list "fsGroup" "runAsUser")) | nindent 8 }}
     {{- end }}
 {{- if .Values.global.monitoring }}
   monitor:
@@ -55,15 +46,7 @@ spec:
       {{- end }}
       {{- if eq (include "distro.openshift" $) "true" }}
         securityContext:
-          allowPrivilegeEscalation: false
-          capabilities:
-            drop:
-            - ALL
-          runAsGroup: {{ .Values.securityContext.runAsUser }}
-          runAsNonRoot: true
-          runAsUser: {{ .Values.securityContext.runAsUser }}
-          seccompProfile:
-            type: RuntimeDefault
+          {{- include "ace.securityContext" (dict "sc" .Values.settings.pgpool.exporterSecurityContext "uid" .Values.securityContext.runAsUser "fill" (list "runAsGroup" "runAsUser")) | nindent 10 }}
       {{- end }}
       {{- end }}
       serviceMonitor:

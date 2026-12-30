@@ -74,3 +74,10 @@ imagePullSecrets:
 {{- printf "https://casdoor.%s%s" (required "global.platform.host (or publicUrl) is required" $g.host) (ternary "" (printf ":%d" $port) (eq $port 443)) -}}
 {{- end -}}
 {{- end }}
+
+{{/*
+Returns whether the OpenShift distribution is used. Not named distro.openshift: ace, the parent chart, defines that.
+*/}}
+{{- define "casdoor.openshift" -}}
+{{- or (.Capabilities.APIVersions.Has "project.openshift.io/v1/Project") .Values.distro.openshift (dig "distro" "openshift" false (.Values.global | default dict)) -}}
+{{- end }}

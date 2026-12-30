@@ -21,12 +21,13 @@ spec:
       {{- end }}
       # Long enough for the outbox to drain after the receiver stops taking exports.
       terminationGracePeriodSeconds: 45
+      {{- if eq "true" ( include "distro.openshift" . ) }}
       securityContext:
-        runAsNonRoot: true
-        runAsUser: 65534
-        fsGroup: 65534
-        seccompProfile:
-          type: RuntimeDefault
+        {{- toYaml (omit .Values.podSecurityContext "runAsUser" "runAsGroup" "fsGroup" "supplementalGroups") | nindent 8 }}
+      {{- else }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      {{- end }}
       containers:
         - name: agent
           image: {{ include "agent.image" . }}
@@ -103,11 +104,13 @@ spec:
             httpGet: {path: /healthz, port: health}
             periodSeconds: 20
           resources: {{- toYaml .Values.resources | nindent 12 }}
+          {{- if eq "true" ( include "distro.openshift" . ) }}
           securityContext:
-            allowPrivilegeEscalation: false
-            readOnlyRootFilesystem: true
-            capabilities:
-              drop: ["ALL"]
+            {{- toYaml (omit .Values.securityContext "runAsUser" "runAsGroup" "fsGroup" "supplementalGroups") | nindent 12 }}
+          {{- else }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          {{- end }}
           volumeMounts:
             - name: data
               mountPath: /var/lib/trust-console-agent

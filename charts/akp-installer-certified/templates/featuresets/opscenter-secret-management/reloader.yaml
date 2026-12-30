@@ -5,17 +5,16 @@
 image:
   repository: %s
 reloader:
-  deployment:
-    securityContext:
-      seccompProfile:
-        type: RuntimeDefault
-    containerSecurityContext:
-      capabilities:
-        drop:
-          - ALL
-      allowPrivilegeEscalation: false
   readOnlyRootFileSystem: true
 ` (include "image.ghcr" (merge (dict "_repo" "stakater/reloader") $)) | fromYaml }}
+
+{{ $podSC := deepCopy (index $.Values.featureSecurityContexts "reloader" "podSecurityContext") }}
+{{ $sc := deepCopy (index $.Values.featureSecurityContexts "reloader" "securityContext") }}
+{{- if eq (include "distro.openshift" $) "true" }}
+{{ $podSC = omit $podSC "runAsUser" "runAsGroup" "fsGroup" "supplementalGroups" }}
+{{ $sc = omit $sc "runAsUser" "runAsGroup" "fsGroup" "supplementalGroups" }}
+{{- end }}
+{{ $_ := set $defaults.reloader "deployment" (dict "securityContext" $podSC "containerSecurityContext" $sc) }}
 
 {{ $vals := dig "values" dict . }}
 {{ $vals = mergeOverwrite $defaults $vals }}

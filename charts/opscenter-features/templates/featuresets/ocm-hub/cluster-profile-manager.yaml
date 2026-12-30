@@ -13,7 +13,7 @@ helm:
   $.Values.helm.createNamespace
   | fromYaml }}
 
-{{ $vals :=  (omit $.Values "clusterMetadata") | deepCopy }}
+{{ $vals :=  (omit $.Values "clusterMetadata" "featureSecurityContexts") | deepCopy }}
 {{- include "opscenter-features.unsetPaths" (dict "vals" $vals "paths" (include "opscenter-features.profileCredPaths" $ | fromYamlArray)) }}
 {{ $vals = mergeOverwrite $defaults $vals }}
 

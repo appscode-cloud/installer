@@ -1,5 +1,5 @@
 {{- if include "ace.feature" (dict "root" . "name" "db") -}}
-{{- $dbUser := ternary .Values.securityContext.runAsUser 70 (eq (include "distro.openshift" $) "true") }}
+{{- $dbOverride := ternary (list "runAsUser" "runAsGroup" "fsGroup") (list) (eq (include "distro.openshift" $) "true") }}
 {{- $resizePolicy := list (dict "resourceName" "cpu" "restartPolicy" "NotRequired") (dict "resourceName" "memory" "restartPolicy" "NotRequired") }}
 apiVersion: kubedb.com/v1
 kind: Postgres
@@ -37,14 +37,7 @@ spec:
         resources:
           {{- toYaml .Values.settings.db.resources | nindent 10 }}
         securityContext:
-          runAsGroup: {{ $dbUser }}
-          runAsUser: {{ $dbUser }}
-          capabilities:
-            drop:
-            - ALL
-          runAsNonRoot: true
-          seccompProfile:
-            type: RuntimeDefault
+          {{- include "ace.securityContext" (dict "sc" .Values.settings.db.securityContext "uid" .Values.securityContext.runAsUser "override" $dbOverride) | nindent 10 }}
       - name: pg-coordinator
         resizePolicy:
           {{- toYaml $resizePolicy | nindent 8 }}
@@ -55,29 +48,13 @@ spec:
             cpu: 200m
             memory: 256Mi
         securityContext:
-          runAsGroup: {{ $dbUser }}
-          runAsUser: {{ $dbUser }}
-          capabilities:
-            drop:
-            - ALL
-          runAsNonRoot: true
-          seccompProfile:
-            type: RuntimeDefault
+          {{- include "ace.securityContext" (dict "sc" .Values.settings.db.coordinatorSecurityContext "uid" .Values.securityContext.runAsUser "override" $dbOverride) | nindent 10 }}
       initContainers:
       - name: postgres-init-container
         securityContext:
-          runAsGroup: {{ $dbUser }}
-          runAsUser: {{ $dbUser }}
-          capabilities:
-            drop:
-            - ALL
-          runAsNonRoot: true
-          seccompProfile:
-            type: RuntimeDefault
+          {{- include "ace.securityContext" (dict "sc" .Values.settings.db.initSecurityContext "uid" .Values.securityContext.runAsUser "override" $dbOverride) | nindent 10 }}
       securityContext:
-        fsGroup: {{ $dbUser }}
-        runAsUser: {{ $dbUser }}
-        runAsGroup: {{ $dbUser }}
+        {{- include "ace.securityContext" (dict "sc" .Values.settings.db.podSecurityContext "uid" .Values.securityContext.runAsUser "override" $dbOverride) | nindent 8 }}
   deletionPolicy: {{ .Values.settings.db.deletionPolicy }}
   authSecret:
     name: {{ include "ace.fullname" . }}-db-auth
@@ -101,15 +78,7 @@ spec:
       {{- end }}
       {{- if eq (include "distro.openshift" $) "true" }}
         securityContext:
-          allowPrivilegeEscalation: false
-          capabilities:
-            drop:
-            - ALL
-          runAsGroup: {{ .Values.securityContext.runAsUser }}
-          runAsNonRoot: true
-          runAsUser: {{ .Values.securityContext.runAsUser }}
-          seccompProfile:
-            type: RuntimeDefault
+          {{- include "ace.securityContext" (dict "sc" .Values.settings.db.exporterSecurityContext "uid" .Values.securityContext.runAsUser "fill" (list "runAsGroup" "runAsUser")) | nindent 10 }}
       {{- end }}
       {{- end }}
       serviceMonitor:
