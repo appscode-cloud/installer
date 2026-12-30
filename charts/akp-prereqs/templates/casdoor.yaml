@@ -35,30 +35,36 @@ spec:
         checksum/conf: {{ include (print $.Template.BasePath "/secrets.yaml") . | sha256sum | trunc 16 }}
     spec:
       {{- include "akp-prereqs.imagePullSecrets" . | nindent 6 }}
+      {{- if eq "true" ( include "distro.openshift" . ) }}
       securityContext:
-        seccompProfile:
-          type: RuntimeDefault
+        {{- toYaml (omit .Values.casdoor.podSecurityContext "runAsUser" "runAsGroup" "fsGroup" "supplementalGroups") | nindent 8 }}
+      {{- else }}
+      securityContext:
+        {{- toYaml .Values.casdoor.podSecurityContext | nindent 8 }}
+      {{- end }}
       initContainers:
       - name: wait-for-postgres
         image: {{ include "akp-prereqs.image" (dict "root" . "image" .Values.postgres.image) }}
         imagePullPolicy: {{ .Values.postgres.image.pullPolicy }}
         command: ["sh", "-c", "until pg_isready -h {{ include "akp-prereqs.postgres" . }} -p 5432; do sleep 2; done"]
+        {{- if eq "true" ( include "distro.openshift" . ) }}
         securityContext:
-          allowPrivilegeEscalation: false
-          capabilities:
-            drop: ["ALL"]
-          runAsNonRoot: true
-          runAsUser: 999
+          {{- toYaml (omit .Values.postgres.securityContext "runAsUser" "runAsGroup" "fsGroup" "supplementalGroups") | nindent 10 }}
+        {{- else }}
+        securityContext:
+          {{- toYaml .Values.postgres.securityContext | nindent 10 }}
+        {{- end }}
       containers:
       - name: casdoor
         image: {{ include "akp-prereqs.image" (dict "root" . "image" .Values.casdoor.image) }}
         imagePullPolicy: {{ .Values.casdoor.image.pullPolicy }}
+        {{- if eq "true" ( include "distro.openshift" . ) }}
         securityContext:
-          allowPrivilegeEscalation: false
-          capabilities:
-            drop: ["ALL"]
-          runAsNonRoot: true
-          runAsUser: 1000
+          {{- toYaml (omit .Values.casdoor.securityContext "runAsUser" "runAsGroup" "fsGroup" "supplementalGroups") | nindent 10 }}
+        {{- else }}
+        securityContext:
+          {{- toYaml .Values.casdoor.securityContext | nindent 10 }}
+        {{- end }}
         ports:
         - name: http
           containerPort: 8000

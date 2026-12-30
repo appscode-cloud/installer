@@ -36,6 +36,18 @@ postgres:
   databases:
     akp: {name: akp, user: akp}
     casdoor: {name: casdoor, user: casdoor}
+  # Security options of the Postgres pod
+  podSecurityContext: # +doc-gen:break
+    fsGroup: 999
+    seccompProfile:
+      type: RuntimeDefault
+  # Security options of the postgres container, and of Casdoor's wait-for-postgres init container (same image)
+  securityContext: # +doc-gen:break
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop: ["ALL"]
+    runAsNonRoot: true
+    runAsUser: 999
   resources:
     requests: {cpu: 250m, memory: 512Mi}
 
@@ -69,6 +81,17 @@ casdoor:
     username: admin
     email: admin@akp.local
     displayName: Administrator
+  # Security options of the Casdoor pod
+  podSecurityContext: # +doc-gen:break
+    seccompProfile:
+      type: RuntimeDefault
+  # Security options of the casdoor container
+  securityContext: # +doc-gen:break
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop: ["ALL"]
+    runAsNonRoot: true
+    runAsUser: 1000
   resources:
     requests: {cpu: 100m, memory: 256Mi}
 
@@ -79,3 +102,17 @@ nats:
     tag: 0.19.2
     digest: ""
     pullPolicy: IfNotPresent
+  # Security options of the nats-keys Job pod
+  podSecurityContext: # +doc-gen:break
+    runAsNonRoot: true
+    runAsUser: 65534
+    seccompProfile:
+      type: RuntimeDefault
+  # Security options of the nsc container
+  securityContext: # +doc-gen:break
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop: ["ALL"]
+
+distro:
+  openshift: false

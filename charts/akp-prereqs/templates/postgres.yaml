@@ -65,22 +65,26 @@ spec:
         {{- include "akp-prereqs.selector" (dict "root" . "component" "postgres") | nindent 8 }}
     spec:
       {{- include "akp-prereqs.imagePullSecrets" . | nindent 6 }}
+      {{- if eq "true" ( include "distro.openshift" . ) }}
       securityContext:
-        fsGroup: 999
-        seccompProfile:
-          type: RuntimeDefault
+        {{- toYaml (omit $pg.podSecurityContext "runAsUser" "runAsGroup" "fsGroup" "supplementalGroups") | nindent 8 }}
+      {{- else }}
+      securityContext:
+        {{- toYaml $pg.podSecurityContext | nindent 8 }}
+      {{- end }}
       containers:
       - name: postgres
         image: {{ include "akp-prereqs.image" (dict "root" . "image" $pg.image) }}
         imagePullPolicy: {{ $pg.image.pullPolicy }}
         # pgoutbox reads the WAL of the akp database (outbox-syncer writes OpenFGA's tuples from it).
         args: ["-c", "wal_level=logical", "-c", "max_replication_slots=10", "-c", "max_wal_senders=10"]
+        {{- if eq "true" ( include "distro.openshift" . ) }}
         securityContext:
-          allowPrivilegeEscalation: false
-          capabilities:
-            drop: ["ALL"]
-          runAsNonRoot: true
-          runAsUser: 999
+          {{- toYaml (omit $pg.securityContext "runAsUser" "runAsGroup" "fsGroup" "supplementalGroups") | nindent 10 }}
+        {{- else }}
+        securityContext:
+          {{- toYaml $pg.securityContext | nindent 10 }}
+        {{- end }}
         env:
         - name: PGDATA
           value: /var/lib/postgresql/data/pgdata
