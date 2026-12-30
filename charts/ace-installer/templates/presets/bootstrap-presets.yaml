@@ -195,6 +195,12 @@ vcluster:
         image:
           registry: "%s"
           repository: "loft-sh/vcluster-oss"
+        security:
+          podSecurityContext:
+            fsGroup: 65534
+          containerSecurityContext:
+            runAsUser: 65534
+            runAsNonRoot: true
 `
   (dig "vcluster" "version" .Chart.AppVersion $.Values.helm.releases)
   (ternary (include "image.dockerHub" (merge (dict "_repo" "redhat/ubi10-minimal") $)) (include "image.dockerLibrary" (merge (dict "_repo" "alpine:3.20") $)) (eq (include "distro.openshift" $) "true"))
@@ -206,8 +212,6 @@ vcluster:
   (include "registry.kubernetes" $)
   (include "registry.ghcr" $)
   | fromYaml }}
-{{ $vclusterSC := index $.Values.featureSecurityContexts "vcluster" }}
-{{ $_ := set $vcluster.vcluster.values.controlPlane.statefulSet "security" (dict "podSecurityContext" (deepCopy $vclusterSC.podSecurityContext) "containerSecurityContext" (deepCopy $vclusterSC.securityContext)) }}
 {{ $helmreleases = mergeOverwrite $helmreleases $vcluster }}
 
 {{ $_ := set $vals.helm "releases" $helmreleases }}

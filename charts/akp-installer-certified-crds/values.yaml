@@ -331,44 +331,4 @@ regcache:
   distro:
     openshift: false
     ubi: ""
-# Security contexts of the workloads whose Helm values this chart writes
-featureSecurityContexts:
-  reloader:
-    # Security options of the reloader pod
-    podSecurityContext: # +doc-gen:break
-      seccompProfile:
-        type: RuntimeDefault
-    # Security options of the reloader container
-    securityContext: # +doc-gen:break
-      capabilities:
-        drop:
-        - ALL
-      allowPrivilegeEscalation: false
-  # Set on OpenShift only, where the fixed user ID is kept
-  stash-presets:
-    # Security options of the KubeStash job pods
-    podSecurityContext: # +doc-gen:break
-      runAsUser: 65534
-      runAsNonRoot: true
-      seccompProfile:
-        type: RuntimeDefault
-    # Security options of the KubeStash job containers
-    securityContext: # +doc-gen:break
-      runAsUser: 65534
-      runAsNonRoot: true
-      allowPrivilegeEscalation: false
-      capabilities:
-        drop:
-        - ALL
-      seccompProfile:
-        type: RuntimeDefault
-  # The fixed IDs are kept on every distribution: without them the vcluster chart's own defaults (root) apply.
-  vcluster:
-    # Security options of the vcluster pod
-    podSecurityContext: # +doc-gen:break
-      fsGroup: 65534
-    # Security options of the vcluster container
-    securityContext: # +doc-gen:break
-      runAsUser: 65534
-      runAsNonRoot: true
 options: ""

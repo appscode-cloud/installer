@@ -546,14 +546,12 @@ type IamCasdoorSettings struct {
 }
 
 type Settings struct {
-	Iam   IamSettings   `json:"iam"`
-	DB    DBSettings    `json:"db"`
-	Cache CacheSettings `json:"cache"`
-	// +optional
-	ClusterBackup ClusterBackupSettings `json:"clusterBackup"`
-	Smtp          SmtpSettings          `json:"smtp"`
-	Nats          NatsSettings          `json:"nats"`
-	OpenFGA       OpenFGASettings       `json:"openfga"`
+	Iam     IamSettings     `json:"iam"`
+	DB      DBSettings      `json:"db"`
+	Cache   CacheSettings   `json:"cache"`
+	Smtp    SmtpSettings    `json:"smtp"`
+	Nats    NatsSettings    `json:"nats"`
+	OpenFGA OpenFGASettings `json:"openfga"`
 	// +optional
 	TrustConsole TrustConsoleSettings `json:"trustConsole"`
 	// +optional
@@ -577,17 +575,6 @@ type PgPoolSettings struct {
 	Resources core.ResourceRequirements `json:"resources"`
 	// +optional
 	Config map[string]string `json:"config,omitempty"`
-	// +optional
-	PodSecurityContext *core.PodSecurityContext `json:"podSecurityContext,omitempty"`
-	// +optional
-	SecurityContext *core.SecurityContext `json:"securityContext,omitempty"`
-	// +optional
-	ExporterSecurityContext *core.SecurityContext `json:"exporterSecurityContext,omitempty"`
-}
-
-type ClusterBackupSettings struct {
-	// +optional
-	SecurityContext *core.SecurityContext `json:"securityContext,omitempty"`
 }
 
 type DBSettings struct {
@@ -601,20 +588,6 @@ type DBSettings struct {
 	Resources      core.ResourceRequirements `json:"resources"`
 	Auth           BasicAuth                 `json:"auth"`
 	LogSQL         bool                      `json:"logSQL"`
-	// +optional
-	PodSecurityContext *core.PodSecurityContext `json:"podSecurityContext,omitempty"`
-	// +optional
-	SecurityContext *core.SecurityContext `json:"securityContext,omitempty"`
-	// +optional
-	CoordinatorSecurityContext *core.SecurityContext `json:"coordinatorSecurityContext,omitempty"`
-	// +optional
-	InitSecurityContext *core.SecurityContext `json:"initSecurityContext,omitempty"`
-	// +optional
-	ExporterSecurityContext *core.SecurityContext `json:"exporterSecurityContext,omitempty"`
-	// +optional
-	ArchiverSecurityContext *core.SecurityContext `json:"archiverSecurityContext,omitempty"`
-	// +optional
-	BackupSecurityContext *core.SecurityContext `json:"backupSecurityContext,omitempty"`
 }
 
 type CacheSettings struct {
@@ -624,16 +597,6 @@ type CacheSettings struct {
 	Persistence    PersistenceSpec           `json:"persistence"`
 	Resources      core.ResourceRequirements `json:"resources"`
 	Auth           BasicAuth                 `json:"auth"`
-	// +optional
-	PodSecurityContext *core.PodSecurityContext `json:"podSecurityContext,omitempty"`
-	// +optional
-	SecurityContext *core.SecurityContext `json:"securityContext,omitempty"`
-	// +optional
-	InitSecurityContext *core.SecurityContext `json:"initSecurityContext,omitempty"`
-	// +optional
-	ExporterSecurityContext *core.SecurityContext `json:"exporterSecurityContext,omitempty"`
-	// +optional
-	BackupSecurityContext *core.SecurityContext `json:"backupSecurityContext,omitempty"`
 }
 
 type BasicAuth struct {

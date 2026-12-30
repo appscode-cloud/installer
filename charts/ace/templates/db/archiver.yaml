@@ -1,5 +1,17 @@
 {{- if include "ace.feature" (dict "root" . "name" "db") -}}
-{{ $csc := include "ace.securityContext" (dict "sc" .Values.settings.db.archiverSecurityContext "uid" .Values.securityContext.runAsUser "fill" (list "runAsUser")) | fromYaml }}
+{{ $csc := printf `
+allowPrivilegeEscalation: false
+capabilities:
+  drop:
+    - ALL
+runAsGroup: 0
+runAsNonRoot: true
+runAsUser: %v
+seccompProfile:
+  type: RuntimeDefault
+`
+  .Values.securityContext.runAsUser
+  | fromYaml }}
 
 apiVersion: archiver.kubedb.com/v1alpha1
 kind: PostgresArchiver

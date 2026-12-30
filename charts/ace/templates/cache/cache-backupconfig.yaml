@@ -1,5 +1,17 @@
 {{- if include "ace.feature" (dict "root" . "name" "cache") -}}
-{{ $csc := include "ace.securityContext" (dict "sc" .Values.settings.cache.backupSecurityContext "uid" .Values.securityContext.runAsUser "fill" (list "runAsUser")) | fromYaml }}
+{{ $csc := printf `
+allowPrivilegeEscalation: false
+capabilities:
+  drop:
+    - ALL
+runAsGroup: 0
+runAsNonRoot: true
+runAsUser: %v
+seccompProfile:
+  type: RuntimeDefault
+`
+  .Values.securityContext.runAsUser
+  | fromYaml }}
 
 apiVersion: core.kubestash.com/v1alpha1
 kind: BackupConfiguration

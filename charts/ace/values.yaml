@@ -453,71 +453,6 @@ settings:
       username: postgres
       password: "xyz"
     logSQL: false
-    # Security contexts of the KubeDB Postgres. On OpenShift its user and group IDs are replaced by securityContext.runAsUser
-    # Security options of the Postgres pods
-    podSecurityContext: # +doc-gen:break
-      fsGroup: 70
-      runAsUser: 70
-      runAsGroup: 70
-    # Security options of the postgres container
-    securityContext: # +doc-gen:break
-      runAsGroup: 70
-      runAsUser: 70
-      capabilities:
-        drop:
-        - ALL
-      runAsNonRoot: true
-      seccompProfile:
-        type: RuntimeDefault
-    # Security options of the pg-coordinator container
-    coordinatorSecurityContext: # +doc-gen:break
-      runAsGroup: 70
-      runAsUser: 70
-      capabilities:
-        drop:
-        - ALL
-      runAsNonRoot: true
-      seccompProfile:
-        type: RuntimeDefault
-    # Security options of the postgres-init-container
-    initSecurityContext: # +doc-gen:break
-      runAsGroup: 70
-      runAsUser: 70
-      capabilities:
-        drop:
-        - ALL
-      runAsNonRoot: true
-      seccompProfile:
-        type: RuntimeDefault
-    # Security options of the exporter. On OpenShift only. Unset user and group IDs are taken from securityContext.runAsUser
-    exporterSecurityContext: # +doc-gen:break
-      allowPrivilegeEscalation: false
-      capabilities:
-        drop:
-        - ALL
-      runAsNonRoot: true
-      seccompProfile:
-        type: RuntimeDefault
-    # Security options of the archiver jobs. An unset runAsUser is taken from securityContext.runAsUser
-    archiverSecurityContext: # +doc-gen:break
-      allowPrivilegeEscalation: false
-      capabilities:
-        drop:
-        - ALL
-      runAsGroup: 0
-      runAsNonRoot: true
-      seccompProfile:
-        type: RuntimeDefault
-    # Security options of the backup jobs. An unset runAsUser is taken from securityContext.runAsUser
-    backupSecurityContext: # +doc-gen:break
-      allowPrivilegeEscalation: false
-      capabilities:
-        drop:
-        - ALL
-      runAsGroup: 0
-      runAsNonRoot: true
-      seccompProfile:
-        type: RuntimeDefault
   pgpool:
     enabled: true
     replicas: 2
@@ -541,27 +476,6 @@ settings:
       requests:
         memory: 256Mi
         cpu: 250m
-    # Security options of the Pgpool pods. On OpenShift only. Unset user and group IDs are taken from securityContext.runAsUser
-    podSecurityContext: # +doc-gen:break
-      runAsGroup: 0
-    # Security options of the pgpool container. On OpenShift only. Unset user and group IDs are taken from securityContext.runAsUser
-    securityContext: # +doc-gen:break
-      runAsGroup: 0
-      capabilities:
-        drop:
-        - ALL
-      runAsNonRoot: true
-      seccompProfile:
-        type: RuntimeDefault
-    # Security options of the exporter. On OpenShift only. Unset user and group IDs are taken from securityContext.runAsUser
-    exporterSecurityContext: # +doc-gen:break
-      allowPrivilegeEscalation: false
-      capabilities:
-        drop:
-        - ALL
-      runAsNonRoot: true
-      seccompProfile:
-        type: RuntimeDefault
   cache:
     version: "7.2.17"
     cacheInterval: 60
@@ -575,56 +489,6 @@ settings:
       username: root
       password: "xyz"
     deletionPolicy: Halt
-    # Security options of the Redis pods. On OpenShift only. Unset user and group IDs are taken from securityContext.runAsUser
-    podSecurityContext: {}
-    # Security options of the redis container. On OpenShift only. Unset user and group IDs are taken from securityContext.runAsUser
-    securityContext: # +doc-gen:break
-      allowPrivilegeEscalation: false
-      capabilities:
-        drop:
-        - ALL
-      runAsNonRoot: true
-      seccompProfile:
-        type: RuntimeDefault
-    # Security options of the redis-init container. On OpenShift only. Unset user and group IDs are taken from securityContext.runAsUser
-    initSecurityContext: # +doc-gen:break
-      allowPrivilegeEscalation: false
-      capabilities:
-        drop:
-        - ALL
-      runAsNonRoot: true
-      seccompProfile:
-        type: RuntimeDefault
-    # Security options of the exporter. On OpenShift only. Unset user and group IDs are taken from securityContext.runAsUser
-    exporterSecurityContext: # +doc-gen:break
-      allowPrivilegeEscalation: false
-      capabilities:
-        drop:
-        - ALL
-      runAsNonRoot: true
-      seccompProfile:
-        type: RuntimeDefault
-    # Security options of the backup jobs. An unset runAsUser is taken from securityContext.runAsUser
-    backupSecurityContext: # +doc-gen:break
-      allowPrivilegeEscalation: false
-      capabilities:
-        drop:
-        - ALL
-      runAsGroup: 0
-      runAsNonRoot: true
-      seccompProfile:
-        type: RuntimeDefault
-  clusterBackup:
-    # Security options of the cluster resource backup jobs. An unset runAsUser is taken from securityContext.runAsUser
-    securityContext: # +doc-gen:break
-      allowPrivilegeEscalation: false
-      capabilities:
-        drop:
-        - ALL
-      runAsGroup: 0
-      runAsNonRoot: true
-      seccompProfile:
-        type: RuntimeDefault
   # Mail service
   smtp:
     # mailerServiceType: smtp

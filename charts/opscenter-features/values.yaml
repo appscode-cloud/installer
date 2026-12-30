@@ -275,33 +275,6 @@ licenseServer:
   baseURL: ""
   token: ""
   caBundle: ""
-# Security contexts of the workloads whose Helm values this chart writes
-featureSecurityContexts:
-  reloader:
-    # Security options of the reloader pod
-    podSecurityContext: # +doc-gen:break
-      seccompProfile:
-        type: RuntimeDefault
-    # Security options of the reloader container
-    securityContext: # +doc-gen:break
-      capabilities:
-        drop:
-        - ALL
-      allowPrivilegeEscalation: false
-  keda-add-ons-http:
-    # Security options of the KEDA HTTP add-on containers
-    securityContext: # +doc-gen:break
-      allowPrivilegeEscalation: false
-      capabilities:
-        drop:
-        - ALL
-      privileged: false
-      readOnlyRootFilesystem: true
-      runAsNonRoot: true
-      seccompProfile:
-        type: RuntimeDefault
-      runAsUser: 1000
-      runAsGroup: 1000
 distro:
   openshift: false
   ubi: ""

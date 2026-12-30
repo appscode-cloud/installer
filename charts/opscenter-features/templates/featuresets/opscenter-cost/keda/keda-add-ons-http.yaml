@@ -17,6 +17,16 @@ scaler:
   resources:
     requests:
       cpu: 50m
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+    - ALL
+  privileged: false
+  readOnlyRootFilesystem: true
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
 `
   (include "image.ghcr" (merge (dict "_repo" "kedacore/http-add-on-operator") $))
   (include "image.ghcr" (merge (dict "_repo" "kedacore/http-add-on-interceptor") $))
@@ -24,11 +34,15 @@ scaler:
   (include "image.ghcr" (merge (dict "_repo" "appscode/kube-rbac-proxy") $))
   | fromYaml }}
 
-{{ $sc := deepCopy (index .Values.featureSecurityContexts "keda-add-ons-http" "securityContext") }}
-{{- if eq (include "distro.openshift" $) "true" }}
-{{ $sc = omit $sc "runAsUser" "runAsGroup" "fsGroup" "supplementalGroups" }}
+{{- if eq (include "distro.openshift" $) "false" }}
+{{ $scc := `
+securityContext:
+  runAsUser: 1000
+  runAsGroup: 1000
+`
+  | fromYaml }}
+{{ $defaults = mergeOverwrite $defaults $scc }}
 {{- end }}
-{{ $_ := set $defaults "securityContext" $sc }}
 
 {{ $vals := dig "keda-add-ons-http" "values" (dict) .Values.helm.releases }}
 {{ $vals = mergeOverwrite $defaults $vals }}
