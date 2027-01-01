@@ -8,13 +8,27 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}-oci
-  cancel-in-progress: true
+  # never cancel a publish half-way
+  cancel-in-progress: false
 
 jobs:
   build:
     name: Build
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      record: ${{ steps.record.outputs.name }}
     steps:
+      - name: Refuse non-tag runs
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          if [[ "$REF" != refs/tags/* ]]; then
+            echo "::error::charts are only published from a release tag; run this workflow on a tag, not on $REF"
+            exit 1
+          fi
+
       - name: Check out code into the Go module directory
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
@@ -40,24 +54,89 @@ jobs:
         run: |
           pushd /usr/local/bin && sudo curl -fsSLO https://github.com/x-helm/helm/releases/latest/download/helm && sudo chmod +x helm && popd
 
-      - name: Clone charts repository
-        env:
-          GITHUB_USER: 1gtm
-          GITHUB_TOKEN: ${{ secrets.LGTM_GITHUB_TOKEN }}
-          CHART_REPOSITORY: ${{ secrets.CHART_REPOSITORY }}
-        run: |
-          url="https://${GITHUB_USER}:${GITHUB_TOKEN}@${CHART_REPOSITORY}.git"
-          cd $RUNNER_WORKSPACE
-          git clone $url
-          cd $(basename $CHART_REPOSITORY)
-          git config user.name "${GITHUB_USER}"
-          git config user.email "${GITHUB_USER}@appscode.com"
-
       - name: Publish OCI charts
+        id: publish
         env:
-          GITHUB_TOKEN: ${{ secrets.LGTM_GITHUB_TOKEN }}
-          CHART_REPOSITORY: ${{ secrets.CHART_REPOSITORY }}
+          REGISTRY: oci://ghcr.io/appscode-charts
+          DIGESTS_FILE: ${{ runner.temp }}/chart-digests.txt
         run: |
-          export REGISTRY_0=oci://ghcr.io/appscode-charts
           make update-certified-charts
-          $RUNNER_WORKSPACE/$(basename $CHART_REPOSITORY)/hack/scripts/publish-oci-charts.sh $(pwd)
+          ./hack/scripts/publish-oci-charts.sh "${GITHUB_REF#refs/tags/}"
+
+      - name: Write the publish record
+        id: record
+        # also after a failed publish, to record what it did push
+        if: always() && steps.publish.outcome != 'skipped'
+        env:
+          DIGESTS_FILE: ${{ runner.temp }}/chart-digests.txt
+          RESULT: ${{ steps.publish.outcome }}
+        run: |
+          if [[ ! -s "$DIGESTS_FILE" ]]; then
+            echo "failed before anything was published; nothing to record"
+            exit 0
+          fi
+          now=$(date -u +%Y%m%dT%H%M%SZ)
+          commit=$(git rev-parse HEAD)
+          name="chart-digests-$now-${commit:0:7}.txt"
+          {
+            echo "tag:       ${GITHUB_REF#refs/tags/}"
+            echo "published: $now"
+            echo "commit:    $commit"
+            echo "run:       $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT"
+            echo "result:    $RESULT"
+            echo
+            cat "$DIGESTS_FILE"
+          } > "$RUNNER_TEMP/$name"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Chart digests"
+            echo '```'
+            cat "$RUNNER_TEMP/$name"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the publish record
+        if: always() && steps.record.outputs.name != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ${{ steps.record.outputs.name }}
+          path: ${{ runner.temp }}/${{ steps.record.outputs.name }}
+
+  release-notes:
+    name: Add the chart digests to the GitHub release
+    needs: build
+    # also after a failed build, if it got as far as publishing something
+    if: always() && needs.build.outputs.record != ''
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write # create the GitHub release and add the publish record
+    steps:
+      - name: Download the publish record
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: ${{ needs.build.outputs.record }}
+          path: ${{ runner.temp }}
+
+      - name: Add the publish record to the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RECORD: ${{ runner.temp }}/${{ needs.build.outputs.record }}
+        run: |
+          tag="${GITHUB_REF#refs/tags/}"
+          flags=()
+          if [[ "$tag" == *-* ]]; then
+            flags+=(--prerelease)
+          fi
+          # both workflows add to the same release; whichever runs first creates it
+          gh release view "$tag" >/dev/null 2>&1 ||
+            gh release create "$tag" --verify-tag --title "$tag" "${flags[@]}" \
+              --notes "Each publish of this tag adds its date, commit and digests as a new chart-digests-* or image-digests-* file; earlier files are not replaced." ||
+            gh release view "$tag" >/dev/null
+          # a new file for every publish and no --clobber, so no earlier record can be lost
+          gh release upload "$tag" "$RECORD"
+          # deleting a tag turns its release into a draft, which the public cannot see
+          draft=$(gh release view "$tag" --json isDraft --jq .isDraft)
+          if [[ "$draft" == "true" ]]; then
+            gh release edit "$tag" --draft=false --verify-tag
+          fi
