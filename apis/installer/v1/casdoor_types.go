@@ -19,6 +19,7 @@ package v1
 import (
 	core "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"kmodules.xyz/resource-metadata/apis/shared"
 )
 
 const (
@@ -73,6 +74,8 @@ type CasdoorSpec struct {
 	// +optional
 	Affinity *core.Affinity `json:"affinity"`
 	// +optional
+	Distro shared.DistroSpec `json:"distro"`
+	// +optional
 	PublicURL string          `json:"publicUrl"`
 	Database  CasdoorDatabase `json:"database"`
 	// +optional
@@ -105,6 +108,8 @@ type CasdoorSession struct {
 type CasdoorInitContainer struct {
 	Enabled bool         `json:"enabled"`
 	Image   ConsoleImage `json:"image"`
+	// +optional
+	SecurityContext *core.SecurityContext `json:"securityContext"`
 }
 
 type CasdoorDatabase struct {

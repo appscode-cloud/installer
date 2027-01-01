@@ -118,9 +118,35 @@ agent:
       controlPlane:
         enabled: true
         nodeSelector: {}
+        # Security options of the Job pod
+        podSecurityContext: # +doc-gen:break
+          seccompProfile:
+            type: RuntimeDefault
+        # Security options of the kube-bench container. It reads root's files on the host, so it runs as root, on OpenShift too
+        securityContext: # +doc-gen:break
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          privileged: false
+          capabilities:
+            drop: [ALL]
+          runAsUser: 0
+          runAsNonRoot: false
       node:
         enabled: true
         nodeSelector: {}
+        # Security options of the Job pod
+        podSecurityContext: # +doc-gen:break
+          seccompProfile:
+            type: RuntimeDefault
+        # Security options of the kube-bench container. It reads root's files on the host, so it runs as root, on OpenShift too
+        securityContext: # +doc-gen:break
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          privileged: false
+          capabilities:
+            drop: [ALL]
+          runAsUser: 0
+          runAsNonRoot: false
       # The checks that read the Kubernetes API (kubectl) instead of the host: the policies and managed-service targets. They
       # run without hostPID or host mounts under a ServiceAccount that can only get and list (never Secrets, never impersonate);
       # a check that needs more is reported as not trusted, not as a pass.
@@ -129,6 +155,20 @@ agent:
         # NetworkPolicy peers the API Job may reach on `port` (the API server's endpoint: `kubectl get endpoints kubernetes`, port
         # 6443 on kubeadm). Required when production is true; without it the deny-all policy leaves the API Job no route.
         egress: {to: [], port: 443}
+        # Security options of the Job pod
+        podSecurityContext: # +doc-gen:break
+          seccompProfile:
+            type: RuntimeDefault
+          runAsNonRoot: true
+          runAsUser: 65534
+          runAsGroup: 65534
+        # Security options of the kube-bench container
+        securityContext: # +doc-gen:break
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          privileged: false
+          capabilities:
+            drop: [ALL]
       # One CronJob per node you list, instead of one per role, so every node's own files are checked. role is control-plane or node.
       perNode:
         enabled: false
@@ -227,3 +267,6 @@ networkPolicy:
 telemetry:
   # OTEL_EXPORTER_OTLP_ENDPOINT, unset when empty.
   otlpEndpoint: ""
+
+distro:
+  openshift: false

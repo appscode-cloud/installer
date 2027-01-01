@@ -81,11 +81,13 @@ spec:
       restartPolicy: Never
       serviceAccountName: {{ $name }}
       {{- include "akp-prereqs.imagePullSecrets" . | nindent 6 }}
+      {{- if eq "true" ( include "distro.openshift" . ) }}
       securityContext:
-        runAsNonRoot: true
-        runAsUser: 65534
-        seccompProfile:
-          type: RuntimeDefault
+        {{- toYaml (omit .Values.nats.podSecurityContext "runAsUser" "runAsGroup" "fsGroup" "supplementalGroups") | nindent 8 }}
+      {{- else }}
+      securityContext:
+        {{- toYaml .Values.nats.podSecurityContext | nindent 8 }}
+      {{- end }}
       containers:
       - name: nsc
         image: {{ include "akp-prereqs.image" (dict "root" . "image" .Values.nats.natsBox) }}
@@ -147,10 +149,13 @@ spec:
         env:
         - { name: NS, value: {{ $ns | quote }} }
         - { name: CREDS, value: {{ $creds | quote }} }
+        {{- if eq "true" ( include "distro.openshift" . ) }}
         securityContext:
-          allowPrivilegeEscalation: false
-          capabilities:
-            drop: ["ALL"]
+          {{- toYaml (omit .Values.nats.securityContext "runAsUser" "runAsGroup" "fsGroup" "supplementalGroups") | nindent 10 }}
+        {{- else }}
+        securityContext:
+          {{- toYaml .Values.nats.securityContext | nindent 10 }}
+        {{- end }}
         volumeMounts:
         - { name: tmp, mountPath: /tmp }
       volumes:

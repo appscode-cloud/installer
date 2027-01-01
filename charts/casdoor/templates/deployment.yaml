@@ -31,17 +31,14 @@ spec:
       - name: wait-for-db
         image: {{ include "casdoor.initImage" . }}
         imagePullPolicy: {{ .Values.initContainer.image.pullPolicy }}
+        {{- /* OpenShift's restricted SCC assigns the UID from the namespace's range. */}}
+        {{- if eq "true" ( include "distro.openshift" . ) }}
         securityContext:
-          allowPrivilegeEscalation: false
-          capabilities:
-            drop: ["ALL"]
-          runAsNonRoot: true
-          {{- /* OpenShift's restricted SCC assigns the UID from the namespace's range. */}}
-          {{- if not (.Capabilities.APIVersions.Has "project.openshift.io/v1/Project") }}
-          runAsUser: 999
-          {{- end }}
-          seccompProfile:
-            type: RuntimeDefault
+          {{- toYaml (omit .Values.initContainer.securityContext "runAsUser" "runAsGroup" "fsGroup" "supplementalGroups") | nindent 10 }}
+        {{- else }}
+        securityContext:
+          {{- toYaml .Values.initContainer.securityContext | nindent 10 }}
+        {{- end }}
         env:
         - { name: PGHOST, value: {{ .Values.database.host | quote }} }
         - { name: PGPORT, value: {{ .Values.database.port | quote }} }

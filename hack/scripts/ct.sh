@@ -17,6 +17,8 @@
 set -eou pipefail
 
 FLUX2_CHART_VERSION=${FLUX2_CHART_VERSION:-2.19.1}
+# Same version as sigs.k8s.io/gateway-api in go.mod.
+GATEWAY_API_VERSION=${GATEWAY_API_VERSION:-v1.4.1}
 
 # Installer charts render Flux HelmRepository/HelmRelease objects but do not ship their CRDs.
 # Only the CRDs are applied, so the HelmReleases are not reconciled inside the test cluster.
@@ -26,6 +28,11 @@ applyFluxCRDs() {
         --show-only templates/helm-controller.crds.yaml \
         --show-only templates/source-controller.crds.yaml |
         kubectl apply --server-side -f -
+}
+
+# akp-prereqs renders an HTTPRoute for the Gateway made by the ace chart, which is installed after it.
+applyGatewayAPICRDs() {
+    kubectl apply --server-side -f https://github.com/kubernetes-sigs/gateway-api/releases/download/${GATEWAY_API_VERSION}/standard-install.yaml
 }
 
 for dir in charts/*/; do
@@ -75,10 +82,18 @@ for dir in charts/*/; do
             applyFluxCRDs
             ct_cleanup=false
         fi
+        if [[ "$dir" = "akp-prereqs" ]]; then
+            kubectl delete crds --all
+            applyGatewayAPICRDs
+            ct_cleanup=false
+        fi
         if [[ "$dir" = "service-gateway" ]]; then
             kubectl delete crds --all
             bash ./hack/scripts/install-gateway-crds.sh
             ct_cleanup=false
+        fi
+        if [[ "$dir" = "casdoor" ]]; then
+            kubectl apply -n $ns -f hack/kubernetes/ct-postgres.yaml
         fi
         if [[ "$dir" = "akp-installer-certified" ]]; then
             helm install -n $ns akp-installer-certified-crds charts/akp-installer-certified-crds

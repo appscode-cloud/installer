@@ -62,3 +62,10 @@ app.kubernetes.io/component: agent
 {{- define "patch-console-agent.enrollmentSecretName" -}}
 {{- default (printf "%s-enrollment" (include "patch-console-agent.fullname" .)) .Values.enrollment.existingSecret -}}
 {{- end -}}
+
+{{/*
+Returns whether the OpenShift distribution is used
+*/}}
+{{- define "distro.openshift" -}}
+{{- or (.Capabilities.APIVersions.Has "project.openshift.io/v1/Project") .Values.distro.openshift -}}
+{{- end }}
