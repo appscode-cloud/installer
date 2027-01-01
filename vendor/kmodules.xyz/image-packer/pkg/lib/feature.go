@@ -115,6 +115,7 @@ func featureChartImages(chart FeatureChart) (map[string]string, error) {
 		"template",
 		fmt.Sprintf("oci://%s/%s", FeatureChartRegistry, chart.Name),
 		"--version=" + chart.Version,
+		"--skip-tests",
 	}
 
 	if len(chart.Values) > 0 {

@@ -334,8 +334,8 @@ kmodules.xyz/custom-resources v0.34.0 h1:ljkIYzIq0A3Awj87kkpuYqS9aifuyR3Hr9q2OVK
 kmodules.xyz/custom-resources v0.34.0/go.mod h1:pcA/n/CnrycjKCRNtU9Z+l5svhzFncLY2Kn9pqeXDVs=
 kmodules.xyz/go-containerregistry v0.0.15 h1:PRY5FDOzb6u23KOulQ4SWNdeUkBKmezLyJXP88q4EPw=
 kmodules.xyz/go-containerregistry v0.0.15/go.mod h1:rO0DEbYYEu1BfVcZ1pXV+3RgzVXr/k5hXcO+BQYVVDI=
-kmodules.xyz/image-packer v0.0.0-20261110190620-702e4ab75469 h1:2w8+wIgS/XAAs/RuI0iB0UQIJfNm/Mvl8Vl0f33LHLg=
-kmodules.xyz/image-packer v0.0.0-20261110190620-702e4ab75469/go.mod h1:WNDHTi1kpSNUfM4EaHrWxIKTof4NX31J7v0OV2n0S4U=
+kmodules.xyz/image-packer v0.0.0-20270101051420-d8ec4cb5bdeb h1:iTMqO/YTpR+bL5WGcCQdv3YxQDMlRkRQffvOTzwLaos=
+kmodules.xyz/image-packer v0.0.0-20270101051420-d8ec4cb5bdeb/go.mod h1:WNDHTi1kpSNUfM4EaHrWxIKTof4NX31J7v0OV2n0S4U=
 kmodules.xyz/monitoring-agent-api v0.34.0 h1:SNgKvC1j8oYWQcdClyV2T5GsOQoG40c3pK9aYKm0j8A=
 kmodules.xyz/monitoring-agent-api v0.34.0/go.mod h1:XFDfMHDZQeNEPdTDeDr4M0dT4UCWs+4IYzgHw7JDlms=
 kmodules.xyz/objectstore-api v0.34.0 h1:h16QGeKAJB27mj0rhvm3I0q0ulE99TgIulob/UkXzRc=
