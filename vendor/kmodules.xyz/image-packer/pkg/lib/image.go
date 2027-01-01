@@ -69,7 +69,7 @@ func mapChartImages(rootDir string, values map[string]string, sh *shell.Session,
 		}
 	}
 
-	args := []any{"template", chartName}
+	args := []any{"template", chartName, chartName, "--skip-tests"}
 
 	content, ok := values[chartName]
 	if ok {

@@ -12,7 +12,7 @@ require (
 	k8s.io/apimachinery v0.34.8
 	k8s.io/autoscaler/vertical-pod-autoscaler v1.0.0
 	kmodules.xyz/client-go v0.34.8-0.20261129093445-cee63c3baa7c
-	kmodules.xyz/image-packer v0.0.0-20261110190620-702e4ab75469
+	kmodules.xyz/image-packer v0.0.0-20270101051420-d8ec4cb5bdeb
 	kmodules.xyz/objectstore-api v0.34.0
 	kmodules.xyz/offshoot-api v0.34.0
 	kmodules.xyz/resource-metadata v0.52.2-0.20261203121906-5c8d78466032
