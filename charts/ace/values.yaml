@@ -656,6 +656,10 @@ settings:
     # csrf cookie http only enable
     enableCSRFCookieHttpOnly: false
 
+    # CIDRs of the gateway in front of platform-api. Its access log takes the client's address from
+    # X-Forwarded-For or X-Real-IP only when the request comes from one of them.
+    trustedProxies: []
+
     # logged in username
     cookieUsername: ace_awesome
 

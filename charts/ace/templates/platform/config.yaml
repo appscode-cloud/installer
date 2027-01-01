@@ -73,6 +73,15 @@ stringData:
     [log]
     MODE = {{ .Values.settings.platform.logMode }}
     LEVEL = {{ .Values.settings.platform.logLevel }}
+    ; One line per request to stdout, with the caller.
+    ENABLE_ACCESS_LOG = true
+    ACCESS = console
+
+    ; The access log's lines are Info: keep them when logLevel is higher.
+    [log.console.access]
+    LEVEL = Info
+    FLAGS = date,time
+    COLORIZE = false
 
     [oauth2]
     JWT_SECRET = {{ include  "settings.oauth2JWTSecret" . }}
@@ -82,6 +91,9 @@ stringData:
     CSRF_COOKIE_HTTP_ONLY = {{ .Values.settings.platform.enableCSRFCookieHttpOnly }}
     COOKIE_USERNAME = {{ .Values.settings.platform.cookieUsername }}
     COOKIE_REMEMBER_NAME = {{ .Values.settings.platform.cookieRememberName }}
+    {{- with .Values.settings.platform.trustedProxies }}
+    REVERSE_PROXY_TRUSTED_PROXIES = {{ join "," . }}
+    {{- end }}
 
     [service]
     ENABLE_CAPTCHA = {{ .Values.settings.platform.serviceEnableCaptcha }}
