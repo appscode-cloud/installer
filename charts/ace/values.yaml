@@ -13,6 +13,14 @@ ProductLine: AKP
 # database is then `settings.db.host`, and b3 keeps its session and cache in memory (one replica).
 disableFeatures: []
 
+rbac:
+  capi:
+    # b3 creates, upgrades and deletes Cluster API clusters and vclusters from this cluster, which takes write access to
+    # Secrets, ServiceAccounts, namespaces, ConfigMaps, RBAC, Jobs and StatefulSets in every namespace. false only if
+    # nobody does any of these, for clusters made earlier too: b3 then writes only in the release namespace (and creates
+    # HelmRepositories). setupJob.config.selfManagement.createCAPICluster needs true.
+    enabled: true
+
 platform-ui:
   enabled: false
 

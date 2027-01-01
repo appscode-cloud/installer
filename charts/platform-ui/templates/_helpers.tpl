@@ -53,8 +53,8 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{/*
 Create the name of the service account to use
 */}}
-{{- define "appscode.serviceAccountName" -}}
-{{- default "default" .Values.serviceAccount.name }}
+{{- define "platform-ui.serviceAccountName" -}}
+{{- default (include "platform-ui.fullname" .) .Values.serviceAccount.name }}
 {{- end }}
 
 {{/*

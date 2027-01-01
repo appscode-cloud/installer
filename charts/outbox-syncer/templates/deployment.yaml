@@ -25,7 +25,7 @@ spec:
         {{- include "outbox-syncer.selectorLabels" . | nindent 8 }}
     spec:
       {{- include "appscode.imagePullSecrets" . | nindent 6 }}
-      serviceAccountName: {{ include "appscode.serviceAccountName" . }}
+      serviceAccountName: {{ include "outbox-syncer.serviceAccountName" . }}
       {{- if eq "true" ( include "distro.openshift" . ) }}
       securityContext:
         {{- toYaml (omit .Values.podSecurityContext "runAsUser" "runAsGroup" "fsGroup" "supplementalGroups") | nindent 8 }}
@@ -111,7 +111,7 @@ spec:
               value: {{ include "settings.platformConfigSecretName" . }}
           {{- end }}
           {{- if (include "settings.platformSystemConfigSecretName" .) }}
-            - name: ACE_SYSTEM_CONFIG_SECRET_NAME
+            - name: B3_SYSTEM_CONFIG_SECRET_NAME
               value: {{ include "settings.platformSystemConfigSecretName" . }}
           {{- end }}
           volumeMounts:

@@ -57,7 +57,9 @@ type AceSpec struct {
 	// Features of ace's own templates to leave out in any product line (db, cache, clusterBackup, cleaner,
 	// consoleImporter, grafanaConfig, cadence, setupJob), for a cluster without the operators behind them.
 	// +optional
-	DisableFeatures   []string             `json:"disableFeatures"`
+	DisableFeatures []string `json:"disableFeatures"`
+	// +optional
+	Rbac              *AceRbac             `json:"rbac,omitempty"`
 	PlatformUi        AcePlatformUi        `json:"platform-ui"`
 	ClusterUi         AceClusterUi         `json:"cluster-ui"`
 	Grafana           AceGrafana           `json:"grafana"`
@@ -115,6 +117,13 @@ type AceSpec struct {
 	// +listType=map
 	// +listMapKey=name
 	Env []core.EnvVar `json:"env"`
+}
+
+// AceRbac is what b3 may write in the cluster AKP runs in.
+type AceRbac struct {
+	// Capi lets b3 create, upgrade and delete Cluster API clusters and vclusters from this cluster, which takes write
+	// access to Secrets, namespaces and RBAC in every namespace.
+	Capi AceEnabledSpec `json:"capi"`
 }
 
 type AcePatchConsoleUi struct {

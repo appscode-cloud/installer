@@ -29,7 +29,8 @@ spec:
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
       {{- end }}
-      serviceAccountName: {{ include "appscode.serviceAccountName" . }}
+      serviceAccountName: {{ include "kubedb-ui.serviceAccountName" . }}
+      automountServiceAccountToken: false
       containers:
         - name: {{ .Chart.Name }}
           {{- if eq "true" ( include "distro.openshift" . ) }}
