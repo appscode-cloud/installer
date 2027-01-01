@@ -1,4 +1,4 @@
-- bitnami/kubectl:1.28.5
+- bitnamilegacy/kubectl:1.28.5
 - busybox:1.35
 - curlimages/curl:7.83.1
 - docker.io/aquasec/trivy-operator:0.36.1

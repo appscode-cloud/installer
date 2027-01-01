@@ -35,7 +35,7 @@ mv /tmp/crane .
 
 CMD="./crane"
 
-$CMD cp --allow-nondistributable-artifacts --insecure bitnami/kubectl:1.28.5 $IMAGE_REGISTRY/bitnami/kubectl:1.28.5
+$CMD cp --allow-nondistributable-artifacts --insecure bitnamilegacy/kubectl:1.28.5 $IMAGE_REGISTRY/bitnamilegacy/kubectl:1.28.5
 $CMD cp --allow-nondistributable-artifacts --insecure busybox:1.35 $IMAGE_REGISTRY/busybox:1.35
 $CMD cp --allow-nondistributable-artifacts --insecure curlimages/curl:7.83.1 $IMAGE_REGISTRY/curlimages/curl:7.83.1
 $CMD cp --allow-nondistributable-artifacts --insecure docker.io/aquasec/trivy-operator:0.36.1 $IMAGE_REGISTRY/aquasec/trivy-operator:0.36.1
